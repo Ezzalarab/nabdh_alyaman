@@ -51,3 +51,5 @@ lib/core/encryption.dart
 **/android/secrets.properties
 **/android/app/upload-keystore.jks
 **/android/app/google-services.json
+# iOS secrets (Google Maps key) — local only
+**/ios/Flutter/Secrets.xcconfig
