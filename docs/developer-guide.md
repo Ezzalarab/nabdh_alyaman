@@ -81,36 +81,13 @@ cd nabdh_alyaman
 flutter pub get
 ```
 
-### مفتاح Google Maps (Android — إلزامي)
+### الخرائط (MapLibre + OpenFreeMap — بلا مفتاح)
 
-المفتاح **لا يُخزَّن** في `AndroidManifest.xml`. يُقرأ عند البناء من:
+شاشة الخريطة (`search_map_page.dart`) تستخدم `maplibre_gl` مع بلاطات OpenFreeMap المجانية، فلا يلزم أي مفتاح API على Android أو iOS.
 
-1. متغير البيئة `GOOGLE_MAPS_API_KEY` (مفيد لـ CI)، أو
-2. الملف المحلي `android/secrets.properties` (غير مُتتبَّع في Git).
-
-```bash
-cp android/secrets.properties.example android/secrets.properties
-# عدّل GOOGLE_MAPS_API_KEY في secrets.properties
-```
-
-إذا نُسي المفتاح، **يفشل البناء فوراً** برسالة توضح الخطوات — وليس وقت التشغيل.
-
-> **أمان:** قيّد المفتاح في Google Cloud Console (package `com.ezzcode.nabdh_alyaman` + SHA-1). إذا ظهر مفتاح قديم في Git، **أبطله/دوّره** من لوحة Google.
-
-### مفتاح Google Maps (iOS)
-
-مفتاح مستقل عن مفتاح Android، يُقرأ عند البناء من `ios/Flutter/Secrets.xcconfig` (غير مُتتبَّع في Git):
-
-```bash
-cp ios/Flutter/Secrets.xcconfig.example ios/Flutter/Secrets.xcconfig
-# عدّل GOOGLE_MAPS_API_KEY في Secrets.xcconfig
-```
-
-- `Debug.xcconfig` و`Release.xcconfig` يضمّنانه بـ `#include? "Secrets.xcconfig"`.
-- `Info.plist` فيه `GMSApiKey = $(GOOGLE_MAPS_API_KEY)`.
-- `AppDelegate.swift` يقرؤه ويستدعي `GMSServices.provideAPIKey`. إن غاب الملف يُبنى التطبيق، لكن الخريطة تظهر فارغة.
-
-> **أمان:** قيّد مفتاح iOS في Google Cloud Console بـ bundle id `com.ezzcode.nabdh-alyaman` وبـ «Maps SDK for iOS» فقط. لا يلزم حساب مطوّر Apple للمحاكي.
+- رابط الستايل الافتراضي: `GlobalAppData.defaultMapStyleUrl` (`https://tiles.openfreemap.org/styles/liberty`).
+- لتغييره بدون تحديث التطبيق: أضف المفتاح `map_style_url` في app-config بالسيرفر (رابط `https://` لستايل MapLibre). أي قيمة فارغة أو غير `https` تُرجع للافتراضي.
+- Android يحتاج JDK 21 للبناء (متطلب `maplibre_gl`).
 
 ---
 

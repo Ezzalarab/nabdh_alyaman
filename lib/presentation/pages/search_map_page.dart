@@ -4,13 +4,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../domain/entities/blood_request.dart';
 import '../../domain/entities/blood_types.dart';
 import '../../domain/entities/donor.dart';
 import '../../domain/entities/donor_point.dart';
+import '../../domain/entities/global_app_data.dart';
+import '../blocs/app_config/app_config_bloc.dart';
 import '../blocs/blood_request/blood_request_bloc.dart';
 import '../blocs/blood_request/blood_request_scope.dart';
 import '../resources/color_manageer.dart';
@@ -109,8 +111,11 @@ class _SearchMapViewState extends State<_SearchMapView> {
           ),
         );
       }
-      final nearbyDonors =
-          _filterDonorPoints(base: me, points: points, distanceKm: 20);
+      final nearbyDonors = _filterDonorPoints(
+        base: me,
+        points: points,
+        distanceKm: 20,
+      );
 
       List<BloodRequest> nearbyRequests = [];
       bloodRequestBloc.add(
@@ -153,7 +158,9 @@ class _SearchMapViewState extends State<_SearchMapView> {
     required double distanceKm,
   }) {
     return points
-        .where((p) => _distanceKm(base.lat, base.lon, p.lat, p.lon) < distanceKm)
+        .where(
+          (p) => _distanceKm(base.lat, base.lon, p.lat, p.lon) < distanceKm,
+        )
         .toList(growable: false);
   }
 
@@ -161,7 +168,8 @@ class _SearchMapViewState extends State<_SearchMapView> {
     const r = 6371.0;
     final dLat = _deg2rad(lat2 - lat1);
     final dLon = _deg2rad(lon2 - lon1);
-    final x = math.sin(dLat / 2) * math.sin(dLat / 2) +
+    final x =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
         math.cos(_deg2rad(lat1)) *
             math.cos(_deg2rad(lat2)) *
             math.sin(dLon / 2) *
@@ -172,65 +180,130 @@ class _SearchMapViewState extends State<_SearchMapView> {
 
   double _deg2rad(double deg) => deg * (math.pi / 180);
 
-  Set<Marker> _buildMarkers() {
-    final markers = <Marker>{};
+  static const String _donorColor = '#1565C0';
+  static const String _requestColor = '#E53935';
+
+  MapLibreMapController? _mapController;
+
+  String _styleUrl() {
+    try {
+      final url = context.read<AppConfigBloc>().data.mapStyleUrl;
+      if (url.isNotEmpty) return url;
+    } catch (_) {}
+    return GlobalAppData.defaultMapStyleUrl;
+  }
+
+  void _onMapCreated(MapLibreMapController controller) {
+    _mapController = controller;
+    controller.onCircleTapped.add(_onCircleTapped);
+  }
+
+  @override
+  void dispose() {
+    _mapController?.onCircleTapped.remove(_onCircleTapped);
+    super.dispose();
+  }
+
+  Future<void> _onStyleLoaded() async {
+    final controller = _mapController;
+    if (controller == null) return;
+    await controller.clearCircles();
+    final options = <CircleOptions>[];
+    final data = <Map<String, dynamic>>[];
     for (var i = 0; i < _nearbyDonors.length; i++) {
       final p = _nearbyDonors[i];
-      markers.add(
-        Marker(
-          markerId: MarkerId('donor_$i'),
-          position: LatLng(p.lat, p.lon),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
-          infoWindow: InfoWindow(
-            title: p.bloodType,
-            snippet: '${p.name} • 📞 ${p.phone}',
-            onTap: () async {
-              final uri = Uri(scheme: 'tel', path: p.phone);
-              await _launcher.launch(
-                uri.toString(),
-                useSafariVC: false,
-                useWebView: false,
-                enableJavaScript: false,
-                enableDomStorage: false,
-                universalLinksOnly: true,
-                headers: <String, String>{},
-              );
-            },
-          ),
-        ),
-      );
+      options.add(_circle(LatLng(p.lat, p.lon), _donorColor));
+      data.add({'kind': 'donor', 'index': i});
     }
     for (var i = 0; i < _nearbyRequests.length; i++) {
       final r = _nearbyRequests[i];
-      markers.add(
-        Marker(
-          markerId: MarkerId('request_${r.id}'),
-          position: LatLng(r.lat, r.lon),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-          infoWindow: InfoWindow(
-            title: 'طلب استغاثة • ${r.bloodType}',
-            snippet: r.hospitalName,
-            onTap: () {
-              Navigator.push<void>(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => BloodRequestDetailPage(requestId: r.id),
-                ),
-              );
-            },
-          ),
-          onTap: () {
-            Navigator.push<void>(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => BloodRequestDetailPage(requestId: r.id),
-              ),
-            );
-          },
-        ),
-      );
+      options.add(_circle(LatLng(r.lat, r.lon), _requestColor));
+      data.add({'kind': 'request', 'index': i});
     }
-    return markers;
+    if (options.isNotEmpty) await controller.addCircles(options, data);
+  }
+
+  CircleOptions _circle(LatLng at, String color) => CircleOptions(
+    geometry: at,
+    circleRadius: 9,
+    circleColor: color,
+    circleStrokeColor: '#FFFFFF',
+    circleStrokeWidth: 2,
+  );
+
+  void _onCircleTapped(Circle circle) {
+    final data = circle.data;
+    if (data == null || !mounted) return;
+    final index = data['index'] as int;
+    if (data['kind'] == 'donor') {
+      _showDonor(_nearbyDonors[index]);
+    } else {
+      _openRequest(_nearbyRequests[index]);
+    }
+  }
+
+  void _openRequest(BloodRequest r) {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => BloodRequestDetailPage(requestId: r.id),
+      ),
+    );
+  }
+
+  Future<void> _callDonor(DonorPoint p) async {
+    final uri = Uri(scheme: 'tel', path: p.phone);
+    await _launcher.launch(
+      uri.toString(),
+      useSafariVC: false,
+      useWebView: false,
+      enableJavaScript: false,
+      enableDomStorage: false,
+      universalLinksOnly: true,
+      headers: <String, String>{},
+    );
+  }
+
+  void _showDonor(DonorPoint p) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: ColorManager.white,
+      constraints: const BoxConstraints(minWidth: double.infinity),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${p.name} • ${p.bloodType}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: ColorManager.darkGrey,
+                  fontSize: 18,
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ColorManager.primary,
+                    foregroundColor: ColorManager.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    _callDonor(p);
+                  },
+                  icon: const Icon(Icons.phone),
+                  label: Text('اتصال ${p.phone}'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -246,38 +319,39 @@ class _SearchMapViewState extends State<_SearchMapView> {
         child: _loading
             ? const Center(child: LoadingWidget())
             : _error != null
-                ? Center(child: Text(_error!))
-                : _position == null
-                    ? const Center(child: Text('لا يوجد موقع'))
-                    : Stack(
-                        children: [
-                          GoogleMap(
-                            markers: _buildMarkers(),
-                            initialCameraPosition: CameraPosition(
-                              target: LatLng(
-                                _position!.latitude,
-                                _position!.longitude,
-                              ),
-                              zoom: 12,
-                            ),
-                            myLocationEnabled: true,
-                          ),
-                          Positioned(
-                            left: 12,
-                            right: 12,
-                            bottom: 12,
-                            child: Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(10),
-                                child: Text(
-                                  '🔵 متبرعون (${_nearbyDonors.length})  •  🔴 طلبات استغاثة (${_nearbyRequests.length})',
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+            ? Center(child: Text(_error!))
+            : _position == null
+            ? const Center(child: Text('لا يوجد موقع'))
+            : Stack(
+                children: [
+                  MapLibreMap(
+                    styleString: _styleUrl(),
+                    onMapCreated: _onMapCreated,
+                    onStyleLoadedCallback: _onStyleLoaded,
+                    initialCameraPosition: CameraPosition(
+                      target: LatLng(_position!.latitude, _position!.longitude),
+                      zoom: 12,
+                    ),
+                    myLocationEnabled: true,
+                    attributionButtonPosition:
+                        AttributionButtonPosition.topRight,
+                  ),
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 12,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Text(
+                          '🔵 متبرعون (${_nearbyDonors.length})  •  🔴 طلبات استغاثة (${_nearbyRequests.length})',
+                          textAlign: TextAlign.center,
+                        ),
                       ),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

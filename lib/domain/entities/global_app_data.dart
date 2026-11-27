@@ -13,6 +13,14 @@ class GlobalAppData {
   List<String> homeSlides;
   List<EventCardData> eventsCardsData;
 
+  /// MapLibre style URL for the map screen; switchable from the backend
+  /// app-config key `map_style_url` without an app update.
+  String mapStyleUrl;
+
+  /// Default vector tiles: OpenFreeMap (free, no API key).
+  static const String defaultMapStyleUrl =
+      'https://tiles.openfreemap.org/styles/liberty';
+
   GlobalAppData({
     required this.appName,
     required this.aboutApp,
@@ -23,6 +31,7 @@ class GlobalAppData {
     required this.infoList,
     required this.homeSlides,
     required this.eventsCardsData,
+    this.mapStyleUrl = defaultMapStyleUrl,
   });
 
   Map<String, dynamic> toMap() {
@@ -36,6 +45,7 @@ class GlobalAppData {
       GlobalAppDataFields.infoList: infoList,
       GlobalAppDataFields.homeSlides: homeSlides,
       GlobalAppDataFields.eventsCardsData: eventsCardsData,
+      GlobalAppDataFields.mapStyleUrl: mapStyleUrl,
     };
   }
 
@@ -64,7 +74,13 @@ class GlobalAppData {
       infoList: newInfoList,
       homeSlides: homeSileds,
       eventsCardsData: eventCardsData,
+      mapStyleUrl: mapStyleUrlOrDefault(map[GlobalAppDataFields.mapStyleUrl]),
     );
+  }
+
+  static String mapStyleUrlOrDefault(dynamic raw) {
+    final value = raw?.toString().trim() ?? '';
+    return value.startsWith('https://') ? value : defaultMapStyleUrl;
   }
 
   String toJson() => json.encode(toMap());
@@ -86,4 +102,5 @@ class GlobalAppDataFields {
   static const String infoList = "info_list";
   static const String homeSlides = "home_slides";
   static const String eventsCardsData = "events_cards_data";
+  static const String mapStyleUrl = "map_style_url";
 }

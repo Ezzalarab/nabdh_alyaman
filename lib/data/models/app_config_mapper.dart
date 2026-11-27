@@ -44,6 +44,9 @@ class AppConfigMapper {
       infoList: _parseStringList(map[GlobalAppDataFields.infoList]),
       homeSlides: resolvedSlides,
       eventsCardsData: events,
+      mapStyleUrl: GlobalAppData.mapStyleUrlOrDefault(
+        map[GlobalAppDataFields.mapStyleUrl],
+      ),
     );
   }
 

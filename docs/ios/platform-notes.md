@@ -14,7 +14,6 @@
 |---------|--------|
 | permission_handler_apple | permission_handler |
 | location | location |
-| google_maps_flutter_ios | google_maps_flutter |
 | fluttertoast | fluttertoast |
 | flutter_secure_storage | flutter_secure_storage |
 | flutter_image_compress_common | flutter_image_compress |
