@@ -13,23 +13,26 @@ class AppConfigMapper {
   AppConfigMapper({
     SlideImageResolver? slideResolver,
     FileUrlResolver? fileUrlResolver,
-  })  : _slideResolver = slideResolver ?? const SlideImageResolver(),
-        _fileUrlResolver = fileUrlResolver ?? const FileUrlResolver();
+  }) : _slideResolver = slideResolver ?? const SlideImageResolver(),
+       _fileUrlResolver = fileUrlResolver ?? const FileUrlResolver();
 
   final SlideImageResolver _slideResolver;
   final FileUrlResolver _fileUrlResolver;
 
   GlobalAppData toGlobalAppData(Map<String, dynamic> raw) {
     final map = Map<String, dynamic>.from(raw);
-    final slides = _parseStringList(
-      map['home_slider'] ?? map[GlobalAppDataFields.homeSlides],
-    );
+    // New keys are seeded as '[]'; migrated data keeps the legacy keys, so an
+    // empty new list falls back to the legacy value.
+    var slides = _parseStringList(map['home_slider']);
+    if (slides.isEmpty) {
+      slides = _parseStringList(map[GlobalAppDataFields.homeSlides]);
+    }
     final resolvedSlides = _slideResolver.resolveAll(slides);
 
-    final eventsRaw = map['home_events'] ??
-        map[GlobalAppDataFields.eventsCardsData] ??
-        '[]';
-    final events = _parseEvents(eventsRaw);
+    var events = _parseEvents(map['home_events'] ?? '[]');
+    if (events.isEmpty) {
+      events = _parseEvents(map[GlobalAppDataFields.eventsCardsData] ?? '[]');
+    }
 
     return GlobalAppData(
       appName: _string(map, GlobalAppDataFields.appName),
@@ -77,14 +80,14 @@ class AppConfigMapper {
     if (storeUrl.isEmpty) storeUrl = Urls.googleStoreAppLink;
     if (message.isEmpty) message = 'يتوفر إصدار جديد من التطبيق';
 
-    final enabled = showDialog == '1' ||
+    final enabled =
+        showDialog == '1' ||
         showDialog.toLowerCase() == 'true' ||
         (map['min_app_version'] != null &&
             map['min_app_version'].toString().isNotEmpty);
 
-    final shouldPrompt = enabled &&
-        target.isNotEmpty &&
-        _isVersionLower(currentVersion, target);
+    final shouldPrompt =
+        enabled && target.isNotEmpty && _isVersionLower(currentVersion, target);
 
     return AppUpdatePolicy(
       shouldPrompt: shouldPrompt,
@@ -138,7 +141,8 @@ class AppConfigMapper {
           } else if (image.isNotEmpty &&
               !image.startsWith('http') &&
               !image.startsWith('assets/')) {
-            image = SlideImageResolver.knownAssets[image] ??
+            image =
+                SlideImageResolver.knownAssets[image] ??
                 '${ImageAssets.imagePath}/$image';
           }
           return EventCardData(

@@ -32,6 +32,9 @@ abstract class SearchRemoteDataSource {
   });
 }
 
+/// Radius for nearby-center search (km).
+const double centersRadiusKm = 50;
+
 class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
   SearchRemoteDataSourceImpl(this._api);
 
@@ -120,6 +123,8 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
           if (districtId != null) 'districtId': districtId,
           if (lat != null) 'lat': lat,
           if (lon != null) 'lon': lon,
+          // Backend applies the geo filter only when radiusKm is sent.
+          if (lat != null && lon != null) 'radiusKm': centersRadiusKm,
         },
       );
       final list = _extractList(res.data);

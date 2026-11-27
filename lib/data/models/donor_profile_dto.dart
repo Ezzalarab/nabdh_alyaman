@@ -64,10 +64,9 @@ class DonorProfileDto {
       phone: userMap?['phone']?.toString() ?? readString('phone'),
       email: userMap?['email']?.toString() ?? readString('email'),
       emailMissing: _readBool(userMap?['emailMissing'], defaultValue: false),
-      emailVerified:
-          _readBool(userMap?['emailVerified'], defaultValue: false),
+      emailVerified: _readBool(userMap?['emailVerified'], defaultValue: false),
       bloodType: readString('bloodType'),
-      birthDate: readString('birthDate'),
+      birthDate: _dateOnly(readString('birthDate')),
       isShown: _readBool(json['isShown'], defaultValue: true),
       isPhoneShown: _readBool(json['isPhoneShown'], defaultValue: true),
       isGpsOn: _readBool(json['isGpsOn'], defaultValue: true),
@@ -87,8 +86,7 @@ class DonorProfileDto {
   Donor toDonor() {
     final stateValue = stateId?.toString() ?? stateLabel;
     final districtValue = districtId?.toString() ?? districtLabel;
-    final neighborhoodValue =
-        locationId?.toString() ?? neighborhoodLabel;
+    final neighborhoodValue = locationId?.toString() ?? neighborhoodLabel;
 
     return Donor(
       id: userId,
@@ -140,4 +138,10 @@ class DonorProfileDto {
         map['name']?.toString() ??
         map['nameEn']?.toString();
   }
+}
+
+/// API sends ISO date-time (`1990-05-01T00:00:00.000Z`); the UI shows `YYYY-MM-DD`.
+String _dateOnly(String raw) {
+  final t = raw.indexOf('T');
+  return t > 0 ? raw.substring(0, t) : raw;
 }

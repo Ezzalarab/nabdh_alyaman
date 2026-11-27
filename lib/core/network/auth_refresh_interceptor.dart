@@ -17,10 +17,10 @@ class AuthRefreshInterceptor extends Interceptor {
     required Dio refreshDio,
     required SessionLocalDataSource session,
     required SessionLifecycle lifecycle,
-  })  : _dio = mainDio,
-        _refreshDio = refreshDio,
-        _session = session,
-        _lifecycle = lifecycle;
+  }) : _dio = mainDio,
+       _refreshDio = refreshDio,
+       _session = session,
+       _lifecycle = lifecycle;
 
   final Dio _dio;
   final Dio _refreshDio;
@@ -102,15 +102,10 @@ class AuthRefreshInterceptor extends Interceptor {
       if (data == null) {
         return null;
       }
-      final parsed = parseAuthTokensResult(data);
-      final refreshFromResponse = data['refreshToken'] as String?;
-      final refreshToStore = (refreshFromResponse != null &&
-              refreshFromResponse.isNotEmpty)
-          ? refreshFromResponse
-          : refresh;
+      final parsed = parseAuthTokensResult(data, fallbackRefreshToken: refresh);
       await _session.saveTokens(
         accessToken: parsed.accessToken,
-        refreshToken: refreshToStore,
+        refreshToken: parsed.refreshToken,
       );
       await _session.saveUserMeta(
         userId: parsed.session.userId,
@@ -140,13 +135,9 @@ Dio createAppDio({
   required SessionLocalDataSource session,
   required SessionLifecycle lifecycle,
 }) {
-  final dio = Dio(
-    _baseOptions.copyWith(baseUrl: AppConfig.apiBaseUrl),
-  );
+  final dio = Dio(_baseOptions.copyWith(baseUrl: AppConfig.apiBaseUrl));
 
-  final refreshDio = Dio(
-    _baseOptions.copyWith(baseUrl: AppConfig.apiBaseUrl),
-  );
+  final refreshDio = Dio(_baseOptions.copyWith(baseUrl: AppConfig.apiBaseUrl));
   refreshDio.interceptors.add(DeviceIdInterceptor(prefs));
 
   dio.interceptors.addAll([

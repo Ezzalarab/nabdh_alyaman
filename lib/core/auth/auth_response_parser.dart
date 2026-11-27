@@ -28,9 +28,17 @@ AuthenticatedSession sessionFromAuthUserMap(
   );
 }
 
-AuthTokensResult parseAuthTokensResult(Map<String, dynamic> data) {
+/// [fallbackRefreshToken]: `/auth/refresh` returns only `accessToken` (the refresh
+/// token is not rotated), so the caller passes the token it already holds.
+AuthTokensResult parseAuthTokensResult(
+  Map<String, dynamic> data, {
+  String? fallbackRefreshToken,
+}) {
   final accessToken = data['accessToken'] as String?;
-  final refreshToken = data['refreshToken'] as String?;
+  final fromResponse = data['refreshToken'] as String?;
+  final refreshToken = (fromResponse != null && fromResponse.isNotEmpty)
+      ? fromResponse
+      : fallbackRefreshToken;
   if (accessToken == null ||
       refreshToken == null ||
       accessToken.isEmpty ||
@@ -39,8 +47,7 @@ AuthTokensResult parseAuthTokensResult(Map<String, dynamic> data) {
   }
   final role = data['role'] as String?;
   final userMap = data['user'];
-  final userJson =
-      userMap is Map ? Map<String, dynamic>.from(userMap) : null;
+  final userJson = userMap is Map ? Map<String, dynamic>.from(userMap) : null;
   return AuthTokensResult(
     accessToken: accessToken,
     refreshToken: refreshToken,

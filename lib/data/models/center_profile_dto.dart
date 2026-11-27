@@ -2,10 +2,7 @@ import '../../domain/entities/blood_center.dart';
 import 'center_json_mapper.dart';
 
 class CenterProfileDto {
-  CenterProfileDto({
-    required this.center,
-    this.centerId,
-  });
+  CenterProfileDto({required this.center, this.centerId});
 
   final BloodCenter center;
   final int? centerId;
@@ -13,16 +10,13 @@ class CenterProfileDto {
   factory CenterProfileDto.fromJson(Map<String, dynamic> json) {
     return CenterProfileDto(
       center: bloodCenterFromApiJson(json),
-      centerId: readInt(json['id'] ?? json['centerId']),
+      centerId: readInt(json['userId'] ?? json['id'] ?? json['centerId']),
     );
   }
 }
 
 class CenterStockAdjustResult {
-  CenterStockAdjustResult({
-    required this.bloodType,
-    required this.quantity,
-  });
+  CenterStockAdjustResult({required this.bloodType, required this.quantity});
 
   final String bloodType;
   final int quantity;
@@ -82,10 +76,7 @@ class CenterStockHistoryPage {
 }
 
 class CenterDonationResult {
-  CenterDonationResult({
-    this.message,
-    this.eligibleUntil,
-  });
+  CenterDonationResult({this.message, this.eligibleUntil});
 
   final String? message;
   final String? eligibleUntil;

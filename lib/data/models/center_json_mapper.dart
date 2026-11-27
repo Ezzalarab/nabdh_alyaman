@@ -22,23 +22,40 @@ int? readInt(dynamic value) {
   return int.tryParse(value.toString());
 }
 
+/// `bloodStock` comes as a list of `{bloodType, quantity}`; older payloads used
+/// a map keyed by blood type. Both become `{'A+': n, ...}`.
+Map<String, dynamic> _stockMap(dynamic stock) {
+  if (stock is Map) return Map<String, dynamic>.from(stock);
+  final out = <String, dynamic>{};
+  if (stock is List) {
+    for (final row in stock) {
+      if (row is Map && row['bloodType'] != null) {
+        out[row['bloodType'].toString().toUpperCase()] = row['quantity'];
+      }
+    }
+  }
+  return out;
+}
+
 BloodCenter bloodCenterFromApiJson(Map<String, dynamic> json) {
-  final stock = json['bloodStock'];
-  final stockMap =
-      stock is Map ? Map<String, dynamic>.from(stock) : <String, dynamic>{};
+  final stockMap = _stockMap(json['bloodStock']);
+  final user = json['user'];
+  final userMap = user is Map ? Map<String, dynamic>.from(user) : null;
 
   return BloodCenter(
     name: json['name']?.toString() ?? '',
     email: json['email']?.toString() ?? '',
     password: '',
-    phone: json['phone']?.toString() ?? '',
+    phone: userMap?['phone']?.toString() ?? json['phone']?.toString() ?? '',
     state: locationName(json['state']) ?? '',
     district: locationName(json['district']) ?? '',
-    neighborhood: json['locationName']?.toString() ??
+    neighborhood:
+        json['locationName']?.toString() ??
         locationName(json['location']) ??
         '',
     image: json['imageUrl']?.toString() ?? '',
-    lastUpdate: json['updatedAt']?.toString() ?? '',
+    lastUpdate:
+        json['lastUpdate']?.toString() ?? json['updatedAt']?.toString() ?? '',
     lat: json['lat']?.toString() ?? '',
     lon: json['lon']?.toString() ?? '',
     token: '',

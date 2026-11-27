@@ -29,7 +29,9 @@ class CenterRepositoryImpl implements CenterRepository {
     Future<Either<Failure, T>> Function() action,
   ) async {
     if (!await _isCenterSession()) {
-      return Left(ForbiddenFailure(message: 'هذه العملية متاحة لحساب المركز فقط'));
+      return Left(
+        ForbiddenFailure(message: 'هذه العملية متاحة لحساب المركز فقط'),
+      );
     }
     return action();
   }
@@ -63,9 +65,6 @@ class CenterRepositoryImpl implements CenterRepository {
         final body = <String, dynamic>{};
         if (data.name != null && data.name!.trim().isNotEmpty) {
           body['name'] = data.name!.trim();
-        }
-        if (data.phone != null && data.phone!.trim().isNotEmpty) {
-          body['phone'] = data.phone!.trim();
         }
         if (data.stateId != null) body['stateId'] = data.stateId;
         if (data.districtId != null) body['districtId'] = data.districtId;

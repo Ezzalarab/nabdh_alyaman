@@ -17,9 +17,7 @@ import '../widgets/locations/state_district_picker.dart';
 ProfileCenterData? profileCenterData;
 
 class EditMainCenterDataPage extends StatefulWidget {
-  const EditMainCenterDataPage({
-    super.key,
-  });
+  const EditMainCenterDataPage({super.key});
   static const String routeName = "edit_main_center_data";
 
   @override
@@ -68,8 +66,7 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
           }
 
           if (state is CenterProfileLoaded) {
-            profileCenterData =
-                ProfileCenterData.fromBloodCenter(state.center);
+            profileCenterData = ProfileCenterData.fromBloodCenter(state.center);
 
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppPadding.p20),
@@ -82,10 +79,9 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                     ),
                     child: Text(
                       AppStrings.editMainDataTextName,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyLarge!
-                          .copyWith(color: ColorManager.black),
+                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                        color: ColorManager.black,
+                      ),
                     ),
                   ),
                   Form(
@@ -107,33 +103,8 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                       },
                     ),
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 10,
-                      ),
-                      child: Text(
-                        AppStrings.signUpPhoneHint,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyLarge!
-                            .copyWith(color: ColorManager.black),
-                      ),
-                    ),
-                  ),
-                  MyTextFormField(
-                    blurrBorderColor: ColorManager.grey1,
-                    focusBorderColor: ColorManager.grey2,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    fillColor: ColorManager.grey1,
-                    initialValue: profileCenterData!.phone,
-                    validator: _phoneNumberValidator,
-                    onSave: (newValue) {
-                      profileCenterData!.phone = newValue;
-                    },
-                  ),
+                  // Phone is the login identifier; PATCH /centers/me does not
+                  // change it, so it is not editable here.
                   const SizedBox(height: AppSize.s14),
                   Form(
                     key: _formStateLocation,
@@ -193,8 +164,8 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                           return;
                         }
                         context.read<CenterBloc>().add(
-                              CenterProfileUpdateSubmitted(profileCenterData!),
-                            );
+                          CenterProfileUpdateSubmitted(profileCenterData!),
+                        );
                       }
                     },
                   ),
@@ -207,13 +178,4 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
       ),
     );
   }
-}
-
-String? _phoneNumberValidator(String? value) {
-  const pattern = r"^\+?7[0|1|3|7|8][0-9]{7}$";
-  final regex = RegExp(pattern);
-  if (!regex.hasMatch(value!)) {
-    return AppStrings.signUpPhoneValidator;
-  }
-  return null;
 }

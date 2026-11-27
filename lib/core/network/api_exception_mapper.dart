@@ -24,8 +24,8 @@ Failure mapDioExceptionToFailure(DioException e) {
   String? message;
   String? code;
   if (data is Map) {
-    message = data['message'] as String?;
-    code = data['code'] as String?;
+    message = _readMessage(data['message']);
+    code = data['code']?.toString();
   }
 
   switch (status) {
@@ -45,4 +45,14 @@ Failure mapDioExceptionToFailure(DioException e) {
       }
       return UnknownFailure();
   }
+}
+
+/// Backend `message` is a string, or a list of strings for validation errors.
+String? _readMessage(dynamic raw) {
+  if (raw is String) return raw.isEmpty ? null : raw;
+  if (raw is List) {
+    final parts = raw.map((e) => e.toString()).where((e) => e.isNotEmpty);
+    return parts.isEmpty ? null : parts.join('\n');
+  }
+  return null;
 }
