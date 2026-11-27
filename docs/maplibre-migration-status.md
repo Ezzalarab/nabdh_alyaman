@@ -40,3 +40,27 @@
 
 تحميل الستايل والبلاطات من OpenFreeMap كان بطيئاً من هذا الجهاز (حوالي 12 ثانية للستايل أول مرة)،
 وبعدها تُخزَّن مؤقتاً. إن تكرر البطء للمستخدمين يمكن تغيير `map_style_url` لمزوّد آخر دون تحديث التطبيق.
+
+# استهداف Android 16 (API 36) لمتطلب Google Play
+
+## ما تم
+
+- `android/app/build.gradle.kts`: `targetSdk = 36` (كان 35). `compileSdk` كان 36 أصلاً،
+  وAGP 8.9.1 وGradle 8.12 وKotlin 2.3.10 تدعم API 36، فلم يلزم تغييرها.
+- مراجعة تغييرات سلوك Android 16 على هذا التطبيق:
+  - edge-to-edge: لا يوجد `windowOptOutEdgeToEdgeEnforcement` في الثيمات، وFlutter يرسم تحت أشرطة النظام أصلاً منذ API 35.
+  - الرجوع التنبؤي (predictive back): `MainActivity` لا يعيد تعريف `onBackPressed`، و`PopScope` في `lib/core/update.dart` مدعوم من Flutter.
+  - الشاشات الكبيرة: لا يوجد قفل اتجاه (`screenOrientation` أو `setPreferredOrientations`)، فلا يتأثر.
+  - لا توجد خدمات foreground ولا exact alarms ولا JobScheduler في التطبيق.
+
+## ما بقي
+
+1. بناء التطبيق (يحتاج تنزيلات Gradle):
+
+   ```bash
+   flutter build apk --debug
+   flutter build appbundle --release
+   ```
+
+2. التجربة على جهاز أو محاكي Android 16 مع التركيز على: زر الرجوع وإيماءته، الإشعارات، الموقع، الخريطة، رفع الصورة.
+3. في Play Console: رفع `versionCode` (رقم `+N` في `version` داخل `pubspec.yaml`) ثم رفع الـ AAB إلى internal testing ثم الإنتاج قبل 31 أغسطس 2026.

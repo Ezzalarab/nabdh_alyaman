@@ -40,7 +40,7 @@ android {
     defaultConfig {
         applicationId = "com.ezzcode.nabdh_alyaman"
         minSdk = maxOf(flutter.minSdkVersion, 23)
-        targetSdk = 35
+        targetSdk = 36
         multiDexEnabled = true
         versionCode = flutter.versionCode
         versionName = flutter.versionName
