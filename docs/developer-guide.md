@@ -97,6 +97,21 @@ cp android/secrets.properties.example android/secrets.properties
 
 > **أمان:** قيّد المفتاح في Google Cloud Console (package `com.ezzcode.nabdh_alyaman` + SHA-1). إذا ظهر مفتاح قديم في Git، **أبطله/دوّره** من لوحة Google.
 
+### مفتاح Google Maps (iOS)
+
+مفتاح مستقل عن مفتاح Android، يُقرأ عند البناء من `ios/Flutter/Secrets.xcconfig` (غير مُتتبَّع في Git):
+
+```bash
+cp ios/Flutter/Secrets.xcconfig.example ios/Flutter/Secrets.xcconfig
+# عدّل GOOGLE_MAPS_API_KEY في Secrets.xcconfig
+```
+
+- `Debug.xcconfig` و`Release.xcconfig` يضمّنانه بـ `#include? "Secrets.xcconfig"`.
+- `Info.plist` فيه `GMSApiKey = $(GOOGLE_MAPS_API_KEY)`.
+- `AppDelegate.swift` يقرؤه ويستدعي `GMSServices.provideAPIKey`. إن غاب الملف يُبنى التطبيق، لكن الخريطة تظهر فارغة.
+
+> **أمان:** قيّد مفتاح iOS في Google Cloud Console بـ bundle id `com.ezzcode.nabdh-alyaman` وبـ «Maps SDK for iOS» فقط. لا يلزم حساب مطوّر Apple للمحاكي.
+
 ---
 
 ## 4. التحكم بالبيئة (محلي ↔ إنتاج)
