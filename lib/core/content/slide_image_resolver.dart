@@ -22,9 +22,14 @@ class SlideImageResolver {
       return value;
     }
     if (value.startsWith('assets/')) return value;
-    final fileUrl = _fileUrlResolver.resolve(value);
-    if (fileUrl != null) return fileUrl;
-    return knownAssets[value] ?? '${ImageAssets.imagePath}/$value';
+    final asset = knownAssets[value];
+    if (asset != null) return asset;
+    // Uploaded files are referenced by numeric file id (GET /files/{id}).
+    if (RegExp(r'^\d+$').hasMatch(value)) {
+      final fileUrl = _fileUrlResolver.resolve(value);
+      if (fileUrl != null) return fileUrl;
+    }
+    return '${ImageAssets.imagePath}/$value';
   }
 
   List<String> resolveAll(List<String> slides) =>

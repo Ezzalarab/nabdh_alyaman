@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nabdh_alyaman/core/auth/auth_response_parser.dart';
+import 'package:nabdh_alyaman/core/content/slide_image_resolver.dart';
 import 'package:nabdh_alyaman/data/models/center_json_mapper.dart';
 import 'package:nabdh_alyaman/data/models/center_profile_dto.dart';
 import 'package:nabdh_alyaman/data/models/donor_profile_dto.dart';
@@ -54,5 +55,11 @@ void main() {
       'birthDate': '1990-05-01T00:00:00.000Z',
     });
     expect(dto.birthDate, '1990-05-01');
+  });
+
+  test('migrated slide names map to bundled assets, numeric ids to files', () {
+    const r = SlideImageResolver();
+    expect(r.isAssetPath(r.resolve('blood_heart.png')), isTrue);
+    expect(r.isNetworkUrl(r.resolve('42')), isTrue);
   });
 }
