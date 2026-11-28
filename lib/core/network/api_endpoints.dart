@@ -59,4 +59,7 @@ class ApiEndpoints {
   static String bloodRequestById(String id) => '/blood-requests/$id';
 
   static String bloodRequestStatus(String id) => '/blood-requests/$id/status';
+
+  /// POST `{ reason: SPAM|FAKE|ABUSIVE|OTHER, details? }` — بلاغ عن طلب (مستخدم مسجّل).
+  static String bloodRequestReport(String id) => '/blood-requests/$id/report';
 }

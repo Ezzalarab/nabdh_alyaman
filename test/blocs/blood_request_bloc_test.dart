@@ -38,6 +38,16 @@ class FakeBloodRequestRepository implements BloodRequestRepository {
     required String status,
   }) async =>
       updateResult ?? Left(UnknownFailure());
+
+  Either<Failure, bool>? reportResult;
+
+  @override
+  Future<Either<Failure, bool>> report({
+    required String id,
+    required String reason,
+    String? details,
+  }) async =>
+      reportResult ?? Left(UnknownFailure());
 }
 
 void main() {

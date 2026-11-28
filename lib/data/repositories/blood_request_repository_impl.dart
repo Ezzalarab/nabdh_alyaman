@@ -89,4 +89,24 @@ class BloodRequestRepositoryImpl implements BloodRequestRepository {
       return Left(DoesnotSaveData());
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> report({
+    required String id,
+    required String reason,
+    String? details,
+  }) async {
+    if (!await networkInfo.isConnected) {
+      return Left(OffLineFailure());
+    }
+    try {
+      final already =
+          await remote.report(id: id, reason: reason, details: details);
+      return Right(already);
+    } on Failure catch (f) {
+      return Left(f);
+    } catch (_) {
+      return Left(DoesnotSaveData());
+    }
+  }
 }

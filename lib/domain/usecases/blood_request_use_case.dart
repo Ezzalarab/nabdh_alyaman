@@ -36,4 +36,11 @@ class BloodRequestUseCase {
     required String status,
   }) =>
       _repository.updateStatus(id: id, status: status);
+
+  Future<Either<Failure, bool>> report({
+    required String id,
+    required String reason,
+    String? details,
+  }) =>
+      _repository.report(id: id, reason: reason, details: details);
 }

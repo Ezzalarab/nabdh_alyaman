@@ -23,6 +23,13 @@ abstract class BloodRequestRemoteDataSource {
     required String id,
     required String status,
   });
+
+  /// يعيد `true` إن كان المستخدم قد أبلغ عن الطلب سابقاً.
+  Future<bool> report({
+    required String id,
+    required String reason,
+    String? details,
+  });
 }
 
 class BloodRequestRemoteDataSourceImpl implements BloodRequestRemoteDataSource {
@@ -125,6 +132,31 @@ class BloodRequestRemoteDataSourceImpl implements BloodRequestRemoteDataSource {
       );
       if (res.statusCode != 200) throw WrongDataFailure();
       return _mapSingle(res.data);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<bool> report({
+    required String id,
+    required String reason,
+    String? details,
+  }) async {
+    try {
+      final trimmed = details?.trim();
+      final res = await _api.post<dynamic>(
+        ApiEndpoints.bloodRequestReport(id),
+        data: {
+          'reason': reason,
+          if (trimmed != null && trimmed.isNotEmpty) 'details': trimmed,
+        },
+      );
+      if (res.statusCode != 200 && res.statusCode != 201) {
+        throw WrongDataFailure();
+      }
+      final data = res.data;
+      return data is Map && data['alreadyReported'] == true;
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

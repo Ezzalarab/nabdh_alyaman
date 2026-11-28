@@ -19,4 +19,11 @@ abstract class BloodRequestRepository {
     required String id,
     required String status,
   });
+
+  /// بلاغ عن طلب غير لائق. `Right(true)` إن كان قد أُبلغ عنه سابقاً من نفس المستخدم.
+  Future<Either<Failure, bool>> report({
+    required String id,
+    required String reason,
+    String? details,
+  });
 }

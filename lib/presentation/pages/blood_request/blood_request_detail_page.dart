@@ -8,6 +8,7 @@ import '../../blocs/auth/auth_state.dart';
 import '../../blocs/blood_request/blood_request_bloc.dart';
 import '../../blocs/blood_request/blood_request_scope.dart';
 import '../../resources/color_manageer.dart';
+import '../../widgets/blood_request/report_request_sheet.dart';
 import '../../widgets/blood_request/urgency_selector.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/forms/my_button.dart';
@@ -79,6 +80,17 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
     return owner == auth.session.userId;
   }
 
+  void _report(BloodRequest request) {
+    final auth = context.read<AuthBloc>().state;
+    if (auth is! AuthAuthenticated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('سجّل الدخول أولاً للإبلاغ عن هذا الطلب')),
+      );
+      return;
+    }
+    showReportBloodRequestSheet(context, requestId: request.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,6 +98,22 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
       appBar: AppBar(
         title: const Text('تفاصيل طلب الاستغاثة'),
         backgroundColor: ColorManager.primaryBg,
+        actions: [
+          BlocBuilder<BloodRequestBloc, BloodRequestState>(
+            builder: (context, state) {
+              if (state is! BloodRequestDetailLoaded) {
+                return const SizedBox.shrink();
+              }
+              final auth = context.watch<AuthBloc>().state;
+              if (_isOwner(state.request, auth)) return const SizedBox.shrink();
+              return IconButton(
+                tooltip: 'إبلاغ',
+                icon: const Icon(Icons.flag_outlined),
+                onPressed: () => _report(state.request),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocConsumer<BloodRequestBloc, BloodRequestState>(
         listener: (context, state) {
@@ -146,6 +174,17 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                     title: 'إلغاء الطلب',
                     color: Colors.red.shade700,
                     onPressed: () => _confirmStatus('CANCELLED', 'إلغاء الطلب'),
+                  ),
+                ],
+                if (!_isOwner(request, auth)) ...[
+                  const SizedBox(height: 24),
+                  TextButton.icon(
+                    onPressed: () => _report(request),
+                    icon: Icon(Icons.flag_outlined, color: Colors.red.shade700),
+                    label: Text(
+                      'إبلاغ عن هذا الطلب',
+                      style: TextStyle(color: Colors.red.shade700),
+                    ),
                   ),
                 ],
               ],
