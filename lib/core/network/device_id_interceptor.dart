@@ -3,19 +3,23 @@ import 'package:dio/dio.dart';
 import '../../data/datasources/local/preferences_local_datasource.dart';
 
 /// Attaches stable [x-device-id] (see `PreferencesLocalDataSource`).
+///
+/// If the id cannot be read, the request still goes out without it.
 class DeviceIdInterceptor extends Interceptor {
   DeviceIdInterceptor(this._prefs);
 
   final PreferencesLocalDataSource _prefs;
 
   @override
-  void onRequest(
+  Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
-  ) {
-    _prefs.getOrCreateDeviceId().then((id) {
-      options.headers['x-device-id'] = id;
-      handler.next(options);
-    });
+  ) async {
+    try {
+      options.headers['x-device-id'] = await _prefs.getOrCreateDeviceId();
+    } catch (_) {
+      // Proceed without the header.
+    }
+    handler.next(options);
   }
 }

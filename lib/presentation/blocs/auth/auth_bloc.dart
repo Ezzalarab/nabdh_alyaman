@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/auth/auth_identifier.dart';
@@ -45,7 +47,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
     AuthenticatedSession session,
   ) async {
-    await _authRepo.registerDeviceIfPossible();
+    // Push-token registration must never delay sign-in or the splash screen.
+    unawaited(_authRepo.registerDeviceIfPossible());
     if (session.emailMissing &&
         !await _preferences.isEmailCompletionPromptDismissed(session.userId)) {
       emit(AuthNeedsEmailCompletion(session));
@@ -243,7 +246,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     await _authRepo.logout();
-    emit(AuthUnauthenticated());
+    emit(AuthSessionEnded());
   }
 
   static String _mapFailureMessage(Failure f) => switch (f) {
@@ -259,7 +262,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           message ?? 'تم تجاوز الحد المسموح، حاول لاحقاً',
         ServerFailure() => 'خطأ في الخادم، حاول لاحقاً',
         OffLineFailure() => 'لا يوجد إنترنت',
-        _ => 'حدث خطأ غير متوقع',
+        _ => getFailureMessage(f),
       };
 
   static String _mapRegisterFailureMessage(Failure f) {

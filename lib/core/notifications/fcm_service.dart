@@ -4,7 +4,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../domain/repositories/auth_repo.dart';
 
-/// Registers FCM token with the API and listens for refresh / foreground messages.
+/// Asks for notification permission and re-registers the FCM token when it
+/// rotates. The first registration happens in [AuthBloc] once a session exists.
 class FcmService {
   FcmService({required AuthRepo authRepo}) : _authRepo = authRepo;
 
@@ -12,11 +13,12 @@ class FcmService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
   Future<void> initialize() async {
-    await _requestPermissionIfNeeded();
-    await _authRepo.registerDeviceIfPossible();
     _messaging.onTokenRefresh.listen((_) async {
-      await _authRepo.registerDeviceIfPossible();
+      if (await _authRepo.hasPersistedSession()) {
+        await _authRepo.registerDeviceIfPossible();
+      }
     });
+    await _requestPermissionIfNeeded();
   }
 
   void listenForeground(void Function(RemoteMessage message) onMessage) {

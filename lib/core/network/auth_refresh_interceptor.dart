@@ -10,7 +10,38 @@ import 'api_endpoints.dart';
 import 'auth_token_interceptor.dart';
 import 'device_id_interceptor.dart';
 
+/// Marks a request that was already retried after a token refresh, so a
+/// second 401 is passed through instead of looping.
+const String kAuthRetriedExtraKey = 'authRetried';
+
+/// Outcome of a refresh attempt.
+sealed class _RefreshOutcome {
+  const _RefreshOutcome();
+}
+
+/// New access token issued.
+class _Refreshed extends _RefreshOutcome {
+  const _Refreshed(this.accessToken);
+  final String accessToken;
+}
+
+/// The server rejected the refresh token (or none is stored): the session is over.
+class _SessionInvalid extends _RefreshOutcome {
+  const _SessionInvalid({required this.hadSession});
+  final bool hadSession;
+}
+
+/// Network / server trouble: keep the session, surface this error instead.
+class _RefreshTransientError extends _RefreshOutcome {
+  const _RefreshTransientError(this.error);
+  final DioException error;
+}
+
 /// Refreshes JWT once on 401 and retries; dedupes concurrent refresh calls.
+///
+/// Only a definite rejection of the refresh token by the server (400/401/403
+/// from `/auth/refresh`) ends the session. Network errors, timeouts and 5xx
+/// keep the stored session so a flaky connection never logs the user out.
 class AuthRefreshInterceptor extends Interceptor {
   AuthRefreshInterceptor({
     required Dio mainDio,
@@ -27,7 +58,7 @@ class AuthRefreshInterceptor extends Interceptor {
   final SessionLocalDataSource _session;
   final SessionLifecycle _lifecycle;
 
-  Future<String?>? _inFlight;
+  Future<_RefreshOutcome>? _inFlight;
 
   static bool _isAuthRefreshExemptPath(String path) {
     return path.contains(ApiEndpoints.authRefresh) ||
@@ -40,41 +71,75 @@ class AuthRefreshInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode != 401) {
+    final options = err.requestOptions;
+    if (err.response?.statusCode != 401 ||
+        _isAuthRefreshExemptPath(options.path) ||
+        options.extra[kAuthRetriedExtraKey] == true) {
+      // Wrong password on login, or a second 401 after a fresh token:
+      // report the error, never touch the session.
       handler.next(err);
       return;
     }
 
-    final path = err.requestOptions.path;
-    if (_isAuthRefreshExemptPath(path)) {
-      await _session.clearSession();
-      _lifecycle.notifySessionExpired();
-      handler.next(err);
-      return;
+    final usedToken = _bearerOf(options);
+    final stored = await _safeRead(_session.getAccessToken);
+    if (stored != null && stored.isNotEmpty && stored != usedToken) {
+      // Another request already refreshed while this one was in flight.
+      return _retry(err, handler, stored);
     }
 
-    try {
-      final newAccess = await _refreshOrAwait();
-      if (newAccess == null) {
-        await _session.clearSession();
-        _lifecycle.notifySessionExpired();
+    switch (await _refreshOrAwait()) {
+      case _Refreshed(:final accessToken):
+        return _retry(err, handler, accessToken);
+      case _SessionInvalid(:final hadSession):
+        if (hadSession) {
+          await _safeClear();
+          _lifecycle.notifySessionExpired();
+        }
         handler.next(err);
-        return;
-      }
-      final clone = err.requestOptions;
-      clone.headers['Authorization'] = 'Bearer $newAccess';
-      final response = await _dio.fetch(clone);
-      handler.resolve(response);
-    } catch (_) {
-      await _session.clearSession();
-      _lifecycle.notifySessionExpired();
-      handler.next(err);
+      case _RefreshTransientError(:final error):
+        handler.next(error);
     }
   }
 
-  Future<String?> _refreshOrAwait() {
-    if (_inFlight != null) {
-      return _inFlight!;
+  Future<void> _retry(
+    DioException err,
+    ErrorInterceptorHandler handler,
+    String accessToken,
+  ) async {
+    final options = err.requestOptions;
+    final data = options.data;
+    if (data is FormData) {
+      // A FormData body can be sent only once; resend a fresh copy.
+      options.data = data.clone();
+    }
+    options.headers['Authorization'] = 'Bearer $accessToken';
+    options.extra[kAuthRetriedExtraKey] = true;
+    try {
+      final response = await _dio.fetch<dynamic>(options);
+      handler.resolve(response);
+    } on DioException catch (e) {
+      // Timeout, 5xx, 404 … on the retried call: report it, keep the session.
+      handler.next(e);
+    } catch (e) {
+      handler.next(
+        DioException(requestOptions: options, error: e),
+      );
+    }
+  }
+
+  static String? _bearerOf(RequestOptions options) {
+    final h = options.headers['Authorization'];
+    if (h is String && h.startsWith('Bearer ')) {
+      return h.substring(7);
+    }
+    return null;
+  }
+
+  Future<_RefreshOutcome> _refreshOrAwait() {
+    final existing = _inFlight;
+    if (existing != null) {
+      return existing;
     }
     final future = _performRefresh();
     _inFlight = future;
@@ -84,25 +149,43 @@ class AuthRefreshInterceptor extends Interceptor {
     return future;
   }
 
-  Future<String?> _performRefresh() async {
-    final refresh = await _session.getRefreshToken();
+  Future<_RefreshOutcome> _performRefresh() async {
+    final refresh = await _safeRead(_session.getRefreshToken);
     if (refresh == null || refresh.isEmpty) {
-      return null;
+      return const _SessionInvalid(hadSession: false);
     }
+    final Response<Map<String, dynamic>> res;
     try {
-      final res = await _refreshDio.post<Map<String, dynamic>>(
+      res = await _refreshDio.post<Map<String, dynamic>>(
         ApiEndpoints.authRefresh,
         data: {'refreshToken': refresh},
       );
-      final status = res.statusCode ?? 0;
-      if (status != 201 && status != 200) {
-        return null;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 400 || status == 401 || status == 403) {
+        return const _SessionInvalid(hadSession: true);
       }
-      final data = res.data;
-      if (data == null) {
-        return null;
-      }
-      final parsed = parseAuthTokensResult(data, fallbackRefreshToken: refresh);
+      return _RefreshTransientError(e);
+    }
+
+    final data = res.data;
+    final accessToken = data?['accessToken'];
+    if (accessToken is! String || accessToken.isEmpty) {
+      return _RefreshTransientError(
+        DioException(
+          requestOptions: res.requestOptions,
+          response: res,
+          type: DioExceptionType.badResponse,
+          error: 'Refresh response without accessToken',
+        ),
+      );
+    }
+
+    try {
+      final parsed = parseAuthTokensResult(
+        data!,
+        fallbackRefreshToken: refresh,
+      );
       await _session.saveTokens(
         accessToken: parsed.accessToken,
         refreshToken: parsed.refreshToken,
@@ -115,10 +198,38 @@ class AuthRefreshInterceptor extends Interceptor {
         emailMissing: parsed.session.emailMissing,
         emailVerified: parsed.session.emailVerified,
       );
-      return parsed.accessToken;
+    } catch (e) {
+      // `user` missing or malformed: keep the stored profile, save the token.
+      if (kDebugMode) {
+        debugPrint('AuthRefreshInterceptor: keeping stored user meta ($e)');
+      }
+      final fromResponse = data!['refreshToken'];
+      try {
+        await _session.saveTokens(
+          accessToken: accessToken,
+          refreshToken: (fromResponse is String && fromResponse.isNotEmpty)
+              ? fromResponse
+              : refresh,
+        );
+      } catch (_) {
+        // Secure storage failed; still use the token for this retry.
+      }
+    }
+    return _Refreshed(accessToken);
+  }
+
+  static Future<String?> _safeRead(Future<String?> Function() read) async {
+    try {
+      return await read();
     } catch (_) {
       return null;
     }
+  }
+
+  Future<void> _safeClear() async {
+    try {
+      await _session.clearSession();
+    } catch (_) {}
   }
 }
 

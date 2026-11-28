@@ -163,4 +163,26 @@ void main() {
       AuthForgotOtpSentNotice(),
     ],
   );
+
+  blocTest<AuthBloc, AuthState>(
+    'server-side session expiry emits AuthSessionEnded (not a plain logout)',
+    build: buildBloc,
+    seed: () => AuthAuthenticated(session),
+    act: (_) => sessionLifecycle.notifySessionExpired(),
+    wait: const Duration(milliseconds: 100),
+    expect: () => [isA<AuthSessionEnded>()],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'user logout emits plain AuthUnauthenticated',
+    build: buildBloc,
+    seed: () => AuthAuthenticated(session),
+    act: (bloc) => bloc.add(AuthLogoutRequested()),
+    wait: const Duration(milliseconds: 100),
+    expect: () => [
+      AuthLoading(),
+      isA<AuthUnauthenticated>()
+          .having((s) => s is AuthSessionEnded, 'is session ended', false),
+    ],
+  );
 }

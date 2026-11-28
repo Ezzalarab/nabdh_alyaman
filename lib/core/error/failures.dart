@@ -47,6 +47,32 @@ class ThrottledFailure extends Failure {
   final int? retryAfterSeconds;
 }
 
+/// 404 — resource missing (e.g. a deleted donor or request).
+class NotFoundFailure extends Failure {
+  NotFoundFailure({this.message});
+  final String? message;
+}
+
+/// 409 — duplicate or conflicting data.
+class ConflictFailure extends Failure {
+  ConflictFailure({this.message});
+  final String? message;
+}
+
+/// Any other 4xx the app has no dedicated type for.
+class ApiFailure extends Failure {
+  ApiFailure({required this.statusCode, this.message});
+  final int statusCode;
+  final String? message;
+}
+
+/// Server [message] only when it is written in Arabic; the API still
+/// returns English for some errors, which must not reach the user as is.
+String? arabicServerMessage(String? message) {
+  if (message == null || message.isEmpty) return null;
+  return RegExp(r'[\u0600-\u06FF]').hasMatch(message) ? message : null;
+}
+
 String getFailureMessage(Failure failur) {
   if (failur is UnauthorizedFailure) {
     return failur.message ?? 'انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى';
@@ -60,6 +86,18 @@ String getFailureMessage(Failure failur) {
   if (failur is ThrottledFailure) {
     return failur.message ??
         'تم تجاوز الحد المسموح، حاول لاحقاً';
+  }
+  if (failur is NotFoundFailure) {
+    return arabicServerMessage(failur.message) ??
+        'البيانات المطلوبة غير موجودة أو تم حذفها';
+  }
+  if (failur is ConflictFailure) {
+    return arabicServerMessage(failur.message) ??
+        'البيانات موجودة مسبقاً أو تتعارض مع بيانات أخرى';
+  }
+  if (failur is ApiFailure) {
+    return arabicServerMessage(failur.message) ??
+        'تعذّر تنفيذ الطلب (رمز ${failur.statusCode})';
   }
   if (failur is NetworkFailure) {
     return 'تعذّر الاتصال بالخادم؛ تحقق من الإنترنت';

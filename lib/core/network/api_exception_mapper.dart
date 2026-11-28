@@ -30,11 +30,16 @@ Failure mapDioExceptionToFailure(DioException e) {
 
   switch (status) {
     case 400:
+    case 422:
       return ValidationFailure(message: message);
     case 401:
       return UnauthorizedFailure(message: message);
     case 403:
       return ForbiddenFailure(message: message, apiCode: code);
+    case 404:
+      return NotFoundFailure(message: message);
+    case 409:
+      return ConflictFailure(message: message);
     case 429:
       final retryAfter = response.headers.value('retry-after');
       final seconds = retryAfter != null ? int.tryParse(retryAfter) : null;
@@ -42,6 +47,9 @@ Failure mapDioExceptionToFailure(DioException e) {
     default:
       if (status >= 500) {
         return ServerFailure();
+      }
+      if (status >= 400) {
+        return ApiFailure(statusCode: status, message: message);
       }
       return UnknownFailure();
   }

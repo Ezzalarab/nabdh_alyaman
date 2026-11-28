@@ -30,6 +30,10 @@ class AuthNeedsEmailCompletion extends AuthState {
 
 class AuthUnauthenticated extends AuthState {}
 
+/// Signed out because the server rejected the session (expired / revoked),
+/// not because the user tapped logout. The app returns to the home page.
+class AuthSessionEnded extends AuthUnauthenticated {}
+
 class AuthFailure extends AuthState {
   AuthFailure(this.message, {this.needsForgotPasswordRedirect = false});
   final String message;

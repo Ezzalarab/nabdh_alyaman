@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:nabdh_alyaman/firebase_options.dart';
 
 import 'core/bloc/app_bloc_observer.dart';
+import 'core/navigation/app_keys.dart';
 import 'core/notifications/fcm_service.dart';
 import 'di.dart' as di;
 import 'domain/entities/auth_session.dart';
@@ -54,7 +57,8 @@ void main() async {
   await di.initApp();
 
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  await di.gi<FcmService>().initialize();
+  // Permission prompt and push setup must not hold the splash screen.
+  unawaited(di.gi<FcmService>().initialize());
 
   await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
     alert: true,
@@ -83,15 +87,28 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (previous, current) =>
-          current is AuthUnauthenticated && previous is AuthAuthenticated,
+      // Session rejected by the server (expired / revoked token). A logout
+      // the user asked for emits plain AuthUnauthenticated and is handled by
+      // the page that started it.
+      listenWhen: (previous, current) => current is AuthSessionEnded,
       listener: (context, state) {
-        Navigator.of(context).pushAndRemoveUntil(
+        final navigator = appNavigatorKey.currentState;
+        if (navigator == null) return;
+        navigator.pushAndRemoveUntil(
           MaterialPageRoute<void>(builder: (_) => const HomePage()),
           (_) => false,
         );
+        appScaffoldMessengerKey.currentState
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى'),
+            ),
+          );
       },
       child: MaterialApp(
+        navigatorKey: appNavigatorKey,
+        scaffoldMessengerKey: appScaffoldMessengerKey,
         debugShowCheckedModeBanner: false,
         theme: getApplicationTheme(),
         locale: const Locale('ar', 'AE'),
