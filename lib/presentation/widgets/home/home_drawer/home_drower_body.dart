@@ -7,6 +7,7 @@ import '../../../pages/sign_in_page.dart';
 import '../../../pages/sign_up_page.dart';
 import '../../../resources/strings_manager.dart';
 import 'home_drawer_menu_item.dart';
+import 'legal_drawer_items.dart';
 
 class HomeDrawerBody extends StatelessWidget {
   const HomeDrawerBody({
@@ -67,6 +68,7 @@ class HomeDrawerBody extends StatelessWidget {
               );
             },
           ),
+          const PrivacyPolicyDrawerItem(),
         ],
       ),
     );

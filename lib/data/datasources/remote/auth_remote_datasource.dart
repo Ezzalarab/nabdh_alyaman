@@ -26,6 +26,9 @@ abstract class AuthRemoteDataSource {
     required String platform,
   });
 
+  /// DELETE /auth/account — حذف الحساب نهائياً من الخادم.
+  Future<void> deleteAccount();
+
   Future<void> forgotPassword({required String identifier});
 
   Future<String> verifyOtp({required String identifier, required String code});
@@ -100,6 +103,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         throw WrongDataFailure();
       }
       return parseAuthTokensResult(data);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _api.delete<Map<String, dynamic>>(ApiEndpoints.authAccount);
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

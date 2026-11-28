@@ -34,6 +34,18 @@ class AuthUnauthenticated extends AuthState {}
 /// not because the user tapped logout. The app returns to the home page.
 class AuthSessionEnded extends AuthUnauthenticated {}
 
+/// Signed out because the user deleted their account.
+class AuthAccountDeleted extends AuthUnauthenticated {}
+
+/// Account deletion failed; the session is still valid.
+class AuthDeleteAccountFailure extends AuthState {
+  AuthDeleteAccountFailure(this.message);
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
 class AuthFailure extends AuthState {
   AuthFailure(this.message, {this.needsForgotPasswordRedirect = false});
   final String message;

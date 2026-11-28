@@ -38,6 +38,12 @@ class FakeAuthRepo implements AuthRepo {
   @override
   Future<Either<Failure, Unit>> logout() async => const Right(unit);
 
+  Either<Failure, Unit>? deleteAccountResult;
+
+  @override
+  Future<Either<Failure, Unit>> deleteAccount() async =>
+      deleteAccountResult ?? const Right(unit);
+
   @override
   Future<Either<Failure, Unit>> forgotPassword({
     required String identifier,

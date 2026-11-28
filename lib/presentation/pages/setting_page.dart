@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/files/file_url_resolver.dart';
 import '../../core/utils.dart';
@@ -19,6 +18,7 @@ import '../widgets/setting/display_image.dart';
 import '../widgets/setting/email_verification_section.dart';
 import '../widgets/setting/profile_body.dart';
 import '../widgets/setting/select_photo_options_screen.dart';
+import 'delete_account_page.dart';
 
 class SettingPage extends StatefulWidget {
   static const String routeName = "setting";
@@ -30,23 +30,11 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage> {
   File? _pickedImage;
-  PermissionStatus? _permissionStatus;
 
   @override
   void initState() {
     super.initState();
     context.read<ProfileBloc>().add(ProfileLoadRequested());
-    getPermission();
-  }
-
-  Future<void> getPermission() async {
-    _permissionStatus = await Permission.storage.status;
-    if (_permissionStatus != PermissionStatus.granted) {
-      final permissionStatus = await Permission.storage.request();
-      if (mounted) {
-        setState(() => _permissionStatus = permissionStatus);
-      }
-    }
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -142,6 +130,24 @@ class _SettingPageState extends State<SettingPage> {
                   ],
                   if (state is ProfileFailure)
                     const Center(child: Text('خطأ غير معروف')),
+                  const Divider(height: 32),
+                  ListTile(
+                    leading: const Icon(
+                      Icons.person_remove_outlined,
+                      color: ColorManager.error,
+                    ),
+                    title: const Text(
+                      'حذف الحساب',
+                      style: TextStyle(color: ColorManager.error),
+                    ),
+                    onTap: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DeleteAccountPage(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSize.s20),
                 ],
               ),
             ),

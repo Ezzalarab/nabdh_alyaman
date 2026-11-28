@@ -63,11 +63,3 @@ kotlin {
 flutter {
     source = "../.."
 }
-
-dependencies {
-    implementation(platform("com.google.firebase:firebase-bom:32.7.4"))
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.google.firebase:firebase-auth")
-    implementation("androidx.multidex:multidex:2.0.1")
-    implementation("com.google.android.gms:play-services-base:18.2.0")
-}

@@ -17,6 +17,9 @@ abstract class AuthRepo {
 
   Future<Either<Failure, Unit>> logout();
 
+  /// Permanently deletes the account on the server, then clears the local session.
+  Future<Either<Failure, Unit>> deleteAccount();
+
   Future<Either<Failure, Unit>> forgotPassword({required String identifier});
 
   Future<Either<Failure, String>> verifyOtpForReset({

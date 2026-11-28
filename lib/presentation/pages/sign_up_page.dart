@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:location/location.dart' as loc;
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/auth/auth_identifier.dart';
@@ -29,6 +28,7 @@ import '../resources/style.dart';
 import '../resources/values_manager.dart';
 import '../widgets/common/loading_widget.dart';
 import '../widgets/common/my_stepper.dart' as my_stepper;
+import '../widgets/forms/legal_consent_text.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_dropdown_button_form_field.dart';
 import '../widgets/forms/my_text_form_field.dart';
@@ -58,7 +58,6 @@ class _SignUpPageState extends State<SignUpPage> {
   String? genderCode;
   int _step = 0;
   bool obscurePass = true;
-  late final loc.Location location;
   String lon = '', lat = '';
 
   List<CachedLocationState> _states = [];
@@ -71,7 +70,6 @@ class _SignUpPageState extends State<SignUpPage> {
   @override
   void initState() {
     super.initState();
-    location = loc.Location();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadStates());
   }
 
@@ -147,7 +145,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
   Future<void> checkGps() async {
     LocationPermission permission;
-    if (await location.serviceEnabled()) {
+    if (await Geolocator.isLocationServiceEnabled()) {
       permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
@@ -311,6 +309,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             ),
                           ],
                         ),
+                        if (_step == 2) const LegalConsentText(),
                         if (_step == 0) ...[
                           Center(
                             child: Wrap(

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Nabdh Alyaman</string>
+	<string>نبض اليمن</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,16 +24,20 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs camera access to take profile pictures.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app needs location access to find nearby blood donation centers.</string>
+	<string>يحتاج نبض اليمن إلى الكاميرا لالتقاط صورة لملفك الشخصي إن رغبت بذلك.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs location access to find nearby blood donation centers.</string>
+	<string>يستخدم نبض اليمن موقعك أثناء استخدام التطبيق لإظهار المتبرعين ومراكز الدم القريبة منك وحساب المسافة إليها.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs photo library access to select profile pictures.</string>
+	<string>يحتاج نبض اليمن إلى الوصول إلى الصور لاختيار صورة لملفك الشخصي إن رغبت بذلك.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -29,6 +29,9 @@ class AuthRegisterDonorSubmitted extends AuthEvent {
 
 class AuthLogoutRequested extends AuthEvent {}
 
+/// User confirmed permanent account deletion.
+class AuthDeleteAccountRequested extends AuthEvent {}
+
 class AuthForgotPasswordSubmitted extends AuthEvent {
   AuthForgotPasswordSubmitted(this.identifier);
   final String identifier;

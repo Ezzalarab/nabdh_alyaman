@@ -124,6 +124,19 @@ class AuthRepositoryImpl implements AuthRepo {
   }
 
   @override
+  Future<Either<Failure, Unit>> deleteAccount() async {
+    final res = await _online(() async {
+      await _remote.deleteAccount();
+      return unit;
+    });
+    if (res.isRight()) {
+      // الخادم حذف الجلسات ورموز الإشعارات؛ يبقى مسح الجلسة من الجهاز.
+      await _sessionLocal.clearSession();
+    }
+    return res;
+  }
+
+  @override
   Future<Either<Failure, Unit>> forgotPassword({
     required String identifier,
   }) async {

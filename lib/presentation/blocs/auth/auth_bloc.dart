@@ -25,6 +25,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthLoginSubmitted>(_onLogin);
     on<AuthRegisterDonorSubmitted>(_onRegister);
     on<AuthLogoutRequested>(_onLogout);
+    on<AuthDeleteAccountRequested>(_onDeleteAccount);
     on<AuthForgotPasswordSubmitted>(_onForgot);
     on<AuthOtpVerified>(_onOtp);
     on<AuthPasswordResetSubmitted>(_onReset);
@@ -139,6 +140,32 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthUnauthenticated());
   }
 
+  Future<void> _onDeleteAccount(
+    AuthDeleteAccountRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final previous = state;
+    emit(AuthLoading());
+    final res = await _authRepo.deleteAccount();
+    await res.fold(
+      (failure) async {
+        emit(AuthDeleteAccountFailure(
+          failure is UnauthorizedFailure
+              ? 'انتهت الجلسة، سجّل الدخول ثم حاول مرة أخرى'
+              : _mapFailureMessage(failure),
+        ));
+        // الحساب ما زال قائماً: نعيد حالة الدخول كما كانت.
+        if (previous is AuthAuthenticated) {
+          emit(AuthAuthenticated(previous.session));
+        } else {
+          final session = await _authRepo.readPersistedSessionMeta();
+          emit(session != null ? AuthAuthenticated(session) : AuthUnauthenticated());
+        }
+      },
+      (_) async => emit(AuthAccountDeleted()),
+    );
+  }
+
   Future<void> _onForgot(
     AuthForgotPasswordSubmitted event,
     Emitter<AuthState> emit,
@@ -249,17 +276,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthSessionEnded());
   }
 
+  /// Server messages are English (e.g. "Invalid credentials"); show them only
+  /// when they are already Arabic, otherwise use the Arabic fallback.
+  static String _arabicOr(String? message, String fallback) =>
+      message != null && RegExp(r'[\u0600-\u06FF]').hasMatch(message)
+          ? message
+          : fallback;
+
   static String _mapFailureMessage(Failure f) => switch (f) {
         UnauthorizedFailure(:final message) =>
-          message ?? 'بيانات الدخول غير صحيحة',
+          _arabicOr(message, 'رقم الهاتف أو البريد أو كلمة المرور غير صحيحة'),
         ForbiddenFailure(:final apiCode, :final message) =>
           apiCode == 'BLOCKED'
-              ? (message ?? 'تم حظر حسابك. يُرجى التواصل مع الدعم.')
-              : (message ?? 'تم رفض الطلب'),
+              ? _arabicOr(message, 'تم حظر حسابك. يُرجى التواصل مع الدعم.')
+              : _arabicOr(message, 'تم رفض الطلب'),
         ValidationFailure(:final message) =>
-          message ?? 'تأكد من صحة البيانات المدخلة',
+          _arabicOr(message, 'تأكد من صحة البيانات المدخلة'),
         ThrottledFailure(:final message) =>
-          message ?? 'تم تجاوز الحد المسموح، حاول لاحقاً',
+          _arabicOr(message, 'تم تجاوز الحد المسموح، حاول لاحقاً'),
         ServerFailure() => 'خطأ في الخادم، حاول لاحقاً',
         OffLineFailure() => 'لا يوجد إنترنت',
         _ => getFailureMessage(f),

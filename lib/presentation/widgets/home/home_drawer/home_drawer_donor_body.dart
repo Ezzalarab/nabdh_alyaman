@@ -13,6 +13,7 @@ import '../../../pages/setting_page.dart';
 import '../../../pages/sign_in_page.dart';
 import '../../../resources/strings_manager.dart';
 import 'home_drawer_menu_item.dart';
+import 'legal_drawer_items.dart';
 
 class HomeDrawerDonorBody extends StatelessWidget {
   const HomeDrawerDonorBody({super.key});
@@ -74,6 +75,7 @@ class HomeDrawerDonorBody extends StatelessWidget {
               );
             },
           ),
+          const PrivacyPolicyDrawerItem(),
           HomeDrawerMenuItem(
             title: AppStrings.homeDrawerLogOut,
             icon: Icons.logout_outlined,
@@ -85,6 +87,7 @@ class HomeDrawerDonorBody extends StatelessWidget {
               );
             },
           ),
+          const DeleteAccountDrawerItem(),
         ],
       ),
     );
