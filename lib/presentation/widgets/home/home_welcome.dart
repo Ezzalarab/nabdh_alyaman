@@ -76,7 +76,7 @@ class HomeWelcome extends StatelessWidget {
                   return Container(
                     margin: const EdgeInsets.only(top: AppSize.s16),
                     child: MyButton(
-                      title: 'تسجيل كمــتبـرع',
+                      title: 'سجّل كمتبرع',
                       color: Theme.of(context).primaryColor,
                       onPressed: () {
                         Navigator.push<void>(

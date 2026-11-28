@@ -119,7 +119,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             setState(() => _step = _ForgotStep.otp);
             Utils.showSnackBar(
               context: context,
-              msg: 'إذا وُجد حساب مرتبط، سيُرسل رمز إلى بريدك المسجّل',
+              msg: 'إذا وُجد حساب مرتبط فسيُرسَل رمز إلى بريدك المسجّل',
               color: ColorManager.secondary,
             );
           } else if (state is AuthReadyToChooseNewPassword) {
@@ -177,7 +177,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           const SizedBox(height: AppSize.s8),
           Text(
             'سيُرسل رمز التحقق إلى البريد المسجّل على حسابك. '
-            'إذا لم يكن لحسابك بريد، أضفه أولاً من الإعدادات بعد تسجيل الدخول.',
+            'إذا لم يكن لحسابك بريد، أضفه أولًا من الإعدادات بعد تسجيل الدخول.',
             style: Theme.of(context).textTheme.bodySmall,
             textAlign: TextAlign.center,
           ),
@@ -213,7 +213,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         children: [
           const SizedBox(height: AppSize.s20),
           const Text(
-            'أدخل رمز التحقق من بريدك المسجّل',
+            'أدخل رمز التحقق المرسل إلى بريدك المسجّل',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSize.s24),
@@ -279,7 +279,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             focusBorderColor: ColorManager.lightSecondary,
             fillColor: ColorManager.white,
             validator: (v) =>
-                v == _passwordController.text ? null : 'غير متطابقة',
+                v == _passwordController.text ? null : 'كلمتا المرور غير متطابقتين',
             icon: IconButton(
               icon: Icon(
                 _confirmVisible

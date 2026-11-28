@@ -108,7 +108,7 @@ class _SignUpPageState extends State<SignUpPage> {
             const Padding(
               padding: EdgeInsets.all(20),
               child: Text(
-                'يُستحسن السماح بالموقع لعرض المتبرعين القريبين منك تقريبيًا.',
+                'يُستحسن السماح بالوصول إلى موقعك التقريبي ليتمكّن المحتاجون القريبون من الوصول إليك.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),

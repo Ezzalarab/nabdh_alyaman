@@ -29,7 +29,7 @@ class EmailVerificationSection extends StatelessWidget {
           context,
           icon: Icons.mail_outline,
           text:
-              'لم تربط بريداً بعد. يمكنك إضافته لاحقاً من تسجيل الدخول أو التواصل مع الدعم.',
+              'لم تربط بريدًا بعد. يمكنك إضافته عند تسجيل الدخول القادم أو بالتواصل مع الدعم.',
         );
       }
       return const SizedBox.shrink();
@@ -39,7 +39,7 @@ class EmailVerificationSection extends StatelessWidget {
       return _buildInfoCard(
         context,
         icon: Icons.verified_outlined,
-        text: 'بريدك الإلكتروني مُتحقّق',
+        text: 'تم التحقق من بريدك الإلكتروني',
         color: ColorManager.success,
       );
     }

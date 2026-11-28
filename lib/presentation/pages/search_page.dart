@@ -129,12 +129,12 @@ class _SearchPageState extends State<SearchPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('طلب استغاثة'),
         content: const Text(
-          'لإرسال طلب استغاثة يلزم تسجيل الدخول. يمكنك البحث عن متبرعين فوراً بدون حساب.',
+          'لإرسال طلب استغاثة يلزم تسجيل الدخول. يمكنك البحث عن متبرعين فورًا بدون حساب.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('لاحقاً'),
+            child: const Text('لاحقًا'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),

@@ -128,7 +128,7 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
               )
               .toList(),
           onChanged: _onState,
-          validator: (v) => v == null ? 'يرجى اختيار المحافظة' : null,
+          validator: (v) => v == null ? 'يُرجى اختيار المحافظة' : null,
         ),
         const SizedBox(height: AppSize.s14),
         DropdownButtonFormField<int>(
@@ -148,7 +148,7 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
             setState(() => _districtId = v);
             widget.onDistrictChanged(v);
           },
-          validator: (v) => v == null ? 'يرجى اختيار المديرية' : null,
+          validator: (v) => v == null ? 'يُرجى اختيار المديرية' : null,
         ),
       ],
     );

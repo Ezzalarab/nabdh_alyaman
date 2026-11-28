@@ -26,7 +26,7 @@ abstract class AuthRemoteDataSource {
     required String platform,
   });
 
-  /// DELETE /auth/account — حذف الحساب نهائياً من الخادم.
+  /// DELETE /auth/account — حذف الحساب نهائيًا من الخادم.
   Future<void> deleteAccount();
 
   Future<void> forgotPassword({required String identifier});

@@ -32,7 +32,7 @@ class IntroductionPage extends StatelessWidget {
             PageViewModelData(
               lottei: JsonAssets.bloodSaveLife,
               title: '',
-              description: 'ومن أحياها فكأنما أحيا الناس جميعاً',
+              description: 'ومن أحياها فكأنما أحيا الناس جميعًا',
             ),
           ),
           myPageViewModel(
@@ -46,7 +46,7 @@ class IntroductionPage extends StatelessWidget {
             PageViewModelData(
               lottei: JsonAssets.transfusionBag,
               title: '',
-              description: 'كن سبب في حياة انسان ',
+              description: 'كن سببًا في إنقاذ حياة إنسان',
             ),
           ),
         ],
@@ -68,7 +68,7 @@ class IntroductionPage extends StatelessWidget {
           ),
         ),
         done: const Text(
-          'انهاء',
+          'إنهاء',
           style: TextStyle(
             fontSize: 22,
             fontFamily: FontConstants.fontFamily,

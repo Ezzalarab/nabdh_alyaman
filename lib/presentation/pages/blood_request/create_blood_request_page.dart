@@ -96,7 +96,7 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
       return;
     }
     if (_lat == null || _lon == null || _lat == 0 || _lon == 0) {
-      Fluttertoast.showToast(msg: 'حدّد موقعك على الخريطة أولاً');
+      Fluttertoast.showToast(msg: 'حدّد موقعك الحالي أولًا');
       return;
     }
     final units = int.parse(_unitsController.text.trim());

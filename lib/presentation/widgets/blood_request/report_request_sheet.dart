@@ -12,9 +12,9 @@ const bloodRequestReportReasons = <String, String>{
   'OTHER': 'سبب آخر',
 };
 
-const reportSuccessMessage = 'تم إرسال البلاغ، شكراً لك. سنراجعه خلال 24 ساعة.';
+const reportSuccessMessage = 'تم إرسال البلاغ، شكرًا لك. سنراجعه خلال 24 ساعة.';
 
-/// يفتح ورقة البلاغ عن طلب استغاثة. يجب أن يكون المستخدم مسجّلاً (يتحقق المستدعي).
+/// يفتح ورقة البلاغ عن طلب استغاثة. يجب أن يكون المستخدم مسجّلًا (يتحقق المستدعي).
 Future<void> showReportBloodRequestSheet(
   BuildContext context, {
   required String requestId,
@@ -69,7 +69,7 @@ class _ReportBloodRequestSheetState extends State<ReportBloodRequestSheet> {
       return 'يجب تسجيل الدخول للإبلاغ عن الطلب';
     }
     if (failure is ThrottledFailure) {
-      return 'أرسلت بلاغات كثيرة، حاول لاحقاً';
+      return 'أرسلت بلاغات كثيرة، حاول لاحقًا';
     }
     if (failure is NotFoundFailure) {
       return 'الطلب غير موجود أو تم حذفه';

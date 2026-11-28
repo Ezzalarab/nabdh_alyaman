@@ -7,28 +7,28 @@ class AppStrings {
   // Home Page
   static const String homeAppBarTitle = "بنك الدم الإلكتروني";
   static const String homeDrawerHeaderAppName = "نبض اليمن";
-  static const String homeDrawerSignIn = "تسجيل دخول";
+  static const String homeDrawerSignIn = "تسجيل الدخول";
   static const String homeDrawerSignUp = "إنشاء حساب";
-  static const String homeDrawerSettings = "إعدادات";
-  static const String homeDrawerSignInFirstToast = "الرجاء تسجيل الدخول أولاً";
+  static const String homeDrawerSettings = "الإعدادات";
+  static const String homeDrawerSignInFirstToast = "يُرجى تسجيل الدخول أولًا";
   static const String homeDrawerUpdateBloodBank = "تعديل مخزون البنك";
-  static const String homeDrawerEditProfileCenter = "تعديل بيانات المركز ";
+  static const String homeDrawerEditProfileCenter = "تعديل بيانات المركز";
   static const String homeDrawerAboutApp = "حول التطبيق";
-  static const String homeDrawerLogOut = "تسجيل خروج";
+  static const String homeDrawerLogOut = "تسجيل الخروج";
 
   //-------------------------------------------------------
   //-------- Sing In Page
-  static const String signInAppBarTitle = "تسجيل دخول";
-  static const String resetPasswordDialogTitle = "جاري التحقق";
+  static const String signInAppBarTitle = "تسجيل الدخول";
+  static const String resetPasswordDialogTitle = "جارٍ التحقق";
   static const String resetPasswordDialogMessage =
-      "راجع الرسائل الواردة في بريدك الالكتروني يمكن ان تكون في قائمة المهملات او spam ومن ثم قم بتغير كلمة السر وسجل الدخول في التطبيق من جديد";
+      "راجع بريدك الإلكتروني، وقد تجد الرسالة في مجلد الرسائل غير المرغوب فيها، ثم غيّر كلمة المرور وسجّل الدخول من جديد.";
   static const String resetPasswordDialogOkButton = "تم";
   static const String signInEmailHint = "البريد الإلكتروني أو رقم الهاتف";
   static const String signInEmailValidatorError =
-      "اكتب بريد إيميل صحيح أو رقم هاتف صحيح";
+      "أدخل بريدًا إلكترونيًا أو رقم هاتف صحيحًا";
   static const String signInPasswordHint = "كلمة المرور";
   static const String firebasePasswordValidatorError =
-      "يجب أن يكون طول كلمة المرور ستة أو أكثر";
+      "يجب ألّا تقل كلمة المرور عن ستة أحرف";
   static const String signInForgetPasswordTextButton = "نسيت كلمة المرور؟";
   static const String signInSubmitButton = "دخول";
   static const String signInSignUpButton = "إنشاء حساب";
@@ -39,9 +39,9 @@ class AppStrings {
   static const String signUpAppBarTitle = "إنشاء حساب متبرع";
   static const String signUpFirstStepTitle = "حسابك";
   static const String signUpFirstStepMotivationPhrase =
-      "بخطواتـك هذه قد تـنـقـذ حيـاة إنــسان";
+      "بخطواتك هذه قد تنقذ حياة إنسان";
   static const String signUpEmailHint = "بريدك الإلكتروني";
-  static const String signUpEmailValidator = "اكتب بريد إيميل";
+  static const String signUpEmailValidator = "أدخل بريدًا إلكترونيًا صحيحًا";
   static const String signUpPasswordHint = "أنشئ كلمة مرور";
   static const String signUpSecondStepTitle = "بياناتك";
   static const String signUpNameHint = "اسمك";
@@ -54,46 +54,46 @@ class AppStrings {
   static const String signUpStateCityValidator =
       "يجب اختيار المحافظة والمديرية";
   static const String signUpNeighborhoodHint = "المنطقة";
-  static const String signUpNeighborhoodValidator = "يرجى كتابة قريتك أو حارتك";
+  static const String signUpNeighborhoodValidator = "يُرجى كتابة قريتك أو حارتك";
   static const String signUpFourthStepTitle = "تأكيد";
   static const String signUpConfirmNameLabel = "اسم المتبرع";
   static const String signUpConfirmPhoneLabel = "رقم الهاتف";
   static const String signUpConfirmBloodTypeLabel = "فصيلة الدم";
-  static const String signUpBloodTypeValidator = 'يرجى اختيار فصيلة الدم';
+  static const String signUpBloodTypeValidator = 'يُرجى اختيار فصيلة الدم';
   static const String signUpConfirmAddressLabel = "العنوان";
   static const String signUpConfirmEmailLabel = "البريد الإلكتروني";
   static const String signUpIConfirmThat = "أوافق على ";
-  static const String signUpPrivacyPolicy = "سياسات الخصوصية";
+  static const String signUpPrivacyPolicy = "سياسة الخصوصية";
   static const String signUpYouHaveToConfirm = "يجب أن تؤكد موافقتك";
-  static const String signUpSuccessMessage = "تم إنشاء حساب بنجاح";
+  static const String signUpSuccessMessage = "تم إنشاء حسابك بنجاح";
   static const String signUpPreviousButton = "السابق";
   static const String signUpCreateButton = "إنشاء";
   static const String signUpNextButton = "التالي";
   static const String signUpAsCenterLink = "إنشاء حساب كمركز طبي";
   static const String signUpAlreadyHaveAccount = "لديك حساب بالفعل؟ ";
-  static const String signUpSignInLink = "تسجيل دخول";
+  static const String signUpSignInLink = "تسجيل الدخول";
   static const String signUpCenterNameHint = "اسم المركز الطبي";
 
   //----------------------------------------------------------------
   // Profile Page
-  static const String profileAppBarTitle = "الاعدادات";
-  static const String profileSuccesMess = "تم تحديث الاعدادات بشكل صحيح";
+  static const String profileAppBarTitle = "الإعدادات";
+  static const String profileSuccesMess = "تم حفظ الإعدادات بنجاح";
   static const String profileNullValue = "";
   static const String profileSwitchListTile1 = "متاح";
   static const String profileSwitchSubTitle1 = "الظهور في قائمة المتبرعين";
-  static const String profileSwitchListTile2 = "اضهار رقمي";
+  static const String profileSwitchListTile2 = "إظهار رقمي";
   static const String profileSwitchSubTitle2 = "سيظهر رقمك للجميع";
   static const String profileSwitchListTile3 = "استخدام الموقع";
-  static const String profileSwitchSubTitle3 = " تشغيل الموقع     (GPS) ";
+  static const String profileSwitchSubTitle3 = "تفعيل الموقع (GPS)";
   static const String profileDataBrithday = "تاريخ الميلاد";
   static const String profileButtonSave = "حفظ";
-  static const String profileEditMainDataPageTitle = "تعديل البيانات الاساسية";
+  static const String profileEditMainDataPageTitle = "تعديل البيانات الأساسية";
   static const String profileBloodTypeHint = "فصيلة دمك";
   static const String profileBloodTypeTitle = "الفصيلة";
-  static const String profileValidatorCheckBloodType = "يرجى اختيار فصيلة الدم";
+  static const String profileValidatorCheckBloodType = "يُرجى اختيار فصيلة الدم";
   static const String profileAdressTitle = "العنوان";
   static const String profileCheckChooseOption =
-      "تاكد من ضبط كل الخيارات بشكل صحيح";
+      "تأكّد من ضبط كل الخيارات بشكل صحيح";
 
   //--------------------------------------------------------
   //   ProfileCenter Page

@@ -73,7 +73,7 @@ class _CenterDonationPageState extends State<CenterDonationPage> {
                     validator: (value) {
                       final id = int.tryParse(value?.trim() ?? '');
                       if (id == null || id <= 0) {
-                        return 'أدخل معرّفاً صحيحاً';
+                        return 'أدخل معرّفًا صحيحًا';
                       }
                       return null;
                     },

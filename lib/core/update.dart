@@ -24,7 +24,7 @@ class AppUpdateDialog {
             if (!policy.isBlocking)
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('لاحقاً'),
+                child: const Text('لاحقًا'),
               ),
             ElevatedButton(
               onPressed: () => _launchStore(policy.storeUrl),

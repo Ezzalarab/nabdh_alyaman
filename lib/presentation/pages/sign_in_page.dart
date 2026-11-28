@@ -135,7 +135,7 @@ class _SignInPageState extends State<SignInPage> {
                 AwesomeDialog(
                   context: context,
                   dialogType: DialogType.warning,
-                  title: 'تعيين كلمة مرور محلية',
+                  title: 'تعيين كلمة مرور جديدة',
                   desc: state.message,
                   btnOkText: 'نسيت كلمة المرور',
                   btnCancelOnPress: () {},

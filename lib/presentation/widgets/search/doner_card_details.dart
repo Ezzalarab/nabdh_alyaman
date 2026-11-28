@@ -24,7 +24,7 @@ class DonerCardDetails extends StatelessWidget {
             child: Wrap(
               children: [
                 const Text(
-                  "الاسم  : ",
+                  "الاسم: ",
                   style: TextStyle(fontWeight: FontWeight.normal),
                 ),
                 Text(
@@ -40,7 +40,7 @@ class DonerCardDetails extends StatelessWidget {
             child: Wrap(
               children: [
                 const Text(
-                  "المنطقة  : ",
+                  "المنطقة: ",
                   style: TextStyle(fontWeight: FontWeight.normal),
                 ),
                 Text(donerCity),

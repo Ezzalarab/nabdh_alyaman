@@ -84,7 +84,7 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
     final auth = context.read<AuthBloc>().state;
     if (auth is! AuthAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('سجّل الدخول أولاً للإبلاغ عن هذا الطلب')),
+        const SnackBar(content: Text('سجّل الدخول أولًا للإبلاغ عن هذا الطلب')),
       );
       return;
     }
@@ -146,11 +146,11 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                 if (request.patientName != null && request.patientName!.isNotEmpty)
                   _DetailRow(label: 'المريض', value: request.patientName!),
                 _DetailRow(
-                  label: 'الوحدات',
+                  label: 'عدد الوحدات',
                   value: request.unitsNeeded.toString(),
                 ),
                 _DetailRow(
-                  label: 'الإلحاح',
+                  label: 'درجة الإلحاح',
                   value: urgencyLabel(request.urgency),
                 ),
                 _DetailRow(
@@ -165,7 +165,7 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                 if (showActions) ...[
                   const SizedBox(height: 24),
                   MyButton(
-                    title: 'تم تلبية الطلب',
+                    title: 'تمّت تلبية الطلب',
                     color: Colors.green.shade700,
                     onPressed: () => _confirmStatus('FULFILLED', 'إتمام الطلب'),
                   ),

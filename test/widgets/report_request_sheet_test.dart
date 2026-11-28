@@ -65,6 +65,6 @@ void main() {
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'إرسال البلاغ'));
     await tester.pumpAndSettle();
-    expect(find.text('أرسلت بلاغات كثيرة، حاول لاحقاً'), findsOneWidget);
+    expect(find.text('أرسلت بلاغات كثيرة، حاول لاحقًا'), findsOneWidget);
   });
 }

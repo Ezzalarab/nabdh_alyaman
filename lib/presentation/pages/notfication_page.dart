@@ -59,7 +59,7 @@ class _NotificationPageState extends State<NotificationPage> {
             onPressed: () => context
                 .read<NotificationsBloc>()
                 .add(NotificationsMarkAllReadRequested()),
-            child: const Text('قراءة الكل'),
+            child: const Text('تحديد الكل كمقروء'),
           ),
         ],
       ),

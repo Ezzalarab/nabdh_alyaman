@@ -95,14 +95,14 @@ class _CompleteEmailPageState extends State<CompleteEmailPage> {
                   children: [
                     const SizedBox(height: AppSize.s20),
                     Text(
-                      'أضف بريداً للربط بحسابك',
+                      'أضف بريدًا إلكترونيًا لربطه بحسابك',
                       style: Theme.of(context).textTheme.titleLarge,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSize.s16),
                     Text(
-                      'هذا ليس بالضرورة البريد الذي استخدمته سابقاً. '
-                      'نحتاج بريداً لربط حسابك واستعادة كلمة المرور عند الحاجة.',
+                      'هذا ليس بالضرورة البريد الذي استخدمته سابقًا. '
+                      'نحتاج بريدًا لربط حسابك واستعادة كلمة المرور عند الحاجة.',
                       style: Theme.of(context).textTheme.bodyMedium,
                       textAlign: TextAlign.center,
                     ),

@@ -36,7 +36,7 @@ class HospitalFormFields extends StatelessWidget {
           keyBoardType: TextInputType.number,
           validator: (v) {
             final n = int.tryParse(v?.trim() ?? '');
-            if (n == null || n < 1) return 'أدخل عدداً صحيحاً (1 أو أكثر)';
+            if (n == null || n < 1) return 'أدخل عددًا صحيحًا (1 أو أكثر)';
             return null;
           },
         ),

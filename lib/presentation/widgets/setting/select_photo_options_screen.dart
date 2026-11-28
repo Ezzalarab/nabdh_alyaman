@@ -38,14 +38,14 @@ class SelectPhotoOptionsScreen extends StatelessWidget {
             SelectPhoto(
               onTap: () => onTap(ImageSource.gallery),
               icon: Icons.image,
-              textLabel: 'استديو',
+              textLabel: 'معرض الصور',
             ),
             const SizedBox(
               height: 10,
             ),
             const Center(
               child: Text(
-                'او',
+                'أو',
                 style: TextStyle(fontSize: 18),
               ),
             ),

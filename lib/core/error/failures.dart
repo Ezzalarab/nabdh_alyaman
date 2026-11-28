@@ -85,7 +85,7 @@ String getFailureMessage(Failure failur) {
   }
   if (failur is ThrottledFailure) {
     return failur.message ??
-        'تم تجاوز الحد المسموح، حاول لاحقاً';
+        'تم تجاوز الحد المسموح، حاول لاحقًا';
   }
   if (failur is NotFoundFailure) {
     return arabicServerMessage(failur.message) ??
@@ -93,7 +93,7 @@ String getFailureMessage(Failure failur) {
   }
   if (failur is ConflictFailure) {
     return arabicServerMessage(failur.message) ??
-        'البيانات موجودة مسبقاً أو تتعارض مع بيانات أخرى';
+        'البيانات موجودة مسبقًا أو تتعارض مع بيانات أخرى';
   }
   if (failur is ApiFailure) {
     return arabicServerMessage(failur.message) ??
@@ -109,13 +109,13 @@ String getFailureMessage(Failure failur) {
     case WrongDataFailure:
       return "تأكد من صحة البيانات المدخلة";
     case ServerFailure:
-      return "خطأ في السرفر حاول مرة أخرى لاحقاً";
+      return "خطأ في الخادم، حاول مرة أخرى لاحقًا";
     case EmptyCacheFailure:
-      return "لا يوجد بيانات محلية";
+      return "لا توجد بيانات محلية";
     case UnknownFailure:
       return "خطأ غير معروف";
     case InvalidEmailFailure:
-      return "تحقق من صحة بريدك الالكتروني";
+      return "تحقق من صحة بريدك الإلكتروني";
     case DoesnotSaveData:
       return "لم يتم تحديث البيانات";
     default:

@@ -93,7 +93,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           emit(
             AuthFailure(
               failure.message ??
-                  'يُرجى تعيين كلمة المرور المحلية عبر «نسيت كلمة المرور»',
+                  'يُرجى تعيين كلمة مرور جديدة عبر «نسيت كلمة المرور»',
               needsForgotPasswordRedirect: true,
             ),
           );
@@ -154,7 +154,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               ? 'انتهت الجلسة، سجّل الدخول ثم حاول مرة أخرى'
               : _mapFailureMessage(failure),
         ));
-        // الحساب ما زال قائماً: نعيد حالة الدخول كما كانت.
+        // الحساب ما زال قائمًا: نعيد حالة الدخول كما كانت.
         if (previous is AuthAuthenticated) {
           emit(AuthAuthenticated(previous.session));
         } else {
@@ -293,15 +293,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         ValidationFailure(:final message) =>
           _arabicOr(message, 'تأكد من صحة البيانات المدخلة'),
         ThrottledFailure(:final message) =>
-          _arabicOr(message, 'تم تجاوز الحد المسموح، حاول لاحقاً'),
-        ServerFailure() => 'خطأ في الخادم، حاول لاحقاً',
+          _arabicOr(message, 'تم تجاوز الحد المسموح، حاول لاحقًا'),
+        ServerFailure() => 'خطأ في الخادم، حاول لاحقًا',
         OffLineFailure() => 'لا يوجد إنترنت',
         _ => getFailureMessage(f),
       };
 
   static String _mapRegisterFailureMessage(Failure f) {
     if (f is ValidationFailure) {
-      return 'هذا الرقم أو البريد مسجّل مسبقاً. سجّل الدخول أو استخدم «نسيت كلمة المرور».';
+      return 'هذا الرقم أو البريد مسجّل مسبقًا. سجّل الدخول أو استخدم «نسيت كلمة المرور».';
     }
     return _mapFailureMessage(f);
   }

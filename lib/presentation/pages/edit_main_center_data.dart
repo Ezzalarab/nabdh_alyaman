@@ -136,7 +136,7 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                           },
                           validator: (value) {
                             if (value!.length < 2) {
-                              return "يرجى كتابة قريتك أو حارتك";
+                              return "يُرجى كتابة قريتك أو حارتك";
                             }
                             return null;
                           },
@@ -158,7 +158,7 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                             profileCenterData!.districtId == null) {
                           Utils.showSnackBar(
                             context: context,
-                            msg: 'يرجى اختيار المحافظة والمديرية',
+                            msg: 'يُرجى اختيار المحافظة والمديرية',
                             color: ColorManager.error,
                           );
                           return;

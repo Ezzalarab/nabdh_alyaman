@@ -52,7 +52,7 @@ class HomeDrawerBody extends StatelessWidget {
             icon: Icons.share,
             onTap: () async {
               final url = Urls.googleStoreAppLink;
-              await Share.share('تطبيق (نبض اليمن)\n$url');
+              await Share.share('مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n$url');
             },
           ),
           HomeDrawerMenuItem(

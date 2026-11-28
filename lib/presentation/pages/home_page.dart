@@ -135,7 +135,7 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () async {
                       const appUrl = Urls.googleStoreAppLink;
                       const message =
-                          'تطبيق (نبض اليمن) قد تكون سببًا في إنقاذ حياة\n\n$appUrl';
+                          'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n\n$appUrl';
                       await Share.share(message);
                     },
                     icon: const Icon(Icons.share),

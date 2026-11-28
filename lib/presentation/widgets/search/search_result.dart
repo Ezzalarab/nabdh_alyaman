@@ -82,8 +82,8 @@ class _SearchResultState extends State<SearchResult>
                         labelStyle: Theme.of(context).textTheme.titleLarge,
                         unselectedLabelColor: Colors.black54,
                         tabs: const [
-                          Tab(text: "متبرعين"),
-                          Tab(text: "مراكز طبية"),
+                          Tab(text: "المتبرعون"),
+                          Tab(text: "المراكز الطبية"),
                         ],
                       ),
                     ),
@@ -105,7 +105,7 @@ class _SearchResultState extends State<SearchResult>
                                       child: Padding(
                                         padding: EdgeInsets.all(8.0),
                                         child: Text(
-                                            "الفصائل المناسبة للتبرع للفصيلة المختارة"),
+                                            "الفصائل التي يمكنها التبرع للفصيلة المختارة"),
                                       ),
                                     ),
                                     MediaQuery(
@@ -122,7 +122,7 @@ class _SearchResultState extends State<SearchResult>
                                                   CrossAxisAlignment.center,
                                               children: [
                                                 const Text(
-                                                    'لا يوجد متبرعين بهذه الفصيلة'),
+                                                    'لا يوجد متبرعون من هذه الفصيلة'),
                                                 const SizedBox(height: 20),
                                                 if (state.donors.isNotEmpty)
                                                   const Text(
@@ -197,7 +197,7 @@ class _SearchResultState extends State<SearchResult>
                                     .centers.isEmpty)
                                 ? const Center(
                                     child: Text(
-                                      "لا يوجد مراكز طبية بهذه المنطقة تمتلك زمر دم مناسبة",
+                                      "لا توجد مراكز طبية في هذه المنطقة لديها فصائل دم مناسبة",
                                     ),
                                   )
                                 : SingleChildScrollView(
@@ -252,7 +252,7 @@ class _SearchResultState extends State<SearchResult>
                 height: 400,
                 child: Center(
                   child:
-                      Text('حدد المحافظة والمديرية وزمرة الدم التي تبحث عنها'),
+                      Text('حدد المحافظة والمديرية وفصيلة الدم التي تبحث عنها'),
                 ),
               );
             } else if (state is SearchLoading) {
@@ -277,7 +277,7 @@ class _SearchResultState extends State<SearchResult>
                         state.error.contains('اتصال'))
                       const Padding(
                         padding: EdgeInsets.only(top: 20.0),
-                        child: Text('تحقق من اتصال الانترنت ثم حاول مرة أخرى'),
+                        child: Text('تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى'),
                       ),
                     const SizedBox(height: 20),
                     if (state.bloodType != null &&
@@ -348,7 +348,7 @@ class _SearchResultState extends State<SearchResult>
                     alignment: Alignment.centerRight,
                     child: Wrap(
                       children: [
-                        const Text("الاسم  : "),
+                        const Text("الاسم: "),
                         Text(
                           center.name,
                           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -361,7 +361,7 @@ class _SearchResultState extends State<SearchResult>
                     alignment: Alignment.centerRight,
                     child: Wrap(
                       children: [
-                        const Text("المنطقة  : "),
+                        const Text("المنطقة: "),
                         Text(center.neighborhood),
                       ],
                     ),
@@ -370,7 +370,7 @@ class _SearchResultState extends State<SearchResult>
                   const Align(
                     alignment: Alignment.centerRight,
                     child: Text(
-                      "يرجى التواصل مع المركز للتأكد من الكمية الفعلية",
+                      "يُرجى التواصل مع المركز للتأكد من الكمية الفعلية",
                       style: TextStyle(
                         fontWeight: FontWeight.normal,
                       ),

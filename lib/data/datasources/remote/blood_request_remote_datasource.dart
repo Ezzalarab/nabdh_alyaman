@@ -24,7 +24,7 @@ abstract class BloodRequestRemoteDataSource {
     required String status,
   });
 
-  /// يعيد `true` إن كان المستخدم قد أبلغ عن الطلب سابقاً.
+  /// يعيد `true` إن كان المستخدم قد أبلغ عن الطلب سابقًا.
   Future<bool> report({
     required String id,
     required String reason,

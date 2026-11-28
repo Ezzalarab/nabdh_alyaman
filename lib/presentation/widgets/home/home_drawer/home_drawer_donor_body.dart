@@ -60,7 +60,7 @@ class HomeDrawerDonorBody extends StatelessWidget {
             icon: Icons.share,
             onTap: () async {
               final appUrl = Urls.googleStoreAppLink;
-              const messagePrefix = 'تطبيق (نبض اليمن) قد تكون سببًا في إنقاذ حياة';
+              const messagePrefix = 'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
               await Share.share('$messagePrefix\n\n$appUrl');
             },
           ),

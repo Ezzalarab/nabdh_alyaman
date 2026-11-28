@@ -33,7 +33,7 @@ void listenForRegisterSuccess(BuildContext context, AuthState state) {
   if (state is AuthAuthenticated) {
     Utils.showSuccessSnackBar(
       context: context,
-      msg: 'يمكنك التحقق من بريدك لاحقاً من الإعدادات',
+      msg: 'يمكنك التحقق من بريدك لاحقًا من الإعدادات',
     );
   }
   listenForAuthNavigation(context, state);

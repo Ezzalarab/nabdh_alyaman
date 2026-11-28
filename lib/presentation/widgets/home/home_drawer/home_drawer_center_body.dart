@@ -100,7 +100,7 @@ class HomeDrawerCenterBody extends StatelessWidget {
             onTap: () async {
               final appUrl = Urls.googleStoreAppLink;
               const messagePrefix =
-                  'تطبيق (نبض اليمن) قد تكون سببًا في إنقاذ حياة';
+                  'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
               await Share.share('$messagePrefix\n\n$appUrl');
             },
           ),

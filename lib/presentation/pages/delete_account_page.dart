@@ -21,7 +21,7 @@ class DeleteAccountPage extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('تأكيد حذف الحساب'),
         content: const Text(
-          'سيتم حذف حسابك وجميع بياناتك نهائياً، ولا يمكن التراجع عن ذلك. هل أنت متأكد؟',
+          'سيتم حذف حسابك وجميع بياناتك نهائيًا، ولا يمكن التراجع عن ذلك. هل أنت متأكد؟',
         ),
         actions: [
           TextButton(
@@ -31,7 +31,7 @@ class DeleteAccountPage extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: ColorManager.error),
-            child: const Text('حذف نهائياً'),
+            child: const Text('حذف نهائيًا'),
           ),
         ],
       ),
@@ -95,7 +95,7 @@ class DeleteAccountPage extends StatelessWidget {
                     Uri.parse(Urls.deleteAccountInfo),
                     mode: LaunchMode.externalApplication,
                   ),
-                  child: const Text('تفاصيل ما يُحذف وما يُحتفظ به مؤقتاً'),
+                  child: const Text('تفاصيل ما يُحذف وما يُحتفظ به مؤقتًا'),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
@@ -114,7 +114,7 @@ class DeleteAccountPage extends StatelessWidget {
                           ),
                         )
                       : const Icon(Icons.delete_forever),
-                  label: const Text('حذف حسابي نهائياً'),
+                  label: const Text('حذف حسابي نهائيًا'),
                 ),
               ],
             ),
