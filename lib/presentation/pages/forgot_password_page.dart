@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/auth/auth_identifier.dart';
+import '../../core/digits.dart';
 import '../../core/extensions/extension.dart';
 import '../../core/utils.dart';
 import '../blocs/auth/auth_bloc.dart';
@@ -58,7 +59,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   String? _identifierValidator(String? value) {
     final str = value?.trim() ?? '';
     if (str.isEmpty) return AppStrings.signInEmailValidatorError;
-    final isPhone = str.isValidPhone ||
+    final isPhone =
+        str.isValidPhone ||
         str.isValidPhoneWithKeyCode ||
         str.startsWith('+967');
     if (EmailValidator.validate(str) || isPhone) return null;
@@ -85,11 +87,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       return;
     }
     context.read<AuthBloc>().add(
-          AuthOtpVerified(
-            identifier: _identifier!,
-            code: _otpController.text.trim(),
-          ),
-        );
+      AuthOtpVerified(
+        identifier: _identifier!,
+        code: toAsciiDigits(_otpController.text.trim()),
+      ),
+    );
   }
 
   void _submitNewPassword() {
@@ -98,11 +100,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       return;
     }
     context.read<AuthBloc>().add(
-          AuthPasswordResetSubmitted(
-            resetToken: _resetToken!,
-            newPassword: _passwordController.text,
-          ),
-        );
+      AuthPasswordResetSubmitted(
+        resetToken: _resetToken!,
+        newPassword: _passwordController.text,
+      ),
+    );
   }
 
   @override
@@ -224,8 +226,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             blurrBorderColor: ColorManager.lightGrey,
             focusBorderColor: ColorManager.lightSecondary,
             fillColor: ColorManager.white,
-            validator: (v) =>
-                (v != null && v.length >= 6) ? null : 'رمز غير صالح',
+            validator: (v) => toAsciiDigits((v ?? '').trim()).length >= 6
+                ? null
+                : 'رمز غير صالح',
           ),
           const SizedBox(height: AppSize.s30),
           MyButton(
@@ -247,10 +250,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: AppSize.s20),
-          const Text(
-            'اختر كلمة مرور جديدة',
-            textAlign: TextAlign.center,
-          ),
+          const Text('اختر كلمة مرور جديدة', textAlign: TextAlign.center),
           const SizedBox(height: AppSize.s24),
           MyTextFormField(
             controller: _passwordController,
@@ -278,8 +278,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             blurrBorderColor: ColorManager.lightGrey,
             focusBorderColor: ColorManager.lightSecondary,
             fillColor: ColorManager.white,
-            validator: (v) =>
-                v == _passwordController.text ? null : 'كلمتا المرور غير متطابقتين',
+            validator: (v) => v == _passwordController.text
+                ? null
+                : 'كلمتا المرور غير متطابقتين',
             icon: IconButton(
               icon: Icon(
                 _confirmVisible

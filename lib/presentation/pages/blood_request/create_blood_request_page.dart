@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../../core/digits.dart';
 import '../../../domain/entities/blood_request.dart';
 import '../../../domain/entities/blood_types.dart';
 import '../../blocs/blood_request/blood_request_bloc.dart';
@@ -31,7 +32,8 @@ class _CreateBloodRequestView extends StatefulWidget {
   const _CreateBloodRequestView();
 
   @override
-  State<_CreateBloodRequestView> createState() => _CreateBloodRequestViewState();
+  State<_CreateBloodRequestView> createState() =>
+      _CreateBloodRequestViewState();
 }
 
 class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
@@ -99,23 +101,23 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
       Fluttertoast.showToast(msg: 'حدّد موقعك الحالي أولًا');
       return;
     }
-    final units = int.parse(_unitsController.text.trim());
+    final units = int.parse(toAsciiDigits(_unitsController.text.trim()));
     context.read<BloodRequestBloc>().add(
-          BloodRequestCreateSubmitted(
-            BloodRequestCreateParams(
-              bloodType: _bloodType!,
-              locationId: _districtId!,
-              hospitalName: _hospitalController.text.trim(),
-              lat: _lat!,
-              lon: _lon!,
-              unitsNeeded: units,
-              patientName: _patientController.text.trim().isEmpty
-                  ? null
-                  : _patientController.text.trim(),
-              urgency: _urgency,
-            ),
-          ),
-        );
+      BloodRequestCreateSubmitted(
+        BloodRequestCreateParams(
+          bloodType: _bloodType!,
+          locationId: _districtId!,
+          hospitalName: _hospitalController.text.trim(),
+          lat: _lat!,
+          lon: _lon!,
+          unitsNeeded: units,
+          patientName: _patientController.text.trim().isEmpty
+              ? null
+              : _patientController.text.trim(),
+          urgency: _urgency,
+        ),
+      ),
+    );
   }
 
   @override
@@ -135,9 +137,8 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
             Navigator.pushReplacement<void, void>(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => BloodRequestDetailPage(
-                  requestId: state.createdId!,
-                ),
+                builder: (_) =>
+                    BloodRequestDetailPage(requestId: state.createdId!),
               ),
             );
           }
@@ -164,13 +165,12 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                         ),
                         items: BloodTypes.bloodTypes
                             .map(
-                              (t) => DropdownMenuItem(
-                                value: t,
-                                child: Text(t),
-                              ),
+                              (t) => DropdownMenuItem(value: t, child: Text(t)),
                             )
                             .toList(growable: false),
-                        onChanged: loading ? null : (v) => setState(() => _bloodType = v),
+                        onChanged: loading
+                            ? null
+                            : (v) => setState(() => _bloodType = v),
                         validator: (v) => v == null ? 'اختر الفصيلة' : null,
                       ),
                       const SizedBox(height: 16),
@@ -178,7 +178,8 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                         initialStateId: _stateId,
                         initialDistrictId: _districtId,
                         onStateChanged: (id) => setState(() => _stateId = id),
-                        onDistrictChanged: (id) => setState(() => _districtId = id),
+                        onDistrictChanged: (id) =>
+                            setState(() => _districtId = id),
                       ),
                       const SizedBox(height: 16),
                       HospitalFormFields(
@@ -189,16 +190,22 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                       const SizedBox(height: 16),
                       UrgencySelector(
                         value: _urgency,
-                        onChanged: loading ? (_) {} : (v) => setState(() => _urgency = v),
+                        onChanged: loading
+                            ? (_) {}
+                            : (v) => setState(() => _urgency = v),
                       ),
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
-                        onPressed: loading || _locating ? null : _captureLocation,
+                        onPressed: loading || _locating
+                            ? null
+                            : _captureLocation,
                         icon: _locating
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.my_location),
                         label: Text(

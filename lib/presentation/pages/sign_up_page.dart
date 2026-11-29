@@ -10,6 +10,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/auth/auth_identifier.dart';
+import '../../core/digits.dart';
 import '../../core/utils.dart';
 import '../../core/locations/locations_loader.dart';
 import '../../data/models/cached_location_row.dart';
@@ -52,7 +53,6 @@ class _SignUpPageState extends State<SignUpPage> {
   final passwordController = TextEditingController();
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
-  final neighborhoodController = TextEditingController();
 
   String? bloodType;
   String? genderCode;
@@ -120,13 +120,15 @@ class _SignUpPageState extends State<SignUpPage> {
                   title: 'سماح',
                   color: ColorManager.success,
                   minWidth: 100,
-                  onPressed: () {
-                    try {
-                      checkGps();
-                    } catch (e) {
-                      Fluttertoast.showToast(msg: e.toString());
-                    }
+                  onPressed: () async {
                     Navigator.of(context).pop();
+                    try {
+                      await checkGps();
+                    } catch (_) {
+                      Fluttertoast.showToast(
+                        msg: 'تعذّر تحديد موقعك، يمكنك المتابعة بدونه',
+                      );
+                    }
                   },
                 ),
                 MyButton(
@@ -165,8 +167,11 @@ class _SignUpPageState extends State<SignUpPage> {
     lat = position.latitude.toString();
   }
 
-  FormState? formForStep() =>
-      _step == 0 ? _firstForm.currentState : _step == 1 ? _secondForm.currentState : _thirdForm.currentState;
+  FormState? formForStep() => _step == 0
+      ? _firstForm.currentState
+      : _step == 1
+      ? _secondForm.currentState
+      : _thirdForm.currentState;
 
   Future<void> advance({int? to}) async {
     if (to != null) {
@@ -209,22 +214,22 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
     context.read<AuthBloc>().add(
-          AuthRegisterDonorSubmitted(
-            DonorRegistrationParams(
-              fullName: nameController.text.trim(),
-              phone: phoneNorm,
-              password: passwordController.text,
-              bloodType: bloodType!,
-              gender: genderCode!,
-              email: emailTrim,
-              stateId: _stateId!,
-              districtId: _districtId!,
-              locationId: _districtId!,
-              lat: lat.isEmpty ? null : double.tryParse(lat),
-              lon: lon.isEmpty ? null : double.tryParse(lon),
-            ),
-          ),
-        );
+      AuthRegisterDonorSubmitted(
+        DonorRegistrationParams(
+          fullName: nameController.text.trim(),
+          phone: phoneNorm,
+          password: passwordController.text,
+          bloodType: bloodType!,
+          gender: genderCode!,
+          email: emailTrim,
+          stateId: _stateId!,
+          districtId: _districtId!,
+          locationId: _districtId!,
+          lat: lat.isEmpty ? null : double.tryParse(lat),
+          lon: lon.isEmpty ? null : double.tryParse(lon),
+        ),
+      ),
+    );
   }
 
   @override
@@ -233,7 +238,6 @@ class _SignUpPageState extends State<SignUpPage> {
     passwordController.dispose();
     nameController.dispose();
     phoneController.dispose();
-    neighborhoodController.dispose();
     super.dispose();
   }
 
@@ -276,85 +280,96 @@ class _SignUpPageState extends State<SignUpPage> {
                 if (_step > 0) setState(() => _step--);
               },
               onStepTapped: (i) => advance(to: i),
-              controlsBuilder: (ctx, ctrl) =>
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Column(
+              controlsBuilder: (ctx, ctrl) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        if (_step > 0)
+                          SizedBox(
+                            width: 140,
+                            child: MyButton(
+                              title: AppStrings.signUpPreviousButton,
+                              color: ColorManager.grey1,
+                              titleStyle: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(color: ColorManager.primary),
+                              onPressed: () => setState(() => _step--),
+                              icon: const Icon(
+                                Icons.arrow_back_ios,
+                                color: ColorManager.primary,
+                              ),
+                              isPrefexIcon: true,
+                            ),
+                          ),
+                        SizedBox(
+                          width: 140,
+                          child: MyButton(
+                            title: _step == 2
+                                ? AppStrings.signUpCreateButton
+                                : AppStrings.signUpNextButton,
+                            color: _step == 2
+                                ? ColorManager.secondary
+                                : Theme.of(context).primaryColor,
+                            titleStyle: Theme.of(context).textTheme.titleLarge,
+                            onPressed: () => advance(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_step == 2) const LegalConsentText(),
+                    if (_step == 0) ...[
+                      Center(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (_step > 0)
-                              SizedBox(
-                                width: 140,
-                                child: MyButton(
-                                  title: AppStrings.signUpPreviousButton,
-                                  color: ColorManager.grey1,
-                                  onPressed: () => setState(() => _step--),
-                                  icon: const Icon(Icons.arrow_back_ios, color: ColorManager.primary),
-                                  isPrefexIcon: true,
+                            Text(
+                              AppStrings.signUpAlreadyHaveAccount,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const SignInPage(),
                                 ),
                               ),
-                            SizedBox(
-                              width: 140,
-                              child: MyButton(
-                                title: _step == 2
-                                    ? AppStrings.signUpCreateButton
-                                    : AppStrings.signUpNextButton,
-                                color:
-                                    _step == 2 ? ColorManager.secondary : Theme.of(context).primaryColor,
-                                titleStyle: Theme.of(context).textTheme.titleLarge,
-                                onPressed: () => advance(),
+                              child: Text(
+                                AppStrings.signUpSignInLink,
+                                style: const TextStyle(
+                                  color: ColorManager.link,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        if (_step == 2) const LegalConsentText(),
-                        if (_step == 0) ...[
-                          Center(
-                            child: Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  AppStrings.signUpAlreadyHaveAccount,
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: Size.zero,
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  onPressed: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const SignInPage(),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    AppStrings.signUpSignInLink,
-                                    style: const TextStyle(color: ColorManager.link),
-                                  ),
-                                ),
-                              ],
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => const SignUpCenter(),
                             ),
                           ),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute<void>(builder: (_) => const SignUpCenter()),
-                              ),
-                              child: Text(AppStrings.signUpAsCenterLink,
-                                  style: TextStyle(color: ColorManager.link)),
-                            ),
+                          child: Text(
+                            AppStrings.signUpAsCenterLink,
+                            style: TextStyle(color: ColorManager.link),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           );
         },
@@ -364,7 +379,9 @@ class _SignUpPageState extends State<SignUpPage> {
 
   my_stepper.Step _stepOne() {
     return my_stepper.Step(
-      state: _step <= 0 ? my_stepper.StepState.editing : my_stepper.StepState.complete,
+      state: _step <= 0
+          ? my_stepper.StepState.editing
+          : my_stepper.StepState.complete,
       isActive: _step >= 0,
       title: Text(AppStrings.signUpFirstStepTitle),
       content: SizedBox(
@@ -396,7 +413,11 @@ class _SignUpPageState extends State<SignUpPage> {
                 focusBorderColor: ColorManager.lightSecondary,
                 fillColor: ColorManager.white,
                 icon: IconButton(
-                  icon: Icon(obscurePass ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  icon: Icon(
+                    obscurePass
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
                   onPressed: () => setState(() => obscurePass = !obscurePass),
                 ),
               ),
@@ -427,7 +448,9 @@ class _SignUpPageState extends State<SignUpPage> {
 
   my_stepper.Step _stepTwo() {
     return my_stepper.Step(
-      state: _step <= 1 ? my_stepper.StepState.editing : my_stepper.StepState.complete,
+      state: _step <= 1
+          ? my_stepper.StepState.editing
+          : my_stepper.StepState.complete,
       isActive: _step >= 1,
       title: Text(AppStrings.signUpSecondStepTitle),
       content: SizedBox(
@@ -465,7 +488,11 @@ class _SignUpPageState extends State<SignUpPage> {
                 value: genderCode,
                 hint: const Text('الجنس'),
                 validator: (v) => v == null ? 'اختر الجنس' : null,
-                items: _genders.map((g) => DropdownMenuItem(value: g.$1, child: Text(g.$2))).toList(),
+                items: _genders
+                    .map(
+                      (g) => DropdownMenuItem(value: g.$1, child: Text(g.$2)),
+                    )
+                    .toList(),
                 onChanged: (v) => setState(() => genderCode = v),
               ),
             ],
@@ -477,7 +504,9 @@ class _SignUpPageState extends State<SignUpPage> {
 
   my_stepper.Step _stepThree() {
     return my_stepper.Step(
-      state: _step <= 2 ? my_stepper.StepState.editing : my_stepper.StepState.complete,
+      state: _step <= 2
+          ? my_stepper.StepState.editing
+          : my_stepper.StepState.complete,
       isActive: _step >= 2,
       title: Text(AppStrings.signUpThirdStepTitle),
       content: SizedBox(
@@ -491,13 +520,16 @@ class _SignUpPageState extends State<SignUpPage> {
                 value: _stateId,
                 hint: const Text('المحافظة'),
                 items: _states
-                    .map((s) => DropdownMenuItem(
-                          value: s.stateId,
-                          child: Text(s.nameAr, overflow: TextOverflow.ellipsis),
-                        ))
+                    .map(
+                      (s) => DropdownMenuItem(
+                        value: s.stateId,
+                        child: Text(s.nameAr, overflow: TextOverflow.ellipsis),
+                      ),
+                    )
                     .toList(),
                 onChanged: _onState,
-                validator: (v) => v == null ? AppStrings.signUpStateCityValidator : null,
+                validator: (v) =>
+                    v == null ? AppStrings.signUpStateCityValidator : null,
               ),
               DropdownButtonFormField<int>(
                 value: _districtId,
@@ -512,13 +544,8 @@ class _SignUpPageState extends State<SignUpPage> {
                     )
                     .toList(),
                 onChanged: (v) => setState(() => _districtId = v),
-                validator: (v) => v == null ? AppStrings.signUpStateCityValidator : null,
-              ),
-              MyTextFormField(
-                hint: AppStrings.signUpNeighborhoodHint,
-                controller: neighborhoodController,
-                validator: _nhValidator,
-                icon: const Icon(Icons.my_location_outlined),
+                validator: (v) =>
+                    v == null ? AppStrings.signUpStateCityValidator : null,
               ),
             ],
           ),
@@ -529,19 +556,21 @@ class _SignUpPageState extends State<SignUpPage> {
 
   String? _phoneValidator(String? v) {
     const pattern = r'^\+?7[0|1|3|7|8][0-9]{7}$';
-    return RegExp(pattern).hasMatch(v ?? '') ? null : AppStrings.signUpPhoneValidator;
+    return RegExp(pattern).hasMatch(toAsciiDigits((v ?? '').trim()))
+        ? null
+        : AppStrings.signUpPhoneValidator;
   }
 
   String? _passValidator(String? v) =>
       (v == null || v.length < minCharsOfPassword)
-          ? AppStrings.firebasePasswordValidatorError
-          : null;
+      ? AppStrings.firebasePasswordValidatorError
+      : null;
 
   String? _nameValidator(String? v) =>
-      ((v ?? '').trim().length < minCharsOfName) ? AppStrings.signUpNameValidator : null;
+      ((v ?? '').trim().length < minCharsOfName)
+      ? AppStrings.signUpNameValidator
+      : null;
 
-  String? _bloodValidator(String? v) => v == null ? AppStrings.signUpBloodTypeValidator : null;
-
-  String? _nhValidator(String? v) =>
-      ((v ?? '').trim().length < 2) ? AppStrings.signUpNeighborhoodValidator : null;
+  String? _bloodValidator(String? v) =>
+      v == null ? AppStrings.signUpBloodTypeValidator : null;
 }

@@ -16,8 +16,15 @@ ThemeData getApplicationTheme() {
     splashColor: ColorManager.lightPrimary,
 
     //
-    colorScheme:
-        ColorScheme.fromSwatch().copyWith(secondary: ColorManager.secondary),
+    // Seeded from the brand red so default widgets (TextButton, FilledButton,
+    // SegmentedButton, progress indicators, date picker) are not blue.
+    colorScheme: ColorScheme.fromSeed(seedColor: ColorManager.primary).copyWith(
+      primary: ColorManager.primary,
+      onPrimary: ColorManager.white,
+      secondary: ColorManager.secondary,
+      onSecondary: ColorManager.white,
+      surface: ColorManager.white,
+    ),
 
     // cardview theme
     cardTheme: const CardThemeData(
@@ -31,11 +38,12 @@ ThemeData getApplicationTheme() {
       foregroundColor: ColorManager.darkGrey,
       elevation: 0,
       systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: ColorManager.white,
+        statusBarColor: ColorManager.white,
 
-          // statusBarBrightness: Brightness.light,
-          // systemNavigationBarIconBrightness: Brightness.light,
-          statusBarIconBrightness: Brightness.dark),
+        // statusBarBrightness: Brightness.light,
+        // systemNavigationBarIconBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.dark,
+      ),
       // color: ColorManager.white,
       backgroundColor: ColorManager.white,
       centerTitle: true,
@@ -58,11 +66,15 @@ ThemeData getApplicationTheme() {
     // elevated button theme
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-          textStyle: getRegularStyle(
-              color: ColorManager.white, fontSize: FontSize.s17),
-          backgroundColor: ColorManager.primary,
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSize.s12))),
+        textStyle: getRegularStyle(
+          color: ColorManager.white,
+          fontSize: FontSize.s17,
+        ),
+        backgroundColor: ColorManager.primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSize.s12),
+        ),
+      ),
     ),
     // text theme
     textTheme: TextTheme(
@@ -94,57 +106,55 @@ ThemeData getApplicationTheme() {
         color: ColorManager.link,
         fontSize: FontSize.s14,
       ),
-      bodyLarge: getBoldStyle(
-        color: ColorManager.grey,
-        fontSize: FontSize.s16,
-      ),
+      bodyLarge: getBoldStyle(color: ColorManager.grey, fontSize: FontSize.s16),
       bodyMedium: getRegularStyle(
         color: ColorManager.darkGrey,
         fontSize: FontSize.s16,
       ),
-      bodySmall: getRegularStyle(
-        color: ColorManager.grey,
-      ),
+      bodySmall: getRegularStyle(color: ColorManager.grey),
     ),
 
     // input decorarion theme(text form field)
-
     inputDecorationTheme: InputDecorationTheme(
       contentPadding: const EdgeInsets.all(AppPadding.p8),
       // hintstyle
-      hintStyle:
-          getRegularStyle(color: ColorManager.grey, fontSize: FontSize.s20),
+      hintStyle: getRegularStyle(
+        color: ColorManager.grey,
+        fontSize: FontSize.s20,
+      ),
       // label style
-      labelStyle:
-          getMediumStyle(color: ColorManager.grey, fontSize: FontSize.s14),
+      labelStyle: getMediumStyle(
+        color: ColorManager.grey,
+        fontSize: FontSize.s14,
+      ),
       //erore style
       errorStyle: getRegularStyle(color: ColorManager.error),
       // enable border style
       enabledBorder: const OutlineInputBorder(
-          borderSide:
-              BorderSide(color: ColorManager.primary, width: AppSize.s1_5),
-          borderRadius: BorderRadius.all(Radius.circular(AppSize.s10))),
+        borderSide: BorderSide(
+          color: ColorManager.primary,
+          width: AppSize.s1_5,
+        ),
+        borderRadius: BorderRadius.all(Radius.circular(AppSize.s10)),
+      ),
       // focused border style
       focusedBorder: const OutlineInputBorder(
-          borderSide: BorderSide(
-            color: ColorManager.grey,
-            width: AppSize.s1_5,
-          ),
-          borderRadius: BorderRadius.all(Radius.circular(AppSize.s8))),
+        borderSide: BorderSide(color: ColorManager.grey, width: AppSize.s1_5),
+        borderRadius: BorderRadius.all(Radius.circular(AppSize.s8)),
+      ),
       // error border style
       errorBorder: const OutlineInputBorder(
-          borderSide: BorderSide(
-            color: ColorManager.error,
-            width: AppSize.s1_5,
-          ),
-          borderRadius: BorderRadius.all(Radius.circular(AppSize.s8))),
+        borderSide: BorderSide(color: ColorManager.error, width: AppSize.s1_5),
+        borderRadius: BorderRadius.all(Radius.circular(AppSize.s8)),
+      ),
       // focusedError Border style
       focusedErrorBorder: const OutlineInputBorder(
-          borderSide: BorderSide(
-            color: ColorManager.primary,
-            width: AppSize.s1_5,
-          ),
-          borderRadius: BorderRadius.all(Radius.circular(AppSize.s8))),
+        borderSide: BorderSide(
+          color: ColorManager.primary,
+          width: AppSize.s1_5,
+        ),
+        borderRadius: BorderRadius.all(Radius.circular(AppSize.s8)),
+      ),
     ),
   );
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/utils.dart';
 import '../../domain/entities/blood_center.dart';
@@ -13,6 +14,7 @@ import '../../presentation/resources/color_manageer.dart';
 import '../../presentation/resources/strings_manager.dart';
 import '../../presentation/resources/values_manager.dart';
 import '../../presentation/widgets/forms/my_button.dart';
+import '../widgets/common/error_retry_view.dart';
 import '../widgets/common/loading_widget.dart';
 
 class ProfileCenterPage extends StatefulWidget {
@@ -25,6 +27,10 @@ class ProfileCenterPage extends StatefulWidget {
 
 class _ProfileCenterPageState extends State<ProfileCenterPage> {
   Map<String, int> _stockBaseline = {};
+
+  /// Last loaded center, kept on screen while saving and after a failure so
+  /// the form (and the user's edits) do not disappear.
+  BloodCenter? _center;
 
   @override
   void initState() {
@@ -69,10 +75,9 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
       backgroundColor: ColorManager.white,
       body: BlocConsumer<CenterBloc, CenterState>(
         listener: (context, state) {
-          if (state is CenterProfileLoaded) {
-            profileCenterData = ProfileCenterData.fromBloodCenter(state.center);
-            _stockBaseline = Map<String, int>.from(state.stockBaseline);
-          } else if (state is CenterFailure) {
+          // Other center pages share this bloc and show their own messages.
+          if (ModalRoute.of(context)?.isCurrent != true) return;
+          if (state is CenterFailure) {
             Utils.showSnackBar(
               context: context,
               msg: state.message,
@@ -92,79 +97,93 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
             }
           }
         },
+        buildWhen: (previous, current) => current is! CenterSuccess,
         builder: (context, state) {
-          if (state is CenterLoadingBeforeFetch) {
-            return const Center(child: LoadingWidget());
-          }
-          if (state is CenterLoading) {
-            return const Center(child: LoadingWidget());
-          }
           if (state is CenterProfileLoaded) {
+            _center = state.center;
             profileCenterData = ProfileCenterData.fromBloodCenter(state.center);
             _stockBaseline = Map<String, int>.from(state.stockBaseline);
-
-            return Center(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppPadding.p20),
-                      child: Text(
-                        AppStrings.profileCenterTitle,
-                        style: Theme.of(context).textTheme.headlineLarge,
+          }
+          final center = _center;
+          if (center == null) {
+            if (state is CenterFailure) {
+              return ErrorRetryView(
+                message: state.message,
+                onRetry: () => context.read<CenterBloc>().add(
+                  CenterProfileLoadRequested(),
+                ),
+              );
+            }
+            return const Center(child: LoadingWidget());
+          }
+          return ModalProgressHUD(
+            inAsyncCall:
+                state is CenterLoading || state is CenterLoadingBeforeFetch,
+            progressIndicator: const LoadingWidget(),
+            // Re-create the stock cards when fresh data arrives from the server.
+            child: KeyedSubtree(
+              key: ObjectKey(center),
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppPadding.p20),
+                        child: Text(
+                          AppStrings.profileCenterTitle,
+                          style: Theme.of(context).textTheme.headlineLarge,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSize.s10),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.aPlus,
-                    ),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.aMinus,
-                    ),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.abPlus,
-                    ),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.abMinus,
-                    ),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.bPlus,
-                    ),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.bMinus,
-                    ),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.oPlus,
-                    ),
-                    PrfileCenterBloodTypeCard(
-                      bloodType: BloodCenterFields.oMinus,
-                    ),
-                    const SizedBox(height: AppSize.s20),
-                    MyButton(
-                      title: AppStrings.profileButtonSave,
-                      titleStyle: Theme.of(context).textTheme.titleLarge,
-                      onPressed: () async {
-                        if (profileCenterData == null) return;
-                        final reason = await _askStockReason();
-                        if (!context.mounted || reason == null) return;
-                        context.read<CenterBloc>().add(
-                              CenterStockSaveSubmitted(
-                                current: profileCenterData!,
-                                baseline: _stockBaseline,
-                                reason: reason,
-                              ),
-                            );
-                      },
-                      minWidth: AppSize.s300,
-                      color: ColorManager.secondary,
-                    ),
-                  ],
+                      const SizedBox(height: AppSize.s10),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.aPlus,
+                      ),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.aMinus,
+                      ),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.abPlus,
+                      ),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.abMinus,
+                      ),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.bPlus,
+                      ),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.bMinus,
+                      ),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.oPlus,
+                      ),
+                      PrfileCenterBloodTypeCard(
+                        bloodType: BloodCenterFields.oMinus,
+                      ),
+                      const SizedBox(height: AppSize.s20),
+                      MyButton(
+                        title: AppStrings.profileButtonSave,
+                        titleStyle: Theme.of(context).textTheme.titleLarge,
+                        onPressed: () async {
+                          if (profileCenterData == null) return;
+                          final reason = await _askStockReason();
+                          if (!context.mounted || reason == null) return;
+                          context.read<CenterBloc>().add(
+                            CenterStockSaveSubmitted(
+                              current: profileCenterData!,
+                              baseline: _stockBaseline,
+                              reason: reason,
+                            ),
+                          );
+                        },
+                        minWidth: AppSize.s300,
+                        color: ColorManager.secondary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            );
-          } else {
-            return const Center(child: Text('خطأ غير معروف'));
-          }
+            ),
+          );
         },
       ),
     );

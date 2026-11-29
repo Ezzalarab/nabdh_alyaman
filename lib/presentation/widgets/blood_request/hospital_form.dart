@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/digits.dart';
 import '../forms/my_text_form_field.dart';
 
 class HospitalFormFields extends StatelessWidget {
@@ -35,7 +36,7 @@ class HospitalFormFields extends StatelessWidget {
           hint: 'عدد الوحدات المطلوبة *',
           keyBoardType: TextInputType.number,
           validator: (v) {
-            final n = int.tryParse(v?.trim() ?? '');
+            final n = int.tryParse(toAsciiDigits(v?.trim() ?? ''));
             if (n == null || n < 1) return 'أدخل عددًا صحيحًا (1 أو أكثر)';
             return null;
           },

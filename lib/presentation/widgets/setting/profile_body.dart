@@ -24,18 +24,26 @@ class _ProfileBodyState extends State<ProfileBody> {
   DateTime? newDate;
   String? selectedGender;
   ProfileLocalData? profileLocalData;
+  final TextEditingController _dateController = TextEditingController();
 
   Future<String> showDateTimePicker(context) async {
-    final DateTime initDateTime =
-        DateTime.tryParse(profileLocalData!.date ?? "") ?? DateTime.now();
+    final now = DateTime.now();
+    var initDateTime = DateTime.tryParse(profileLocalData!.date ?? "") ?? now;
+    if (initDateTime.isAfter(now)) initDateTime = now;
     newDate = await showDatePicker(
       context: context,
       initialDate: initDateTime,
       firstDate: DateTime(1900),
-      lastDate: initDateTime,
-    ).then((value) => newDate = value);
+      lastDate: now,
+    );
     if (newDate == null) return AppStrings.profileNullValue;
     return Utils.formatOnlyDate(newDate!);
+  }
+
+  @override
+  void dispose() {
+    _dateController.dispose();
+    super.dispose();
   }
 
   @override
@@ -52,6 +60,7 @@ class _ProfileBodyState extends State<ProfileBody> {
       isGpsOn: widget.donor!.isGpsOn,
       isShownPhone: widget.donor!.isShownPhone,
     );
+    _dateController.text = profileLocalData!.date ?? '';
   }
 
   @override
@@ -116,9 +125,7 @@ class _ProfileBodyState extends State<ProfileBody> {
             children: [
               MyTextFormField(
                 hint: AppStrings.profileDataBrithday,
-                initialValue: (profileLocalData?.date == "")
-                    ? null
-                    : profileLocalData?.date,
+                controller: _dateController,
                 hintStyle: Theme.of(context).textTheme.bodyLarge!,
                 suffixIcon: true,
                 blurrBorderColor: ColorManager.grey,
@@ -127,8 +134,11 @@ class _ProfileBodyState extends State<ProfileBody> {
                 readOnly: true,
                 onTap: () {
                   showDateTimePicker(context).then((value) {
-                    if (value != "") {
-                      profileLocalData!.date = value;
+                    if (value != "" && mounted) {
+                      setState(() {
+                        profileLocalData!.date = value;
+                        _dateController.text = value;
+                      });
                     }
                   });
                 },
@@ -145,8 +155,8 @@ class _ProfileBodyState extends State<ProfileBody> {
           onPressed: (() {
             if (profileLocalData != null) {
               context.read<ProfileBloc>().add(
-                    ProfileSectionOneUpdateSubmitted(profileLocalData!),
-                  );
+                ProfileSectionOneUpdateSubmitted(profileLocalData!),
+              );
             } else {
               Utils.showSnackBar(
                 context: context,

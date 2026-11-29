@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/digits.dart';
 import '../../../core/utils.dart';
 import '../../blocs/center/center_bloc.dart';
 import '../../resources/color_manageer.dart';
@@ -71,7 +72,9 @@ class _CenterDonationPageState extends State<CenterDonationPage> {
                     hint: 'معرّف المتبرع',
                     keyBoardType: TextInputType.number,
                     validator: (value) {
-                      final id = int.tryParse(value?.trim() ?? '');
+                      final id = int.tryParse(
+                        toAsciiDigits(value?.trim() ?? ''),
+                      );
                       if (id == null || id <= 0) {
                         return 'أدخل معرّفًا صحيحًا';
                       }
@@ -94,16 +97,17 @@ class _CenterDonationPageState extends State<CenterDonationPage> {
                     color: ColorManager.secondary,
                     onPressed: () {
                       if (!_formKey.currentState!.validate()) return;
-                      final donorId =
-                          int.parse(_donorIdController.text.trim());
+                      final donorId = int.parse(
+                        toAsciiDigits(_donorIdController.text.trim()),
+                      );
                       context.read<CenterBloc>().add(
-                            CenterDonationRecordSubmitted(
-                              donorId: donorId,
-                              notes: _notesController.text.trim().isEmpty
-                                  ? null
-                                  : _notesController.text.trim(),
-                            ),
-                          );
+                        CenterDonationRecordSubmitted(
+                          donorId: donorId,
+                          notes: _notesController.text.trim().isEmpty
+                              ? null
+                              : _notesController.text.trim(),
+                        ),
+                      );
                     },
                   ),
                 ],

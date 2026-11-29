@@ -2,6 +2,7 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/digits.dart';
 import '../../../core/utils.dart';
 import '../../../domain/entities/donor.dart';
 import '../../blocs/auth/auth_bloc.dart';
@@ -75,10 +76,7 @@ class EmailVerificationSection extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: AppSize.s8),
-            Text(
-              donor.email,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(donor.email, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSize.s12),
             MyButton(
               title: 'إرسال رمز التحقق',
@@ -86,9 +84,9 @@ class EmailVerificationSection extends StatelessWidget {
               titleStyle: Theme.of(context).textTheme.titleMedium,
               minWidth: double.infinity,
               onPressed: () {
-                context
-                    .read<AuthBloc>()
-                    .add(AuthSendEmailVerificationRequested());
+                context.read<AuthBloc>().add(
+                  AuthSendEmailVerificationRequested(),
+                );
               },
             ),
           ],
@@ -123,9 +121,13 @@ class EmailVerificationSection extends StatelessWidget {
   void _showOtpDialog(BuildContext context) {
     final key = GlobalKey<FormState>();
     final controller = TextEditingController();
-    AwesomeDialog(
+    // autoDismiss: false so an invalid code keeps the dialog open and shows
+    // the validation message instead of closing silently.
+    late final AwesomeDialog dialog;
+    dialog = AwesomeDialog(
       context: context,
       dialogType: DialogType.noHeader,
+      autoDismiss: false,
       btnOkText: 'تأكيد',
       btnCancelText: 'إلغاء',
       body: Padding(
@@ -147,8 +149,9 @@ class EmailVerificationSection extends StatelessWidget {
                 blurrBorderColor: ColorManager.lightGrey,
                 focusBorderColor: ColorManager.lightSecondary,
                 fillColor: ColorManager.white,
-                validator: (v) =>
-                    (v != null && v.length >= 6) ? null : 'رمز غير صالح',
+                validator: (v) => toAsciiDigits((v ?? '').trim()).length >= 6
+                    ? null
+                    : 'رمز غير صالح',
               ),
             ],
           ),
@@ -156,11 +159,13 @@ class EmailVerificationSection extends StatelessWidget {
       ),
       btnOkOnPress: () {
         if (key.currentState?.validate() != true) return;
+        dialog.dismiss();
         context.read<AuthBloc>().add(
-              AuthVerifyEmailSubmitted(controller.text.trim()),
-            );
+          AuthVerifyEmailSubmitted(toAsciiDigits(controller.text.trim())),
+        );
       },
-      btnCancelOnPress: () {},
-    ).show();
+      btnCancelOnPress: () => dialog.dismiss(),
+    );
+    dialog.show();
   }
 }

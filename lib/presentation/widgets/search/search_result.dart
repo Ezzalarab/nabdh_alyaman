@@ -3,7 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../domain/entities/blood_center.dart';
 import '../../../domain/entities/blood_types.dart';
@@ -27,15 +27,11 @@ class SearchResult extends StatefulWidget {
 class _SearchResultState extends State<SearchResult>
     with TickerProviderStateMixin {
   bool onDonors = false;
-  final UrlLauncherPlatform launcher = UrlLauncherPlatform.instance;
   TabController? tabController;
 
   @override
   void initState() {
-    tabController = TabController(
-      vsync: this,
-      length: 2,
-    );
+    tabController = TabController(vsync: this, length: 2);
     super.initState();
   }
 
@@ -52,12 +48,15 @@ class _SearchResultState extends State<SearchResult>
         child: BlocBuilder<SearchBloc, SearchState>(
           builder: (context, state) {
             if (state is SearchSuccess) {
-              List<String> compatibleBloodTypes =
-                  BloodTypes.canReceiveFrom(bloodType: state.bloodType);
+              List<String> compatibleBloodTypes = BloodTypes.canReceiveFrom(
+                bloodType: state.bloodType,
+              );
               List<Donor> compatibleDonors = state.donors
-                  .where((donor) =>
-                      donor.bloodType ==
-                      compatibleBloodTypes[state.selectedTabIndex])
+                  .where(
+                    (donor) =>
+                        donor.bloodType ==
+                        compatibleBloodTypes[state.selectedTabIndex],
+                  )
                   .toList();
               return Padding(
                 padding: const EdgeInsets.all(12),
@@ -66,9 +65,7 @@ class _SearchResultState extends State<SearchResult>
                     Container(
                       decoration: const BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30),
-                        ),
+                        borderRadius: BorderRadius.all(Radius.circular(30)),
                       ),
                       child: TabBar(
                         controller: tabController,
@@ -105,13 +102,18 @@ class _SearchResultState extends State<SearchResult>
                                       child: Padding(
                                         padding: EdgeInsets.all(8.0),
                                         child: Text(
-                                            "الفصائل التي يمكنها التبرع للفصيلة المختارة"),
+                                          "الفصائل التي يمكنها التبرع للفصيلة المختارة",
+                                        ),
                                       ),
                                     ),
                                     MediaQuery(
-                                        data: MediaQuery.of(context)
-                                            .copyWith(textScaler: const TextScaler.linear(1.0)),
-                                        child: const ResultTabs()),
+                                      data: MediaQuery.of(context).copyWith(
+                                        textScaler: const TextScaler.linear(
+                                          1.0,
+                                        ),
+                                      ),
+                                      child: const ResultTabs(),
+                                    ),
                                     (compatibleDonors.isEmpty)
                                         ? SizedBox(
                                             height: 200,
@@ -122,64 +124,82 @@ class _SearchResultState extends State<SearchResult>
                                                   CrossAxisAlignment.center,
                                               children: [
                                                 const Text(
-                                                    'لا يوجد متبرعون من هذه الفصيلة'),
+                                                  'لا يوجد متبرعون من هذه الفصيلة',
+                                                ),
                                                 const SizedBox(height: 20),
                                                 if (state.donors.isNotEmpty)
                                                   const Text(
-                                                      'قد يوجد متبرع مناسب من فصيلة أخرى'),
+                                                    'قد يوجد متبرع مناسب من فصيلة أخرى',
+                                                  ),
                                               ],
                                             ),
                                           )
                                         : MyExpansionPanelList.radio(
                                             expansionCallback:
                                                 (int index, bool isExpanded) {
-                                              setState(() => state.donors[index]
-                                                  .isExpanded = !isExpanded);
-                                            },
+                                                  setState(
+                                                    () =>
+                                                        compatibleDonors[index]
+                                                                .isExpanded =
+                                                            !isExpanded,
+                                                  );
+                                                },
                                             expandedHeaderPadding:
                                                 EdgeInsets.zero,
                                             elevation: 0,
                                             dividerColor: ColorManager.white,
-                                            children: compatibleDonors
-                                                .map<ExpansionPanel>(
-                                                    (Donor donor) {
+                                            children: compatibleDonors.map<ExpansionPanel>((
+                                              Donor donor,
+                                            ) {
                                               return ExpansionPanelRadio(
-                                                value:
-                                                    state.donors.indexOf(donor),
+                                                value: state.donors.indexOf(
+                                                  donor,
+                                                ),
                                                 backgroundColor:
                                                     const Color.fromARGB(
-                                                        0, 0, 0, 0),
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                    ),
                                                 canTapOnHeader: true,
                                                 headerBuilder:
-                                                    (BuildContext ctx,
-                                                        bool isExpanded) {
-                                                  return ListTile(
-                                                    leading: Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              3.0),
-                                                      child: CircleAvatar(
-                                                        backgroundColor:
-                                                            Theme.of(context)
-                                                                .primaryColor,
-                                                        radius: 25,
-                                                        child: Text(
-                                                          donor.bloodType,
-                                                          style:
-                                                              Theme.of(context)
-                                                                  .textTheme
-                                                                  .titleLarge,
+                                                    (
+                                                      BuildContext ctx,
+                                                      bool isExpanded,
+                                                    ) {
+                                                      return ListTile(
+                                                        leading: Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                3.0,
+                                                              ),
+                                                          child: CircleAvatar(
+                                                            backgroundColor:
+                                                                Theme.of(
+                                                                  context,
+                                                                ).primaryColor,
+                                                            radius: 25,
+                                                            child: Text(
+                                                              donor.bloodType,
+                                                              style:
+                                                                  Theme.of(
+                                                                        context,
+                                                                      )
+                                                                      .textTheme
+                                                                      .titleLarge,
+                                                            ),
+                                                          ),
                                                         ),
-                                                      ),
-                                                    ),
-                                                    title: DonerCardDetails(
-                                                      donerName: donor.name,
-                                                      donerCity:
-                                                          donor.neighborhood,
-                                                      donerPhone: donor.phone,
-                                                    ),
-                                                  );
-                                                },
+                                                        title: DonerCardDetails(
+                                                          donerName: donor.name,
+                                                          donerCity: donor
+                                                              .neighborhood,
+                                                          donerPhone:
+                                                              donor.phone,
+                                                        ),
+                                                      );
+                                                    },
                                                 body: DonerCardBody(
                                                   phone: donor.phone,
                                                 ),
@@ -193,8 +213,8 @@ class _SearchResultState extends State<SearchResult>
                           ),
                           FutureBuilder(
                             future: null,
-                            builder: (context, snapshot) => (state
-                                    .centers.isEmpty)
+                            builder: (context, snapshot) =>
+                                (state.centers.isEmpty)
                                 ? const Center(
                                     child: Text(
                                       "لا توجد مراكز طبية في هذه المنطقة لديها فصائل دم مناسبة",
@@ -202,17 +222,17 @@ class _SearchResultState extends State<SearchResult>
                                   )
                                 : SingleChildScrollView(
                                     child: SizedBox(
-                                    height: 400,
-                                    child: ListView.builder(
-                                      itemCount: state.centers.length,
-                                      itemBuilder: (context, index) =>
-                                          buildCenterListTile(
-                                        context,
-                                        state.centers[index],
-                                        state.bloodType,
+                                      height: 400,
+                                      child: ListView.builder(
+                                        itemCount: state.centers.length,
+                                        itemBuilder: (context, index) =>
+                                            buildCenterListTile(
+                                              context,
+                                              state.centers[index],
+                                              state.bloodType,
+                                            ),
                                       ),
                                     ),
-                                  )
                                     // MyExpansionPanelList.radio(
                                     //   expansionCallback:
                                     //       (int index, bool isExpanded) {
@@ -239,7 +259,7 @@ class _SearchResultState extends State<SearchResult>
                                     //     );
                                     //   }).toList(),
                                     // ),
-                                    ),
+                                  ),
                           ),
                         ],
                       ),
@@ -251,16 +271,15 @@ class _SearchResultState extends State<SearchResult>
               return const SizedBox(
                 height: 400,
                 child: Center(
-                  child:
-                      Text('حدد المحافظة والمديرية وفصيلة الدم التي تبحث عنها'),
+                  child: Text(
+                    'حدد المحافظة والمديرية وفصيلة الدم التي تبحث عنها',
+                  ),
                 ),
               );
             } else if (state is SearchLoading) {
               return const SizedBox(
                 height: 400,
-                child: Center(
-                  child: LoadingWidget(),
-                ),
+                child: Center(child: LoadingWidget()),
               );
             } else if (state is SearchFailure) {
               if (kDebugMode) {
@@ -277,7 +296,9 @@ class _SearchResultState extends State<SearchResult>
                         state.error.contains('اتصال'))
                       const Padding(
                         padding: EdgeInsets.only(top: 20.0),
-                        child: Text('تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى'),
+                        child: Text(
+                          'تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى',
+                        ),
                       ),
                     const SizedBox(height: 20),
                     if (state.bloodType != null &&
@@ -288,12 +309,12 @@ class _SearchResultState extends State<SearchResult>
                         color: ColorManager.primary,
                         onPressed: () {
                           context.read<SearchBloc>().add(
-                                SearchRequested(
-                                  bloodType: state.bloodType,
-                                  stateId: state.stateId,
-                                  districtId: state.districtId,
-                                ),
-                              );
+                            SearchRequested(
+                              bloodType: state.bloodType,
+                              stateId: state.stateId,
+                              districtId: state.districtId,
+                            ),
+                          );
                         },
                       ),
                   ],
@@ -317,9 +338,7 @@ class _SearchResultState extends State<SearchResult>
       margin: const EdgeInsets.symmetric(vertical: 5),
       decoration: const BoxDecoration(
         color: ColorManager.white,
-        borderRadius: BorderRadius.all(
-          Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
       child: ListTile(
         leading: Padding(
@@ -328,10 +347,7 @@ class _SearchResultState extends State<SearchResult>
             backgroundColor: Theme.of(context).primaryColor,
             radius: 25,
             child: Text(
-              getCompatibleBloodAmount(
-                center: center,
-                bloodType: bloodType,
-              ),
+              getCompatibleBloodAmount(center: center, bloodType: bloodType),
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
@@ -352,7 +368,7 @@ class _SearchResultState extends State<SearchResult>
                         Text(
                           center.name,
                           style: const TextStyle(fontWeight: FontWeight.bold),
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -371,9 +387,7 @@ class _SearchResultState extends State<SearchResult>
                     alignment: Alignment.centerRight,
                     child: Text(
                       "يُرجى التواصل مع المركز للتأكد من الكمية الفعلية",
-                      style: TextStyle(
-                        fontWeight: FontWeight.normal,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.normal),
                     ),
                   ),
                 ],
@@ -398,15 +412,8 @@ class _SearchResultState extends State<SearchResult>
                         scheme: 'tel',
                         path: center.phone,
                       );
-                      await launcher.launch(
-                        launchUri.toString(),
-                        useSafariVC: false,
-                        useWebView: false,
-                        enableJavaScript: false,
-                        enableDomStorage: false,
-                        universalLinksOnly: true,
-                        headers: <String, String>{},
-                      );
+                      // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
+                      await launchUrl(launchUri);
                     },
                     child: Container(
                       height: 50,
@@ -427,9 +434,7 @@ class _SearchResultState extends State<SearchResult>
                       ),
                     ),
                   ),
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.05,
-                  ),
+                  SizedBox(width: MediaQuery.of(context).size.width * 0.05),
                   Container(
                     height: 50,
                     width: 80,
@@ -450,7 +455,7 @@ class _SearchResultState extends State<SearchResult>
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),

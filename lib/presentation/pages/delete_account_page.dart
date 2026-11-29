@@ -48,7 +48,8 @@ class DeleteAccountPage extends StatelessWidget {
       backgroundColor: ColorManager.white,
       body: BlocConsumer<AuthBloc, AuthState>(
         listenWhen: (_, current) =>
-            current is AuthAccountDeleted || current is AuthDeleteAccountFailure,
+            current is AuthAccountDeleted ||
+            current is AuthDeleteAccountFailure,
         listener: (context, state) {
           if (state is AuthDeleteAccountFailure) {
             Utils.showFalureSnackBar(context: context, msg: state.message);
@@ -60,9 +61,7 @@ class DeleteAccountPage extends StatelessWidget {
           );
           appScaffoldMessengerKey.currentState
             ?..hideCurrentSnackBar()
-            ..showSnackBar(
-              const SnackBar(content: Text('تم حذف حسابك بنجاح')),
-            );
+            ..showSnackBar(const SnackBar(content: Text('تم حذف حسابك بنجاح')));
         },
         builder: (context, state) {
           final loading = state is AuthLoading;
@@ -78,7 +77,9 @@ class DeleteAccountPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   'عند حذف حسابك:',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: ColorManager.darkGrey,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 const Text(

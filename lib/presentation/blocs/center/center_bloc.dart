@@ -12,8 +12,8 @@ part 'center_state.dart';
 
 class CenterBloc extends Bloc<CenterEvent, CenterState> {
   CenterBloc({required CenterUseCase centerUseCase})
-      : _centerUseCase = centerUseCase,
-        super(CenterInitial()) {
+    : _centerUseCase = centerUseCase,
+      super(CenterInitial()) {
     on<CenterProfileLoadRequested>(_onLoad);
     on<CenterProfileUpdateSubmitted>(_onProfileUpdate);
     on<CenterStockSaveSubmitted>(_onStockSave);
@@ -37,10 +37,12 @@ class CenterBloc extends Bloc<CenterEvent, CenterState> {
       (failure) => emit(CenterFailure(message: getFailureMessage(failure))),
       (center) {
         CheckActive.currentBloodCenter = center;
-        emit(CenterProfileLoaded(
-          center: center,
-          stockBaseline: _baselineFromCenter(center),
-        ));
+        emit(
+          CenterProfileLoaded(
+            center: center,
+            stockBaseline: _baselineFromCenter(center),
+          ),
+        );
       },
     );
   }
@@ -58,10 +60,12 @@ class CenterBloc extends Bloc<CenterEvent, CenterState> {
       (center) async {
         CheckActive.currentBloodCenter = center;
         emit(CenterSuccess(message: 'تم حفظ بيانات المركز'));
-        emit(CenterProfileLoaded(
-          center: center,
-          stockBaseline: _baselineFromCenter(center),
-        ));
+        emit(
+          CenterProfileLoaded(
+            center: center,
+            stockBaseline: _baselineFromCenter(center),
+          ),
+        );
       },
     );
   }
@@ -118,19 +122,28 @@ class CenterBloc extends Bloc<CenterEvent, CenterState> {
     }
     final result = await _centerUseCase.loadStockHistory(cursor: event.cursor);
     result.fold(
-      (failure) => emit(CenterFailure(message: getFailureMessage(failure))),
+      (failure) {
+        final previous = state;
+        emit(CenterFailure(message: getFailureMessage(failure)));
+        // A failed "load more" must not wipe the entries already shown.
+        if (event.append && previous is CenterStockHistoryLoaded) {
+          emit(previous);
+        }
+      },
       (page) {
         final previous = state;
         var items = page.items;
         if (event.append && previous is CenterStockHistoryLoaded) {
           items = [...previous.items, ...page.items];
         }
-        emit(CenterStockHistoryLoaded(
-          items: items,
-          nextCursor: page.nextCursor,
-          hasNextPage: page.hasNextPage,
-          append: event.append,
-        ));
+        emit(
+          CenterStockHistoryLoaded(
+            items: items,
+            nextCursor: page.nextCursor,
+            hasNextPage: page.hasNextPage,
+            append: event.append,
+          ),
+        );
       },
     );
   }

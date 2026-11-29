@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../../domain/entities/blood_request.dart';
 import '../../blocs/auth/auth_bloc.dart';
@@ -10,6 +11,7 @@ import '../../blocs/blood_request/blood_request_scope.dart';
 import '../../resources/color_manageer.dart';
 import '../../widgets/blood_request/report_request_sheet.dart';
 import '../../widgets/blood_request/urgency_selector.dart';
+import '../../widgets/common/error_retry_view.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/forms/my_button.dart';
 
@@ -34,16 +36,24 @@ class _BloodRequestDetailView extends StatefulWidget {
   final String requestId;
 
   @override
-  State<_BloodRequestDetailView> createState() => _BloodRequestDetailViewState();
+  State<_BloodRequestDetailView> createState() =>
+      _BloodRequestDetailViewState();
 }
 
 class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
+  /// Last loaded request, kept on screen while a status update runs or fails.
+  BloodRequest? _request;
+
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  void _load() {
     context.read<BloodRequestBloc>().add(
-          BloodRequestDetailLoadRequested(id: widget.requestId),
-        );
+      BloodRequestDetailLoadRequested(id: widget.requestId),
+    );
   }
 
   Future<void> _confirmStatus(String status, String label) async {
@@ -66,11 +76,8 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
     );
     if (ok != true || !mounted) return;
     context.read<BloodRequestBloc>().add(
-          BloodRequestStatusUpdateSubmitted(
-            id: widget.requestId,
-            status: status,
-          ),
-        );
+      BloodRequestStatusUpdateSubmitted(id: widget.requestId, status: status),
+    );
   }
 
   bool _isOwner(BloodRequest request, AuthState auth) {
@@ -117,77 +124,94 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
       ),
       body: BlocConsumer<BloodRequestBloc, BloodRequestState>(
         listener: (context, state) {
-          if (state is BloodRequestFailure) {
+          // Without loaded details the error view below shows the message.
+          if (state is BloodRequestFailure && _request != null) {
             Fluttertoast.showToast(msg: state.message);
           }
         },
         builder: (context, state) {
-          if (state is BloodRequestLoading) {
+          if (state is BloodRequestDetailLoaded) _request = state.request;
+          final request = _request;
+          if (request == null) {
+            if (state is BloodRequestFailure) {
+              return ErrorRetryView(message: state.message, onRetry: _load);
+            }
             return const Center(child: LoadingWidget());
           }
-          if (state is BloodRequestFailure) {
-            return Center(child: Text(state.message));
-          }
-          if (state is! BloodRequestDetailLoaded) {
-            return const SizedBox.shrink();
-          }
-          final request = state.request;
           final auth = context.watch<AuthBloc>().state;
           final showActions = request.isOpen && _isOwner(request, auth);
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _DetailRow(label: 'الحالة', value: _statusLabel(request.status)),
-                _DetailRow(label: 'فصيلة الدم', value: request.bloodType),
-                _DetailRow(label: 'المستشفى', value: request.hospitalName),
-                if (request.patientName != null && request.patientName!.isNotEmpty)
-                  _DetailRow(label: 'المريض', value: request.patientName!),
-                _DetailRow(
-                  label: 'عدد الوحدات',
-                  value: request.unitsNeeded.toString(),
-                ),
-                _DetailRow(
-                  label: 'درجة الإلحاح',
-                  value: urgencyLabel(request.urgency),
-                ),
-                _DetailRow(
-                  label: 'الموقع',
-                  value:
-                      '${request.lat.toStringAsFixed(4)}, ${request.lon.toStringAsFixed(4)}',
-                ),
-                if (request.expiresAt != null && request.expiresAt!.isNotEmpty)
-                  _DetailRow(label: 'ينتهي في', value: request.expiresAt!),
-                if (request.createdAt != null && request.createdAt!.isNotEmpty)
-                  _DetailRow(label: 'تاريخ الإنشاء', value: request.createdAt!),
-                if (showActions) ...[
-                  const SizedBox(height: 24),
-                  MyButton(
-                    title: 'تمّت تلبية الطلب',
-                    color: Colors.green.shade700,
-                    onPressed: () => _confirmStatus('FULFILLED', 'إتمام الطلب'),
+          return ModalProgressHUD(
+            inAsyncCall: state is BloodRequestLoading,
+            progressIndicator: const LoadingWidget(),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _DetailRow(
+                    label: 'الحالة',
+                    value: _statusLabel(request.status),
                   ),
-                  const SizedBox(height: 12),
-                  MyButton(
-                    title: 'إلغاء الطلب',
-                    color: Colors.red.shade700,
-                    onPressed: () => _confirmStatus('CANCELLED', 'إلغاء الطلب'),
+                  _DetailRow(label: 'فصيلة الدم', value: request.bloodType),
+                  _DetailRow(label: 'المستشفى', value: request.hospitalName),
+                  if (request.patientName != null &&
+                      request.patientName!.isNotEmpty)
+                    _DetailRow(label: 'المريض', value: request.patientName!),
+                  _DetailRow(
+                    label: 'عدد الوحدات',
+                    value: request.unitsNeeded.toString(),
                   ),
-                ],
-                if (!_isOwner(request, auth)) ...[
-                  const SizedBox(height: 24),
-                  TextButton.icon(
-                    onPressed: () => _report(request),
-                    icon: Icon(Icons.flag_outlined, color: Colors.red.shade700),
-                    label: Text(
-                      'إبلاغ عن هذا الطلب',
-                      style: TextStyle(color: Colors.red.shade700),
+                  _DetailRow(
+                    label: 'درجة الإلحاح',
+                    value: urgencyLabel(request.urgency),
+                  ),
+                  _DetailRow(
+                    label: 'الموقع',
+                    value:
+                        '${request.lat.toStringAsFixed(4)}, ${request.lon.toStringAsFixed(4)}',
+                  ),
+                  if (request.expiresAt != null &&
+                      request.expiresAt!.isNotEmpty)
+                    _DetailRow(label: 'ينتهي في', value: request.expiresAt!),
+                  if (request.createdAt != null &&
+                      request.createdAt!.isNotEmpty)
+                    _DetailRow(
+                      label: 'تاريخ الإنشاء',
+                      value: request.createdAt!,
                     ),
-                  ),
+                  if (showActions) ...[
+                    const SizedBox(height: 24),
+                    MyButton(
+                      title: 'تمّت تلبية الطلب',
+                      color: Colors.green.shade700,
+                      onPressed: () =>
+                          _confirmStatus('FULFILLED', 'إتمام الطلب'),
+                    ),
+                    const SizedBox(height: 12),
+                    MyButton(
+                      title: 'إلغاء الطلب',
+                      color: Colors.red.shade700,
+                      onPressed: () =>
+                          _confirmStatus('CANCELLED', 'إلغاء الطلب'),
+                    ),
+                  ],
+                  if (!_isOwner(request, auth)) ...[
+                    const SizedBox(height: 24),
+                    TextButton.icon(
+                      onPressed: () => _report(request),
+                      icon: Icon(
+                        Icons.flag_outlined,
+                        color: Colors.red.shade700,
+                      ),
+                      label: Text(
+                        'إبلاغ عن هذا الطلب',
+                        style: TextStyle(color: Colors.red.shade700),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           );
         },
@@ -224,10 +248,7 @@ class _DetailRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
           ),
           Expanded(
             child: Text(value, style: Theme.of(context).textTheme.bodyLarge),

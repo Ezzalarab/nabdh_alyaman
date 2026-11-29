@@ -1,6 +1,7 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/utils.dart';
 import '../../domain/models/center_profile_form.dart';
@@ -9,12 +10,11 @@ import '../../presentation/resources/color_manageer.dart';
 import '../../presentation/resources/strings_manager.dart';
 import '../../presentation/resources/values_manager.dart';
 import '../resources/style.dart';
+import '../widgets/common/error_retry_view.dart';
 import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import '../widgets/locations/state_district_picker.dart';
-
-ProfileCenterData? profileCenterData;
 
 class EditMainCenterDataPage extends StatefulWidget {
   const EditMainCenterDataPage({super.key});
@@ -27,6 +27,10 @@ class EditMainCenterDataPage extends StatefulWidget {
 class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
   final GlobalKey<FormState> _formState = GlobalKey<FormState>();
   final GlobalKey<FormState> _formStateLocation = GlobalKey<FormState>();
+
+  /// Form data, filled once from the loaded center so edits survive rebuilds,
+  /// saving and a failed save.
+  ProfileCenterData? profileCenterData;
 
   @override
   void initState() {
@@ -45,7 +49,8 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
       ),
       body: BlocConsumer<CenterBloc, CenterState>(
         listener: (context, state) {
-          if (state is CenterFailure) {
+          if (ModalRoute.of(context)?.isCurrent != true) return;
+          if (state is CenterFailure && profileCenterData != null) {
             Utils.showSnackBar(
               context: context,
               msg: state.message,
@@ -60,15 +65,27 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
             Navigator.of(context).pop();
           }
         },
+        buildWhen: (previous, current) => current is! CenterSuccess,
         builder: (context, state) {
-          if (state is CenterLoadingBeforeFetch || state is CenterLoading) {
+          if (state is CenterProfileLoaded && profileCenterData == null) {
+            profileCenterData = ProfileCenterData.fromBloodCenter(state.center);
+          }
+          if (profileCenterData == null) {
+            if (state is CenterFailure) {
+              return ErrorRetryView(
+                message: state.message,
+                onRetry: () => context.read<CenterBloc>().add(
+                  CenterProfileLoadRequested(),
+                ),
+              );
+            }
             return const Center(child: LoadingWidget());
           }
-
-          if (state is CenterProfileLoaded) {
-            profileCenterData = ProfileCenterData.fromBloodCenter(state.center);
-
-            return Padding(
+          return ModalProgressHUD(
+            inAsyncCall:
+                state is CenterLoading || state is CenterLoadingBeforeFetch,
+            progressIndicator: const LoadingWidget(),
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppPadding.p20),
               child: ListView(
                 children: [
@@ -171,9 +188,8 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                   ),
                 ],
               ),
-            );
-          }
-          return const Center(child: LoadingWidget());
+            ),
+          );
         },
       ),
     );

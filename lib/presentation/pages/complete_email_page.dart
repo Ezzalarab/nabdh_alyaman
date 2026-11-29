@@ -46,11 +46,11 @@ class _CompleteEmailPageState extends State<CompleteEmailPage> {
   void _submit() {
     if (_formKey.currentState?.validate() != true) return;
     context.read<AuthBloc>().add(
-          AuthCompleteEmailSubmitted(
-            email: _emailController.text.trim(),
-            session: widget.session,
-          ),
-        );
+      AuthCompleteEmailSubmitted(
+        email: _emailController.text.trim(),
+        session: widget.session,
+      ),
+    );
   }
 
   void _skip() {
@@ -96,7 +96,9 @@ class _CompleteEmailPageState extends State<CompleteEmailPage> {
                     const SizedBox(height: AppSize.s20),
                     Text(
                       'أضف بريدًا إلكترونيًا لربطه بحسابك',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: ColorManager.darkGrey,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSize.s16),

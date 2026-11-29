@@ -9,10 +9,12 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import '../../core/files/file_url_resolver.dart';
 import '../../core/utils.dart';
 import '../../di.dart' as di;
+import '../../domain/entities/donor.dart';
 import '../blocs/profile/profile_bloc.dart';
 import '../resources/color_manageer.dart';
 import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
+import '../widgets/common/error_retry_view.dart';
 import '../widgets/common/loading_widget.dart';
 import '../widgets/setting/display_image.dart';
 import '../widgets/setting/email_verification_section.dart';
@@ -30,6 +32,9 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage> {
   File? _pickedImage;
+
+  /// Last donor data shown, kept on screen when a save or reload fails.
+  Donor? _donor;
 
   @override
   void initState() {
@@ -87,6 +92,8 @@ class _SettingPageState extends State<SettingPage> {
       backgroundColor: ColorManager.white,
       body: BlocConsumer<ProfileBloc, ProfileState>(
         listener: (context, state) {
+          // The edit page above shares this bloc and shows its own messages.
+          if (ModalRoute.of(context)?.isCurrent != true) return;
           if (state is ProfileFailure) {
             Utils.showSnackBar(
               context: context,
@@ -104,17 +111,22 @@ class _SettingPageState extends State<SettingPage> {
           }
         },
         builder: (context, state) {
-          final donor = state is ProfileGetData ? state.donors : null;
+          if (state is ProfileGetData) _donor = state.donors;
+          final donor = _donor;
           final imageUrl = donor != null && donor.image.isNotEmpty
               ? resolver.resolve(donor.image)
               : null;
           return ModalProgressHUD(
-            inAsyncCall: state is ProfileLoading,
+            inAsyncCall:
+                state is ProfileLoading ||
+                (state is ProfileLoadingBeforFetch && donor != null),
             progressIndicator: const LoadingWidget(),
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const Padding(padding: EdgeInsets.only(bottom: AppPadding.p10)),
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: AppPadding.p10),
+                  ),
                   GestureDetector(
                     onTap: () => _showSelectPhotoOptions(context),
                     child: DisplayImage(
@@ -124,12 +136,18 @@ class _SettingPageState extends State<SettingPage> {
                     ),
                   ),
                   const SizedBox(height: AppSize.s10),
-                  if (state is ProfileGetData) ...[
-                    EmailVerificationSection(donor: state.donors),
-                    ProfileBody(donor: state.donors),
-                  ],
-                  if (state is ProfileFailure)
-                    const Center(child: Text('خطأ غير معروف')),
+                  if (donor != null) ...[
+                    EmailVerificationSection(donor: donor),
+                    ProfileBody(key: ObjectKey(donor), donor: donor),
+                  ] else if (state is ProfileFailure)
+                    ErrorRetryView(
+                      message: state.error,
+                      onRetry: () => context.read<ProfileBloc>().add(
+                        ProfileLoadRequested(),
+                      ),
+                    )
+                  else
+                    const LoadingWidget(),
                   const Divider(height: 32),
                   ListTile(
                     leading: const Icon(

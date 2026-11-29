@@ -1,15 +1,11 @@
 // ignore_for_file: depend_on_referenced_packages
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class DonerCardBody extends StatelessWidget {
   final String phone;
-  DonerCardBody({
-    super.key,
-    required this.phone,
-  });
-  final UrlLauncherPlatform launcher = UrlLauncherPlatform.instance;
+  const DonerCardBody({super.key, required this.phone});
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +24,9 @@ class DonerCardBody extends StatelessWidget {
         children: [
           InkWell(
             onTap: () async {
-              final Uri launchUri = Uri(
-                scheme: 'tel',
-                path: phone,
-              );
-              await launcher.launch(
-                launchUri.toString(),
-                useSafariVC: false,
-                useWebView: false,
-                enableJavaScript: false,
-                enableDomStorage: false,
-                universalLinksOnly: true,
-                headers: <String, String>{},
-              );
+              final Uri launchUri = Uri(scheme: 'tel', path: phone);
+              // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
+              await launchUrl(launchUri);
             },
             child: Container(
               height: 50,
@@ -54,31 +40,15 @@ class DonerCardBody extends StatelessWidget {
                   topRight: Radius.circular(0),
                 ),
               ),
-              child: const Icon(
-                Icons.phone,
-                color: Colors.white,
-                size: 30,
-              ),
+              child: const Icon(Icons.phone, color: Colors.white, size: 30),
             ),
           ),
-          SizedBox(
-            width: MediaQuery.of(context).size.width * 0.05,
-          ),
+          SizedBox(width: MediaQuery.of(context).size.width * 0.05),
           InkWell(
             onTap: () async {
-              final Uri launchUri = Uri(
-                scheme: 'sms',
-                path: phone,
-              );
-              await launcher.launch(
-                launchUri.toString(),
-                useSafariVC: false,
-                useWebView: false,
-                enableJavaScript: false,
-                enableDomStorage: false,
-                universalLinksOnly: true,
-                headers: <String, String>{},
-              );
+              final Uri launchUri = Uri(scheme: 'sms', path: phone);
+              // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
+              await launchUrl(launchUri);
             },
             child: Container(
               height: 50,
@@ -92,11 +62,7 @@ class DonerCardBody extends StatelessWidget {
                   topRight: Radius.circular(0),
                 ),
               ),
-              child: const Icon(
-                Icons.message,
-                color: Colors.white,
-                size: 30,
-              ),
+              child: const Icon(Icons.message, color: Colors.white, size: 30),
             ),
           ),
         ],
