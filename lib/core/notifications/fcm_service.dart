@@ -21,13 +21,11 @@ class FcmService {
     await _requestPermissionIfNeeded();
   }
 
-  void listenForeground(void Function(RemoteMessage message) onMessage) {
-    FirebaseMessaging.onMessage.listen(onMessage);
-  }
+  /// Subscribed once, by the app-level notification listener.
+  Stream<RemoteMessage> get foregroundMessages => FirebaseMessaging.onMessage;
 
-  void listenOpenedApp(void Function(RemoteMessage message) onOpened) {
-    FirebaseMessaging.onMessageOpenedApp.listen(onOpened);
-  }
+  Stream<RemoteMessage> get openedMessages =>
+      FirebaseMessaging.onMessageOpenedApp;
 
   Future<RemoteMessage?> initialMessage() => _messaging.getInitialMessage();
 

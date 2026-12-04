@@ -137,7 +137,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
     await _authRepo.logout();
-    emit(AuthUnauthenticated());
+    emit(AuthLoggedOut());
   }
 
   Future<void> _onDeleteAccount(

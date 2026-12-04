@@ -12,10 +12,14 @@ final class CenterProfileLoaded extends CenterState {
   CenterProfileLoaded({
     required this.center,
     required this.stockBaseline,
+    this.pendingStock,
   });
 
   final BloodCenter center;
   final Map<String, int> stockBaseline;
+
+  /// Edits not saved yet, to keep on screen instead of the server values.
+  final ProfileCenterData? pendingStock;
 }
 
 final class CenterSuccess extends CenterState {

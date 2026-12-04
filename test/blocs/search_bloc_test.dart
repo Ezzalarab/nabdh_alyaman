@@ -116,6 +116,34 @@ void main() {
   );
 
   blocTest<SearchBloc, SearchState>(
+    'changing filters drops old results and clears the district (A11)',
+    build: () => bloc,
+    act: (b) async {
+      b.add(
+        const SearchRequested(bloodType: 'O+', stateId: 1, districtId: 1),
+      );
+      await Future<void>.delayed(Duration.zero);
+      b.add(const SearchFiltersChanged(bloodType: 'O+', stateId: 2));
+    },
+    skip: 2,
+    expect: () => [
+      isA<SearchInitial>()
+          .having((s) => s.stateId, 'stateId', 2)
+          .having((s) => s.districtId, 'districtId', isNull),
+    ],
+  );
+
+  blocTest<SearchBloc, SearchState>(
+    'a reply for replaced filters is ignored (A11)',
+    build: () => bloc,
+    act: (b) => b
+      ..add(const SearchRequested(bloodType: 'O+', stateId: 1, districtId: 1))
+      ..add(const SearchFiltersChanged(bloodType: 'A+', stateId: 1)),
+    wait: const Duration(milliseconds: 20),
+    expect: () => [isA<SearchLoading>(), isA<SearchInitial>()],
+  );
+
+  blocTest<SearchBloc, SearchState>(
     'SearchTabChanged updates tab on success state',
     build: () => bloc,
     seed: () => SearchSuccess(

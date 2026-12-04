@@ -16,14 +16,27 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<NotificationMarkReadRequested>(_onMarkRead);
     on<NotificationsMarkAllReadRequested>(_onMarkAllRead);
     on<NotificationReceived>(_onReceived);
+    on<NotificationsResetRequested>(_onReset);
   }
 
   final NotificationsUseCase _useCase;
+
+  /// Bumped on reset so that late replies for the previous account are dropped.
+  int _session = 0;
+
+  void _onReset(
+    NotificationsResetRequested event,
+    Emitter<NotificationsState> emit,
+  ) {
+    _session++;
+    emit(NotificationsInitial());
+  }
 
   Future<void> _onLoad(
     NotificationsLoadRequested event,
     Emitter<NotificationsState> emit,
   ) async {
+    final session = _session;
     if (!event.append) {
       // A refresh keeps the current list on screen instead of a full loader.
       if (state is! NotificationsLoaded) emit(NotificationsLoading());
@@ -32,6 +45,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     }
 
     final result = await _useCase.load(cursor: event.cursor, limit: 20);
+    if (session != _session) return;
     result.fold((failure) => _emitError(emit, getFailureMessage(failure)), (
       page,
     ) {
@@ -55,7 +69,9 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     NotificationMarkReadRequested event,
     Emitter<NotificationsState> emit,
   ) async {
+    final session = _session;
     final result = await _useCase.markRead(event.id);
+    if (session != _session) return;
     result.fold((failure) => _emitError(emit, getFailureMessage(failure)), (_) {
       if (state is! NotificationsLoaded) return;
       final current = state as NotificationsLoaded;
@@ -82,7 +98,9 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     NotificationsMarkAllReadRequested event,
     Emitter<NotificationsState> emit,
   ) async {
+    final session = _session;
     final result = await _useCase.markAllRead();
+    if (session != _session) return;
     result.fold(
       (failure) => _emitError(emit, getFailureMessage(failure)),
       (_) => add(NotificationsLoadRequested()),

@@ -15,7 +15,6 @@ import 'di.dart' as di;
 import 'domain/entities/auth_session.dart';
 import 'presentation/blocs/app_config/app_config_bloc.dart';
 import 'presentation/blocs/auth/auth_bloc.dart';
-import 'presentation/blocs/auth/auth_state.dart';
 import 'presentation/blocs/center/center_bloc.dart';
 import 'presentation/blocs/notifications/notifications_bloc.dart';
 import 'presentation/blocs/profile/profile_bloc.dart';
@@ -36,6 +35,8 @@ import 'presentation/pages/sign_in_page.dart';
 import 'presentation/pages/sign_up_page.dart';
 import 'presentation/pages/sing_up_center_page.dart';
 import 'presentation/pages/splash_screen.dart';
+import 'presentation/listeners/push_message_listener.dart';
+import 'presentation/listeners/session_listener.dart';
 import 'presentation/resources/theme_manager.dart';
 
 /// App bootstrap — FCM receipt only; REST session via [AuthBloc].
@@ -86,65 +87,53 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      // Session rejected by the server (expired / revoked token). A logout
-      // the user asked for emits plain AuthUnauthenticated and is handled by
-      // the page that started it.
-      listenWhen: (previous, current) => current is AuthSessionEnded,
-      listener: (context, state) {
-        final navigator = appNavigatorKey.currentState;
-        if (navigator == null) return;
-        navigator.pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const HomePage()),
-          (_) => false,
-        );
-        appScaffoldMessengerKey.currentState
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text('انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى'),
-            ),
-          );
-      },
-      child: MaterialApp(
-        navigatorKey: appNavigatorKey,
-        scaffoldMessengerKey: appScaffoldMessengerKey,
-        debugShowCheckedModeBanner: false,
-        theme: getApplicationTheme(),
-        locale: const Locale('ar', 'AE'),
-        localizationsDelegates: const [
-          GlobalCupertinoLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('ar', 'AE')],
-        initialRoute: SplashScreen.routeName,
-        routes: {
-          SplashScreen.routeName: (context) => const SplashScreen(),
-          HomePage.routeName: (context) => const HomePage(),
-          SignUpPage.routeName: (context) => const SignUpPage(),
-          SignInPage.routeName: (context) => const SignInPage(),
-          ForgotPasswordPage.routeName: (context) => const ForgotPasswordPage(),
-          CompleteEmailPage.routeName: (context) {
-            final args = ModalRoute.of(context)?.settings.arguments;
-            if (args is AuthenticatedSession) {
-              return CompleteEmailPage(session: args);
-            }
-            return const SignInPage();
+    final fcm = di.gi<FcmService>();
+    return SessionListener(
+      child: PushMessageListener(
+        foregroundMessages: fcm.foregroundMessages,
+        openedMessages: fcm.openedMessages,
+        child: MaterialApp(
+          navigatorKey: appNavigatorKey,
+          scaffoldMessengerKey: appScaffoldMessengerKey,
+          debugShowCheckedModeBanner: false,
+          theme: getApplicationTheme(),
+          locale: const Locale('ar', 'AE'),
+          localizationsDelegates: const [
+            GlobalCupertinoLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('ar', 'AE')],
+          initialRoute: SplashScreen.routeName,
+          routes: {
+            SplashScreen.routeName: (context) => const SplashScreen(),
+            HomePage.routeName: (context) => const HomePage(),
+            SignUpPage.routeName: (context) => const SignUpPage(),
+            SignInPage.routeName: (context) => const SignInPage(),
+            ForgotPasswordPage.routeName: (context) =>
+                const ForgotPasswordPage(),
+            CompleteEmailPage.routeName: (context) {
+              final args = ModalRoute.of(context)?.settings.arguments;
+              if (args is AuthenticatedSession) {
+                return CompleteEmailPage(session: args);
+              }
+              return const SignInPage();
+            },
+            SignUpCenter.routeName: (context) => const SignUpCenter(),
+            SearchPage.routeName: (context) => const SearchPage(),
+            SettingPage.routeName: (context) => const SettingPage(),
+            IntroductionPage.routeName: (context) => const IntroductionPage(),
+            ProfileCenterPage.routeName: (context) => const ProfileCenterPage(),
+            EditMainCenterDataPage.routeName: (context) =>
+                const EditMainCenterDataPage(),
+            CenterDonationPage.routeName: (context) =>
+                const CenterDonationPage(),
+            CenterStockHistoryPage.routeName: (context) =>
+                const CenterStockHistoryPage(),
+            AboutPage.routeName: (context) => const AboutPage(),
+            NotificationPage.routeName: (context) => const NotificationPage(),
           },
-          SignUpCenter.routeName: (context) => const SignUpCenter(),
-          SearchPage.routeName: (context) => const SearchPage(),
-          SettingPage.routeName: (context) => const SettingPage(),
-          IntroductionPage.routeName: (context) => const IntroductionPage(),
-          ProfileCenterPage.routeName: (context) => const ProfileCenterPage(),
-          EditMainCenterDataPage.routeName: (context) =>
-              const EditMainCenterDataPage(),
-          CenterDonationPage.routeName: (context) => const CenterDonationPage(),
-          CenterStockHistoryPage.routeName: (context) =>
-              const CenterStockHistoryPage(),
-          AboutPage.routeName: (context) => const AboutPage(),
-          NotificationPage.routeName: (context) => const NotificationPage(),
-        },
+        ),
       ),
     );
   }

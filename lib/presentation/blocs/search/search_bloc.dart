@@ -20,26 +20,38 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     on<SearchFiltersChanged>(_onFiltersChanged);
     on<SearchRequested>(_onSearchRequested);
     on<SearchTabChanged>(_onTabChanged);
+    on<SearchResetRequested>(_onReset);
   }
 
   final SearchDonorsUC _searchDonorsUC;
   final SearchCentersUC _searchCentersUC;
 
+  /// Only the latest request may publish its result: a slow reply for older
+  /// filters must not replace a newer one.
+  int _requestId = 0;
+
   void _onFiltersChanged(SearchFiltersChanged event, Emitter<SearchState> emit) {
-    final current = state;
-    if (current is SearchSuccess) {
-      emit(current.copyWith(
-        bloodType: event.bloodType ?? current.bloodType,
-        stateId: event.stateId ?? current.stateId,
-        districtId: event.districtId ?? current.districtId,
-      ));
-    } else {
-      emit(SearchInitial(
-        bloodType: event.bloodType,
-        stateId: event.stateId,
-        districtId: event.districtId,
-      ));
-    }
+    final selected = (event.bloodType, event.stateId, event.districtId);
+    if (selected == _filtersOf(state)) return;
+    _requestId++;
+    emit(SearchInitial(
+      bloodType: event.bloodType,
+      stateId: event.stateId,
+      districtId: event.districtId,
+    ));
+  }
+
+  static (String?, int?, int?) _filtersOf(SearchState state) => switch (state) {
+        SearchInitial s => (s.bloodType, s.stateId, s.districtId),
+        SearchLoading s => (s.bloodType, s.stateId, s.districtId),
+        SearchSuccess s => (s.bloodType, s.stateId, s.districtId),
+        SearchFailure s => (s.bloodType, s.stateId, s.districtId),
+        _ => (null, null, null),
+      };
+
+  void _onReset(SearchResetRequested event, Emitter<SearchState> emit) {
+    _requestId++;
+    emit(const SearchInitial());
   }
 
   Future<void> _onSearchRequested(
@@ -49,6 +61,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     final bloodType = event.bloodType;
     final stateId = event.stateId;
     final districtId = event.districtId;
+    final requestId = ++_requestId;
     if (bloodType == null ||
         bloodType.isEmpty ||
         stateId == null ||
@@ -73,6 +86,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       stateId: stateId,
       districtId: districtId,
     );
+    if (requestId != _requestId) return;
 
     await donorsResult.fold(
       (failure) async {
@@ -88,6 +102,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           stateId: stateId,
           districtId: districtId,
         );
+        if (requestId != _requestId) return;
         centersResult.fold(
           (failure) => emit(SearchFailure(
                 error: getFailureMessage(failure),

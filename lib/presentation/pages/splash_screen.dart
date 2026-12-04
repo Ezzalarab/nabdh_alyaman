@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/check_active.dart';
 import '../../core/update.dart';
 import '../blocs/app_config/app_config_bloc.dart';
 import '../blocs/auth/auth_bloc.dart';
@@ -33,7 +32,6 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(CheckActive.checkActiveUser());
     context.read<AppConfigBloc>().add(AppConfigLoadRequested());
     context.read<AuthBloc>().add(AuthCheckRequested());
     Future<void>.delayed(_minSplashDuration, () {

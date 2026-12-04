@@ -4,6 +4,9 @@ abstract class ProfileEvent {}
 
 class ProfileLoadRequested extends ProfileEvent {}
 
+/// Drops the signed-out account's data.
+class ProfileResetRequested extends ProfileEvent {}
+
 class ProfileSectionOneUpdateSubmitted extends ProfileEvent {
   ProfileSectionOneUpdateSubmitted(this.data);
   final ProfileLocalData data;

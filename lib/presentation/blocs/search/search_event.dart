@@ -7,6 +7,7 @@ abstract class SearchEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Carries the whole current selection; a null field means "not chosen".
 class SearchFiltersChanged extends SearchEvent {
   const SearchFiltersChanged({this.bloodType, this.stateId, this.districtId});
 
@@ -27,6 +28,11 @@ class SearchRequested extends SearchEvent {
 
   @override
   List<Object?> get props => [bloodType, stateId, districtId];
+}
+
+/// Drops results and filters, e.g. after sign out.
+class SearchResetRequested extends SearchEvent {
+  const SearchResetRequested();
 }
 
 class SearchTabChanged extends SearchEvent {

@@ -91,8 +91,10 @@ class _SignUpPageState extends State<SignUpPage> {
     if (id == null) return;
     try {
       final list = await di.gi<LocationsLoader>().loadDistricts(id);
-      if (mounted) setState(() => _districts = list);
+      // Ignore a late reply for a governorate the user has since left.
+      if (mounted && id == _stateId) setState(() => _districts = list);
     } catch (_) {
+      if (id != _stateId) return;
       Fluttertoast.showToast(msg: 'تعذّر تحميل المديريات');
     }
   }

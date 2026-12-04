@@ -37,7 +37,35 @@ class FakeCenterRepository implements CenterRepository {
   );
 
   int adjustCalls = 0;
+  Failure? donationFailure;
+
+  /// When set, the next save stores A+ only and then fails.
+  bool failSaveAfterFirstType = false;
   int? lastDonorId;
+
+  BloodCenter _withStock({required int aPlus}) => BloodCenter(
+    name: center.name,
+    email: '',
+    password: '',
+    phone: center.phone,
+    state: center.state,
+    district: center.district,
+    neighborhood: center.neighborhood,
+    image: '',
+    lastUpdate: '',
+    lat: '',
+    lon: '',
+    token: '',
+    status: '1',
+    aPlus: aPlus,
+    aMinus: center.aMinus,
+    bPlus: center.bPlus,
+    bMinus: center.bMinus,
+    abPlus: center.abPlus,
+    abMinus: center.abMinus,
+    oPlus: center.oPlus,
+    oMinus: center.oMinus,
+  );
 
   @override
   Future<Either<Failure, BloodCenter>> getMe() async => Right(center);
@@ -91,6 +119,7 @@ class FakeCenterRepository implements CenterRepository {
     String? notes,
   }) async {
     lastDonorId = donorId;
+    if (donationFailure != null) return Left(donationFailure!);
     return Right(CenterDonationResult(eligibleUntil: '2026-08-01'));
   }
 
@@ -120,8 +149,13 @@ class FakeCenterRepository implements CenterRepository {
     required Map<String, int> baseline,
     String? reason,
   }) async {
-    for (final _ in current.stockDeltas(baseline)) {
+    for (final delta in current.stockDeltas(baseline)) {
       adjustCalls++;
+      if (failSaveAfterFirstType) {
+        failSaveAfterFirstType = false;
+        center = _withStock(aPlus: center.aPlus + delta.value);
+        return Left(NetworkFailure());
+      }
     }
     return const Right(unit);
   }
@@ -179,6 +213,46 @@ void main() {
       expect(repo.lastDonorId, 42);
       expect(bloc.state, isA<CenterSuccess>());
     },
+  );
+
+  blocTest<CenterBloc, CenterState>(
+    'a partly failed stock save keeps only the unsaved edits pending (A6)',
+    build: () => CenterBloc(centerUseCase: useCase),
+    setUp: () => repo.failSaveAfterFirstType = true,
+    act: (bloc) {
+      final form = ProfileCenterData.fromBloodCenter(repo.center)
+        ..aPlus = 7
+        ..oPlus = 3;
+      bloc.add(
+        CenterStockSaveSubmitted(
+          current: form,
+          baseline: ProfileCenterData.fromBloodCenter(
+            repo.center,
+          ).stockSnapshot(),
+        ),
+      );
+    },
+    verify: (bloc) {
+      final loaded = bloc.state as CenterProfileLoaded;
+      final pending = loaded.pendingStock!;
+      expect(
+        pending.stockDeltas(loaded.stockBaseline).map((e) => (e.key, e.value)),
+        [('O+', 3)],
+      );
+    },
+  );
+
+  blocTest<CenterBloc, CenterState>(
+    'donation refused with 409 shows the server message',
+    build: () => CenterBloc(centerUseCase: useCase),
+    setUp: () => repo.donationFailure = ConflictFailure(
+      message: 'المتبرع في فترة الانتظار',
+    ),
+    act: (bloc) => bloc.add(CenterDonationRecordSubmitted(donorId: 42)),
+    verify: (bloc) => expect(
+      (bloc.state as CenterFailure).message,
+      'المتبرع في فترة الانتظار',
+    ),
   );
 
   blocTest<CenterBloc, CenterState>(

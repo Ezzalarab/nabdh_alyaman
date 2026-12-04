@@ -20,6 +20,33 @@ class _SearchOptionsState extends State<SearchOptions> {
   int? _stateId;
   int? _districtId;
 
+  @override
+  void initState() {
+    super.initState();
+    // The bloc outlives this page: show the filters its results belong to.
+    final state = context.read<SearchBloc>().state;
+    final (bloodType, stateId, districtId) = switch (state) {
+      SearchInitial s => (s.bloodType, s.stateId, s.districtId),
+      SearchLoading s => (s.bloodType, s.stateId, s.districtId),
+      SearchSuccess s => (s.bloodType, s.stateId, s.districtId),
+      SearchFailure s => (s.bloodType, s.stateId, s.districtId),
+      _ => (null, null, null),
+    };
+    _bloodType = bloodType;
+    _stateId = stateId;
+    _districtId = districtId;
+  }
+
+  void _filtersChanged() {
+    context.read<SearchBloc>().add(
+          SearchFiltersChanged(
+            bloodType: _bloodType,
+            stateId: _stateId,
+            districtId: _districtId,
+          ),
+        );
+  }
+
   void _maybeSearch() {
     if (_bloodType == null || _stateId == null || _districtId == null) return;
     context.read<SearchBloc>().add(
@@ -46,16 +73,15 @@ class _SearchOptionsState extends State<SearchOptions> {
                 initialStateId: _stateId,
                 initialDistrictId: _districtId,
                 onStateChanged: (id) {
-                  setState(() => _stateId = id);
-                  context.read<SearchBloc>().add(
-                        SearchFiltersChanged(stateId: id, districtId: null),
-                      );
+                  setState(() {
+                    if (id != _stateId) _districtId = null;
+                    _stateId = id;
+                  });
+                  _filtersChanged();
                 },
                 onDistrictChanged: (id) {
                   setState(() => _districtId = id);
-                  context.read<SearchBloc>().add(
-                        SearchFiltersChanged(districtId: id),
-                      );
+                  _filtersChanged();
                   _maybeSearch();
                 },
               ),
@@ -73,9 +99,7 @@ class _SearchOptionsState extends State<SearchOptions> {
                 icon: const Icon(Icons.bloodtype_outlined),
                 onChange: (value) {
                   setState(() => _bloodType = value);
-                  context.read<SearchBloc>().add(
-                        SearchFiltersChanged(bloodType: value),
-                      );
+                  _filtersChanged();
                   _maybeSearch();
                 },
               ),

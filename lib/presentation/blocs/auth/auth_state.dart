@@ -30,6 +30,9 @@ class AuthNeedsEmailCompletion extends AuthState {
 
 class AuthUnauthenticated extends AuthState {}
 
+/// Signed out because the user chose to log out.
+class AuthLoggedOut extends AuthUnauthenticated {}
+
 /// Signed out because the server rejected the session (expired / revoked),
 /// not because the user tapped logout. The app returns to the home page.
 class AuthSessionEnded extends AuthUnauthenticated {}

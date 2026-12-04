@@ -32,6 +32,10 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
   /// the form (and the user's edits) do not disappear.
   BloodCenter? _center;
 
+  /// The loaded state already copied into the form; a plain rebuild must not
+  /// overwrite what the user has edited since.
+  CenterProfileLoaded? _applied;
+
   @override
   void initState() {
     super.initState();
@@ -99,9 +103,12 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
         },
         buildWhen: (previous, current) => current is! CenterSuccess,
         builder: (context, state) {
-          if (state is CenterProfileLoaded) {
+          if (state is CenterProfileLoaded && !identical(state, _applied)) {
+            _applied = state;
             _center = state.center;
-            profileCenterData = ProfileCenterData.fromBloodCenter(state.center);
+            profileCenterData =
+                state.pendingStock ??
+                ProfileCenterData.fromBloodCenter(state.center);
             _stockBaseline = Map<String, int>.from(state.stockBaseline);
           }
           final center = _center;

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../core/locations/locations_cache_policy.dart';
 import '../../local/drift/app_database.dart';
 import '../../models/cached_location_row.dart';
 
@@ -73,7 +74,10 @@ class LocationsLocalDataSourceImpl implements LocationsLocalDataSource {
         );
       });
     });
-    await setCacheFetchedAt('districts', DateTime.now().toUtc());
+    final now = DateTime.now().toUtc();
+    for (final sid in stateIds) {
+      await setCacheFetchedAt(LocationsCachePolicy.districtsKey(sid), now);
+    }
   }
 
   @override

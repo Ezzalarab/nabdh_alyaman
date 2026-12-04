@@ -4,6 +4,9 @@ sealed class CenterEvent {}
 
 final class CenterProfileLoadRequested extends CenterEvent {}
 
+/// Drops the signed-out account's data.
+final class CenterResetRequested extends CenterEvent {}
+
 final class CenterProfileUpdateSubmitted extends CenterEvent {
   CenterProfileUpdateSubmitted(this.data);
 

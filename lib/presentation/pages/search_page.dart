@@ -156,6 +156,11 @@ class _SearchPageState extends State<SearchPage> {
     return BlocListener<SearchBloc, SearchState>(
       listener: (context, state) {
         if (!_pendingMapOpen) return;
+        // Filters changed while waiting: the map request no longer applies.
+        if (state is SearchInitial) {
+          setState(() => _pendingMapOpen = false);
+          return;
+        }
         if (state is SearchSuccess) {
           setState(() => _pendingMapOpen = false);
           _openMap(state);

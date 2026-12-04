@@ -14,25 +14,40 @@ class LocationsLoader {
   final LocationsLocalDataSource _local;
   final LocationsRemoteDataSource _remote;
 
+  /// Falls back to the cached rows, however old, when the refresh fails.
   Future<List<CachedLocationState>> loadStates() async {
-    var rows = await _local.getStates();
+    final cached = await _local.getStates();
     final fetchedAt = await _local.cacheFetchedAt('locations');
-    if (rows.isNotEmpty && !LocationsCachePolicy.isStale(fetchedAt)) {
-      return rows;
+    if (cached.isNotEmpty && !LocationsCachePolicy.isStale(fetchedAt)) {
+      return cached;
     }
-    rows = await _remote.fetchStates();
-    await _local.replaceStates(rows);
-    return rows;
+    try {
+      final rows = await _remote.fetchStates();
+      if (rows.isEmpty) return cached;
+      await _local.replaceStates(rows);
+      return rows;
+    } catch (_) {
+      if (cached.isNotEmpty) return cached;
+      rethrow;
+    }
   }
 
   Future<List<CachedLocationDistrict>> loadDistricts(int stateId) async {
-    var list = await _local.getDistrictsForState(stateId);
-    final fetchedAt = await _local.cacheFetchedAt('districts');
-    if (list.isNotEmpty && !LocationsCachePolicy.isStale(fetchedAt)) {
-      return list;
+    final cached = await _local.getDistrictsForState(stateId);
+    final fetchedAt = await _local.cacheFetchedAt(
+      LocationsCachePolicy.districtsKey(stateId),
+    );
+    if (cached.isNotEmpty && !LocationsCachePolicy.isStale(fetchedAt)) {
+      return cached;
     }
-    list = await _remote.fetchDistricts(stateId);
-    await _local.replaceDistricts(list);
-    return list;
+    try {
+      final rows = await _remote.fetchDistricts(stateId);
+      if (rows.isEmpty) return cached;
+      await _local.replaceDistricts(rows);
+      return rows;
+    } catch (_) {
+      if (cached.isNotEmpty) return cached;
+      rethrow;
+    }
   }
 }

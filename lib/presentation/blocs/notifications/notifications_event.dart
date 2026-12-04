@@ -9,6 +9,9 @@ final class NotificationsLoadRequested extends NotificationsEvent {
   final String? cursor;
 }
 
+/// Drops the signed-out account's data.
+final class NotificationsResetRequested extends NotificationsEvent {}
+
 final class NotificationMarkReadRequested extends NotificationsEvent {
   NotificationMarkReadRequested(this.id);
 

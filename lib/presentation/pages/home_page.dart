@@ -23,7 +23,6 @@ import 'search_page.dart';
 import 'sign_in_page.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/auth/auth_state.dart';
-import '../blocs/notifications/notifications_bloc.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -45,7 +44,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     context.read<AppConfigBloc>().add(AppVersionCheckRequested());
-    _bindFcm();
+    _openLaunchNotification();
     _loadOnboarding();
   }
 
@@ -58,24 +57,10 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  void _bindFcm() {
-    final fcm = di.gi<FcmService>();
-    fcm.listenForeground((message) {
-      if (!mounted) return;
-      context.read<NotificationsBloc>().add(NotificationReceived(message));
-      final data = message.data;
-      if (data.isNotEmpty) {
-        _notificationRouter.handleData(context, data);
-      }
-    });
-    fcm.listenOpenedApp((message) {
-      if (!mounted) return;
-      final data = message.data;
-      if (data.isNotEmpty) {
-        _notificationRouter.handleData(context, data);
-      }
-    });
-    fcm.initialMessage().then((message) {
+  /// The notification that launched the app; FCM hands it out only once.
+  /// Later messages are handled app-wide by [PushMessageListener].
+  void _openLaunchNotification() {
+    di.gi<FcmService>().initialMessage().then((message) {
       if (message == null || !mounted) return;
       _notificationRouter.handleData(context, message.data);
     });

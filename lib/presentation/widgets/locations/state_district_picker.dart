@@ -65,12 +65,13 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
     try {
       list = await di.gi<LocationsLoader>().loadDistricts(stateId);
     } catch (_) {
-      if (mounted) {
+      if (mounted && stateId == _stateId) {
         Fluttertoast.showToast(msg: 'تعذّر تحميل المديريات');
       }
       return;
     }
-    if (!mounted) return;
+    // A late reply for a governorate the user has since left.
+    if (!mounted || stateId != _stateId) return;
     setState(() => _districts = list);
     if (notify) {
       widget.onStateChanged(_stateId);

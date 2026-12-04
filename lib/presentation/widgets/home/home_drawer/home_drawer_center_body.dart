@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../blocs/auth/auth_bloc.dart';
-import '../../../blocs/auth/auth_event.dart';
 import '../../../blocs/auth/auth_state.dart';
 import '../../../blocs/center/center_bloc.dart';
 import '../../../../core/urls.dart';
@@ -116,17 +115,7 @@ class HomeDrawerCenterBody extends StatelessWidget {
             },
           ),
           const PrivacyPolicyDrawerItem(),
-          HomeDrawerMenuItem(
-            title: AppStrings.homeDrawerLogOut,
-            icon: Icons.logout_outlined,
-            onTap: () {
-              context.read<AuthBloc>().add(AuthLogoutRequested());
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute<void>(builder: (_) => const SignInPage()),
-                (_) => false,
-              );
-            },
-          ),
+          const LogoutDrawerItem(),
           const DeleteAccountDrawerItem(),
         ],
       ),
