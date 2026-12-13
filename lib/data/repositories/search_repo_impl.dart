@@ -55,6 +55,30 @@ class SearchRepoImpl implements SearchRepo {
   }
 
   @override
+  Future<Either<Failure, bool>> reportDonor({
+    required String donorId,
+    required String reason,
+    String? details,
+  }) async {
+    if (!await networkInfo.isConnected) {
+      return Left(OffLineFailure());
+    }
+    try {
+      return Right(
+        await remote.reportDonor(
+          donorId: donorId,
+          reason: reason,
+          details: details,
+        ),
+      );
+    } on Failure catch (f) {
+      return Left(f);
+    } catch (_) {
+      return Left(UnknownFailure());
+    }
+  }
+
+  @override
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,
     required int districtId,

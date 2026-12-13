@@ -25,6 +25,9 @@ class Donor {
   String status;
   bool isExpanded;
 
+  /// سبب إخفاء الرقم من الخادم (`DAILY_LIMIT` / `RESTRICTED`)؛ null إن لم يُخفَ بحماية.
+  String? phoneHiddenReason;
+
   Donor({
     this.id = '',
     required this.email,
@@ -47,6 +50,7 @@ class Donor {
     this.isGpsOn = "1",
     this.status = "ACTIVE",
     this.isExpanded = false,
+    this.phoneHiddenReason,
   });
 
   Map<String, dynamic> toMap() {

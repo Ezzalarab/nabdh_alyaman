@@ -202,6 +202,9 @@ class _SearchResultState extends State<SearchResult>
                                                     },
                                                 body: DonerCardBody(
                                                   phone: donor.phone,
+                                                  donorId: donor.id,
+                                                  phoneHiddenReason:
+                                                      donor.phoneHiddenReason,
                                                 ),
                                               );
                                             }).toList(),
