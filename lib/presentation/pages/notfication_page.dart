@@ -167,7 +167,7 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      tileColor: item.isRead ? null : ColorManager.primary.withOpacity(0.05),
+      tileColor: item.isRead ? null : ColorManager.primary.withValues(alpha: 0.05),
       title: Text(
         item.title.isNotEmpty ? item.title : 'إشعار',
         style: TextStyle(

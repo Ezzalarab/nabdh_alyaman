@@ -121,7 +121,7 @@ class _HomePageState extends State<HomePage> {
                       const appUrl = Urls.googleStoreAppLink;
                       const message =
                           'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n\n$appUrl';
-                      await Share.share(message);
+                      await SharePlus.instance.share(ShareParams(text: message));
                     },
                     icon: const Icon(Icons.share),
                   ),

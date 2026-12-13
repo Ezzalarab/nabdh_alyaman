@@ -104,19 +104,19 @@ String getFailureMessage(Failure failur) {
   }
 
   switch (failur.runtimeType) {
-    case OffLineFailure:
+    case const (OffLineFailure):
       return "لا يوجد إنترنت";
-    case WrongDataFailure:
+    case const (WrongDataFailure):
       return "تأكد من صحة البيانات المدخلة";
-    case ServerFailure:
+    case const (ServerFailure):
       return "خطأ في الخادم، حاول مرة أخرى لاحقًا";
-    case EmptyCacheFailure:
+    case const (EmptyCacheFailure):
       return "لا توجد بيانات محلية";
-    case UnknownFailure:
+    case const (UnknownFailure):
       return "خطأ غير معروف";
-    case InvalidEmailFailure:
+    case const (InvalidEmailFailure):
       return "تحقق من صحة بريدك الإلكتروني";
-    case DoesnotSaveData:
+    case const (DoesnotSaveData):
       return "لم يتم تحديث البيانات";
     default:
       return "خطأ غير معروف";

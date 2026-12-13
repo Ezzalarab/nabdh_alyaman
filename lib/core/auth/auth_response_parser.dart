@@ -10,7 +10,7 @@ AuthenticatedSession sessionFromAuthUserMap(
   final userIdDyn = userMap?['id'];
   final phone = userMap?['phone'] as String?;
   final emailRaw = userMap?['email'];
-  final email = emailRaw == null ? null : emailRaw.toString();
+  final email = emailRaw?.toString();
   final emailMissing = userMap?['emailMissing'] as bool? ?? false;
   final emailVerified = userMap?['emailVerified'] as bool? ?? false;
   final mappedRole = fallbackRole ?? userRole;

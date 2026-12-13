@@ -36,6 +36,7 @@ class MyDropdownButtonFormField extends StatelessWidget {
       validator: validator,
       style: style,
       alignment: Alignment.center,
+      // ignore: deprecated_member_use
       value: value,
       hint: Text(
         hint,
@@ -46,6 +47,7 @@ class MyDropdownButtonFormField extends StatelessWidget {
       items: items
           .map(
             (item) => DropdownMenuItem<String>(
+              // ignore: deprecated_member_use
               value: item,
               child: Center(
                 child: Text(

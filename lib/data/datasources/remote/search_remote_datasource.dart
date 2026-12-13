@@ -72,7 +72,7 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
           'bloodType': bloodType,
           'lat': lat,
           'lon': lon,
-          if (stateId != null) 'stateId': stateId,
+          'stateId': ?stateId,
           'includeCompatible': includeCompatible,
         },
       );
@@ -95,8 +95,8 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
         ApiEndpoints.donorSearchManual,
         queryParameters: {
           'bloodType': bloodType,
-          if (stateId != null) 'stateId': stateId,
-          if (districtId != null) 'districtId': districtId,
+          'stateId': ?stateId,
+          'districtId': ?districtId,
           'includeCompatible': includeCompatible,
           'limit': 100,
         },
@@ -119,10 +119,10 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
       final res = await _api.get<dynamic>(
         ApiEndpoints.centers,
         queryParameters: {
-          if (stateId != null) 'stateId': stateId,
-          if (districtId != null) 'districtId': districtId,
-          if (lat != null) 'lat': lat,
-          if (lon != null) 'lon': lon,
+          'stateId': ?stateId,
+          'districtId': ?districtId,
+          'lat': ?lat,
+          'lon': ?lon,
           // Backend applies the geo filter only when radiusKm is sent.
           if (lat != null && lon != null) 'radiusKm': centersRadiusKm,
         },

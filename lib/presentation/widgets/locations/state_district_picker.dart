@@ -118,6 +118,7 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
     return Column(
       children: [
         DropdownButtonFormField<int>(
+          // ignore: deprecated_member_use
           value: _states.any((s) => s.stateId == _stateId) ? _stateId : null,
           decoration: _decoration('المحافظة'),
           items: _states
@@ -133,6 +134,7 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
         ),
         const SizedBox(height: AppSize.s14),
         DropdownButtonFormField<int>(
+          // ignore: deprecated_member_use
           value: _districts.any((d) => d.districtId == _districtId)
               ? _districtId
               : null,

@@ -91,9 +91,9 @@ class BloodRequestRemoteDataSourceImpl implements BloodRequestRemoteDataSource {
         ApiEndpoints.bloodRequests,
         queryParameters: {
           if (bloodType != null && bloodType.isNotEmpty) 'bloodType': bloodType,
-          if (stateId != null) 'stateId': stateId,
+          'stateId': ?stateId,
           if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
-          if (limit != null) 'limit': limit,
+          'limit': ?limit,
         },
       );
       if (res.statusCode != 200) throw WrongDataFailure();

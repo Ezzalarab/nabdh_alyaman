@@ -150,7 +150,7 @@ class CenterRemoteDataSourceImpl implements CenterRemoteDataSource {
         ApiEndpoints.centersMeStockHistory,
         queryParameters: {
           if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
-          if (limit != null) 'limit': limit,
+          'limit': ?limit,
         },
       );
       if (res.statusCode != 200) {

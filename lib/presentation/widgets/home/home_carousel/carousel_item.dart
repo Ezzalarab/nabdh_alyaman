@@ -23,7 +23,7 @@ class CarouselItem extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(20)),
         boxShadow: [
           BoxShadow(
-            color: ColorManager.grey2.withOpacity(0.3),
+            color: ColorManager.grey2.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(2, 2),
           ),
@@ -43,7 +43,7 @@ class CarouselItem extends StatelessWidget {
                 item,
                 fit: BoxFit.fill,
                 width: 900,
-                errorBuilder: (_, __, ___) => Image.asset(
+                errorBuilder: (_, _, _) => Image.asset(
                   SlideImageResolver.knownAssets['blood_heart.png']!,
                   fit: BoxFit.fill,
                   width: 900,

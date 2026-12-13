@@ -72,7 +72,7 @@ class _HomeCarouselState extends State<HomeCarousel> {
                       borderRadius: BorderRadius.circular(20),
                       color: Theme.of(context)
                           .primaryColor
-                          .withOpacity(_current == entry.key ? 0.8 : 0.3),
+                          .withValues(alpha: _current == entry.key ? 0.8 : 0.3 ),
                     ),
                   ),
                 );

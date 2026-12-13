@@ -74,7 +74,7 @@ class NotificationsRemoteDataSourceImpl
         ApiEndpoints.notifications,
         queryParameters: {
           if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
-          if (limit != null) 'limit': limit,
+          'limit': ?limit,
         },
       );
       if (res.statusCode != 200) throw WrongDataFailure();

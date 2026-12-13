@@ -51,8 +51,8 @@ class EventCard extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.black.withOpacity(0),
-                          Colors.black.withOpacity(.8),
+                          Colors.black.withValues(alpha: 0),
+                          Colors.black.withValues(alpha: .8),
                         ],
                         stops: const [0.3, 1],
                       ),
@@ -161,7 +161,7 @@ class EventCard extends StatelessWidget {
       height: 200,
       width: double.infinity,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => const SizedBox(height: 200),
+      errorBuilder: (_, _, _) => const SizedBox(height: 200),
     );
   }
 }

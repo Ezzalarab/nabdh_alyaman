@@ -395,7 +395,7 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
           ? (widget.iconColor != null)
                 ? widget.iconColor!
                 : colorScheme.primary
-          : colorScheme.onSurface.withOpacity(0.38);
+          : colorScheme.onSurface.withValues(alpha: 0.38);
     } else {
       return widget.steps[index].isActive
           ? (widget.iconColor != null)
@@ -414,7 +414,7 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
                 Center(
                   child: SvgPicture.asset(
                     widget.svgPictureAsset!,
-                    color: _circleColor(index),
+                    colorFilter: ColorFilter.mode(_circleColor(index), BlendMode.srcIn),
                   ),
                 ),
                 Positioned(
@@ -454,7 +454,7 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
   //   if (!_isDark()) {
   //     return widget.steps[index].isActive
   //         ? Colors.red
-  //         : colorScheme.onSurface.withOpacity(0.38);
+  //         : colorScheme.onSurface.withValues(alpha: 0.38);
   //   } else {
   //     return widget.steps[index].isActive ? Colors.red : colorScheme.surface;
   //   }

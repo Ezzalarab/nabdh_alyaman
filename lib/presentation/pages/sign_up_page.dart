@@ -163,7 +163,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
   Future<void> getLocation() async {
     final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
     lon = position.longitude.toString();
     lat = position.latitude.toString();
@@ -476,6 +476,7 @@ class _SignUpPageState extends State<SignUpPage> {
               MyDropdownButtonFormField(
                 hint: AppStrings.signUpBloodTypeHint,
                 validator: _bloodValidator,
+                // ignore: deprecated_member_use
                 value: bloodType,
                 hintColor: eTextColor,
                 items: BloodTypes.bloodTypes,
@@ -487,6 +488,7 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               DropdownButtonFormField<String>(
+                // ignore: deprecated_member_use
                 value: genderCode,
                 hint: const Text('الجنس'),
                 validator: (v) => v == null ? 'اختر الجنس' : null,
@@ -519,6 +521,7 @@ class _SignUpPageState extends State<SignUpPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               DropdownButtonFormField<int>(
+                // ignore: deprecated_member_use
                 value: _stateId,
                 hint: const Text('المحافظة'),
                 items: _states
@@ -534,6 +537,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     v == null ? AppStrings.signUpStateCityValidator : null,
               ),
               DropdownButtonFormField<int>(
+                // ignore: deprecated_member_use
                 value: _districtId,
                 hint: const Text('المديرية'),
                 items: _districts

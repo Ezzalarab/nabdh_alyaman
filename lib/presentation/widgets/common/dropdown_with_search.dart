@@ -137,7 +137,7 @@ class SearchDialog extends StatefulWidget {
   });
 
   @override
-  _SearchDialogState createState() => _SearchDialogState();
+  State<SearchDialog> createState() => _SearchDialogState();
 }
 
 class _SearchDialogState<T> extends State<SearchDialog> {
@@ -341,6 +341,7 @@ class CustomDialog extends StatelessWidget {
   final Color? bgColor;
 
   Color _getColor(BuildContext context) {
+    // ignore: deprecated_member_use
     return Theme.of(context).dialogBackgroundColor;
   }
 

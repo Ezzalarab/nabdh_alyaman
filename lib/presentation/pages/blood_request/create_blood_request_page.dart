@@ -158,6 +158,7 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       DropdownButtonFormField<String>(
+                        // ignore: deprecated_member_use
                         value: _bloodType,
                         decoration: const InputDecoration(
                           labelText: 'فصيلة الدم المطلوبة *',
@@ -189,6 +190,7 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                       ),
                       const SizedBox(height: 16),
                       UrgencySelector(
+                        // ignore: deprecated_member_use
                         value: _urgency,
                         onChanged: loading
                             ? (_) {}

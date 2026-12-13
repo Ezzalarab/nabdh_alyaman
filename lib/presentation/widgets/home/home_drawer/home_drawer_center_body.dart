@@ -100,7 +100,7 @@ class HomeDrawerCenterBody extends StatelessWidget {
               final appUrl = Urls.googleStoreAppLink;
               const messagePrefix =
                   'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
-              await Share.share('$messagePrefix\n\n$appUrl');
+              await SharePlus.instance.share(ShareParams(text: '$messagePrefix\n\n$appUrl'));
             },
           ),
           HomeDrawerMenuItem(

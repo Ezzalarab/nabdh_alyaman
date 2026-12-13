@@ -33,7 +33,7 @@ class MySwitchListTile extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium!,
         ),
         value: onchangValue,
-        activeColor: eSecondColor,
+        activeThumbColor: eSecondColor,
         onChanged: onChange,
       ),
     );

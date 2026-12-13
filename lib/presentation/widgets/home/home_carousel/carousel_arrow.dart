@@ -22,12 +22,12 @@ class CarouselArrow extends StatelessWidget {
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.all(0),
-            backgroundColor: Colors.red.withOpacity(0),
-            shadowColor: Colors.red.withOpacity(0),
+            backgroundColor: Colors.red.withValues(alpha: 0),
+            shadowColor: Colors.red.withValues(alpha: 0),
           ),
           child: SizedBox(
             height: 200,
-            child: Icon(icon, size: 40, color: eSecondColor.withOpacity(0.4)),
+            child: Icon(icon, size: 40, color: eSecondColor.withValues(alpha: 0.4)),
           ),
           onPressed: () {
             _controller.nextPage();

@@ -94,7 +94,7 @@ class _CenterStockHistoryPageState extends State<CenterStockHistoryPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(12),
               itemCount: history.items.length + (history.hasNextPage ? 1 : 0),
-              separatorBuilder: (_, __) => const Divider(height: 1),
+              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 if (index >= history.items.length) {
                   if (_loadingMore) {

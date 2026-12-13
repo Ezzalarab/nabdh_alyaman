@@ -86,9 +86,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       'districtId': p.districtId,
       'locationId': p.locationId,
     };
-    if (p.email != null && p.email!.trim().isNotEmpty) {
-      body['email'] = p.email!.trim();
-    }
     if (p.lat != null) body['lat'] = p.lat;
     if (p.lon != null) body['lon'] = p.lon;
 
