@@ -33,6 +33,7 @@ import '../widgets/forms/legal_consent_text.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_dropdown_button_form_field.dart';
 import '../widgets/forms/my_text_form_field.dart';
+import 'claim_account_page.dart';
 import 'sign_in_page.dart';
 import 'sing_up_center_page.dart';
 
@@ -262,6 +263,13 @@ class _SignUpPageState extends State<SignUpPage> {
               msg: AppStrings.signUpSuccessMessage,
             );
             listenForRegisterSuccess(context, state);
+          } else if (state is AuthClaimRequired) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    ClaimAccountPage(initialIdentifier: state.identifier),
+              ),
+            );
           } else if (state is AuthFailure) {
             Utils.showFalureSnackBar(context: context, msg: state.message);
           }

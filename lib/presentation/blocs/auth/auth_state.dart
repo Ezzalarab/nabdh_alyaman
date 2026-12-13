@@ -78,3 +78,17 @@ class AuthEmailVerificationSent extends AuthState {}
 
 /// Email address verified successfully.
 class AuthEmailVerifiedSuccess extends AuthState {}
+
+/// The server says this account was imported and can be claimed
+/// (`ACCOUNT_CLAIMABLE` from login/register). The UI opens the claim screen.
+class AuthClaimRequired extends AuthState {
+  AuthClaimRequired({required this.identifier, this.message, this.claim});
+  final String identifier;
+  final String? message;
+
+  /// `register` or `forgot_password` as sent by the server.
+  final String? claim;
+
+  @override
+  List<Object?> get props => [identifier, message, claim];
+}

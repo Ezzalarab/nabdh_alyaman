@@ -6,7 +6,9 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception_mapper.dart';
 import '../../../domain/entities/donor_registration_params.dart';
+import '../../../domain/entities/claim.dart';
 import '../../models/auth_tokens_result.dart';
+import '../../models/claim_lookup_mapper.dart';
 
 abstract class AuthRemoteDataSource {
   Future<AuthTokensResult> login({
@@ -43,6 +45,15 @@ abstract class AuthRemoteDataSource {
   Future<void> sendEmailVerification();
 
   Future<void> verifyEmail({required String code});
+
+  /// `POST auth/claim/lookup` — يُرسل الرمز تلقائيًا إن لزم.
+  Future<ClaimLookup> claimLookup({required String identifier});
+
+  /// `POST auth/claim/send-code` — إعادة إرسال الرمز.
+  Future<void> claimSendCode({required String identifier});
+
+  /// `POST auth/claim/complete` — يعيد الجلسة كالتسجيل.
+  Future<AuthTokensResult> claimComplete(ClaimCompleteParams params);
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -220,6 +231,49 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         ApiEndpoints.authEmailVerify,
         data: {'code': code.trim()},
       );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<ClaimLookup> claimLookup({required String identifier}) async {
+    try {
+      final res = await _api.post<dynamic>(
+        ApiEndpoints.authClaimLookup,
+        data: {'identifier': identifier},
+      );
+      return claimLookupFromJson(res.data);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<void> claimSendCode({required String identifier}) async {
+    try {
+      await _api.post<dynamic>(
+        ApiEndpoints.authClaimSendCode,
+        data: {'identifier': identifier},
+      );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<AuthTokensResult> claimComplete(ClaimCompleteParams params) async {
+    try {
+      final res = await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authClaimComplete,
+        data: params.toJson(),
+      );
+      final s = _normStatus(res);
+      final data = res.data;
+      if (s != 201 && s != 200 || data == null) {
+        throw WrongDataFailure();
+      }
+      return parseAuthTokensResult(data);
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

@@ -34,6 +34,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSendEmailVerificationRequested>(_onSendEmailVerification);
     on<AuthVerifyEmailSubmitted>(_onVerifyEmail);
     on<AuthSessionExpired>(_onSessionExpired);
+    on<AuthClaimCompleted>((e, emit) => _emitAfterAuth(emit, e.session));
 
     _expiredListener = () => add(AuthSessionExpired());
     _sessionLifecycle.addSessionExpiredListener(_expiredListener);
@@ -88,6 +89,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
     await res.fold(
       (failure) async {
+        if (failure is ForbiddenFailure && failure.isAccountClaimable) {
+          emit(
+            AuthClaimRequired(
+              identifier: id,
+              message: arabicServerMessage(failure.message),
+              claim: failure.claim,
+            ),
+          );
+          emit(AuthUnauthenticated());
+          return;
+        }
         if (failure is ForbiddenFailure &&
             failure.apiCode == 'NEEDS_FIREBASE_PASSWORD') {
           emit(
@@ -124,6 +136,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final res = await _authRepo.registerDonor(event.params);
     await res.fold(
       (failure) async {
+        if (failure is ConflictFailure && failure.isAccountClaimable) {
+          emit(
+            AuthClaimRequired(
+              identifier: event.params.phone,
+              message: arabicServerMessage(failure.message),
+              claim: failure.claim,
+            ),
+          );
+          emit(AuthUnauthenticated());
+          return;
+        }
         emit(AuthFailure(_mapRegisterFailureMessage(failure)));
         emit(AuthUnauthenticated());
       },

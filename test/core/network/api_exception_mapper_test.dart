@@ -37,4 +37,34 @@ void main() {
   test('5xx is still ServerFailure', () {
     expect(mapDioExceptionToFailure(_err(502)), isA<ServerFailure>());
   });
+
+  test('403 ACCOUNT_CLAIMABLE keeps code and claim hint', () {
+    final f = mapDioExceptionToFailure(_err(403, {
+      'message': 'لدينا بياناتك كمتبرع.',
+      'code': 'ACCOUNT_CLAIMABLE',
+      'claim': 'register',
+    }));
+    expect(
+      f,
+      isA<ForbiddenFailure>()
+          .having((x) => x.isAccountClaimable, 'claimable', true)
+          .having((x) => x.claim, 'claim', 'register'),
+    );
+  });
+
+  test('409 ACCOUNT_CLAIMABLE / ACCOUNT_CONFLICT keep their code', () {
+    final a = mapDioExceptionToFailure(_err(409, {
+      'message': 'm',
+      'code': 'ACCOUNT_CLAIMABLE',
+      'claim': 'forgot_password',
+    }));
+    expect(
+      a,
+      isA<ConflictFailure>()
+          .having((x) => x.isAccountClaimable, 'claimable', true)
+          .having((x) => x.claim, 'claim', 'forgot_password'),
+    );
+    final b = mapDioExceptionToFailure(_err(409, {'code': 'ACCOUNT_CONFLICT'}));
+    expect(b, isA<ConflictFailure>().having((x) => x.apiCode, 'code', 'ACCOUNT_CONFLICT'));
+  });
 }

@@ -29,9 +29,15 @@ class UnauthorizedFailure extends Failure {
 
 /// 403 — may include [apiCode] such as `BLOCKED` or `NEEDS_FIREBASE_PASSWORD`.
 class ForbiddenFailure extends Failure {
-  ForbiddenFailure({this.message, this.apiCode});
+  ForbiddenFailure({this.message, this.apiCode, this.claim});
   final String? message;
   final String? apiCode;
+
+  /// With `ACCOUNT_CLAIMABLE`: `register` (record has no email) or
+  /// `forgot_password` (record has an email).
+  final String? claim;
+
+  bool get isAccountClaimable => apiCode == 'ACCOUNT_CLAIMABLE';
 }
 
 /// 400 validation / bad request.
@@ -55,8 +61,14 @@ class NotFoundFailure extends Failure {
 
 /// 409 — duplicate or conflicting data.
 class ConflictFailure extends Failure {
-  ConflictFailure({this.message});
+  ConflictFailure({this.message, this.apiCode, this.claim});
   final String? message;
+
+  /// e.g. `ACCOUNT_CLAIMABLE`, `ACCOUNT_CONFLICT`, `ACCOUNT_ALREADY_CLAIMED`.
+  final String? apiCode;
+  final String? claim;
+
+  bool get isAccountClaimable => apiCode == 'ACCOUNT_CLAIMABLE';
 }
 
 /// Any other 4xx the app has no dedicated type for.

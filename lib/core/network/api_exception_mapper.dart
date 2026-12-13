@@ -23,9 +23,11 @@ Failure mapDioExceptionToFailure(DioException e) {
   final data = response.data;
   String? message;
   String? code;
+  String? claim;
   if (data is Map) {
     message = _readMessage(data['message']);
     code = data['code']?.toString();
+    claim = data['claim']?.toString();
   }
 
   switch (status) {
@@ -35,11 +37,11 @@ Failure mapDioExceptionToFailure(DioException e) {
     case 401:
       return UnauthorizedFailure(message: message);
     case 403:
-      return ForbiddenFailure(message: message, apiCode: code);
+      return ForbiddenFailure(message: message, apiCode: code, claim: claim);
     case 404:
       return NotFoundFailure(message: message);
     case 409:
-      return ConflictFailure(message: message);
+      return ConflictFailure(message: message, apiCode: code, claim: claim);
     case 429:
       final retryAfter = response.headers.value('retry-after');
       final seconds = retryAfter != null ? int.tryParse(retryAfter) : null;
