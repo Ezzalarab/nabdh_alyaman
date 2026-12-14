@@ -12,12 +12,16 @@ class StateDistrictPicker extends StatefulWidget {
     super.key,
     this.initialStateId,
     this.initialDistrictId,
+    this.sideBySide = false,
     required this.onStateChanged,
     required this.onDistrictChanged,
   });
 
   final int? initialStateId;
   final int? initialDistrictId;
+
+  /// Governorate and district on one row (used where vertical space is tight).
+  final bool sideBySide;
   final ValueChanged<int?> onStateChanged;
   final ValueChanged<int?> onDistrictChanged;
 
@@ -101,44 +105,58 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
       );
     }
 
+    final stateField = DropdownButtonFormField<int>(
+      isExpanded: true,
+      // ignore: deprecated_member_use
+      value: _states.any((s) => s.stateId == _stateId) ? _stateId : null,
+      decoration: _decoration('المحافظة'),
+      items: _states
+          .map(
+            (s) => DropdownMenuItem(
+              value: s.stateId,
+              child: Text(s.nameAr, overflow: TextOverflow.ellipsis),
+            ),
+          )
+          .toList(),
+      onChanged: _onState,
+      validator: (v) => v == null ? 'يُرجى اختيار المحافظة' : null,
+    );
+    final districtField = DropdownButtonFormField<int>(
+      isExpanded: true,
+      // ignore: deprecated_member_use
+      value: _districts.any((d) => d.districtId == _districtId)
+          ? _districtId
+          : null,
+      decoration: _decoration('المديرية'),
+      items: _districts
+          .map(
+            (d) => DropdownMenuItem(
+              value: d.districtId,
+              child: Text(d.nameAr, overflow: TextOverflow.ellipsis),
+            ),
+          )
+          .toList(),
+      onChanged: (v) {
+        setState(() => _districtId = v);
+        widget.onDistrictChanged(v);
+      },
+      validator: (v) => v == null ? 'يُرجى اختيار المديرية' : null,
+    );
+    if (widget.sideBySide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: stateField),
+          const SizedBox(width: AppSize.s8),
+          Expanded(child: districtField),
+        ],
+      );
+    }
     return Column(
       children: [
-        DropdownButtonFormField<int>(
-          // ignore: deprecated_member_use
-          value: _states.any((s) => s.stateId == _stateId) ? _stateId : null,
-          decoration: _decoration('المحافظة'),
-          items: _states
-              .map(
-                (s) => DropdownMenuItem(
-                  value: s.stateId,
-                  child: Text(s.nameAr, overflow: TextOverflow.ellipsis),
-                ),
-              )
-              .toList(),
-          onChanged: _onState,
-          validator: (v) => v == null ? 'يُرجى اختيار المحافظة' : null,
-        ),
+        stateField,
         const SizedBox(height: AppSize.s14),
-        DropdownButtonFormField<int>(
-          // ignore: deprecated_member_use
-          value: _districts.any((d) => d.districtId == _districtId)
-              ? _districtId
-              : null,
-          decoration: _decoration('المديرية'),
-          items: _districts
-              .map(
-                (d) => DropdownMenuItem(
-                  value: d.districtId,
-                  child: Text(d.nameAr, overflow: TextOverflow.ellipsis),
-                ),
-              )
-              .toList(),
-          onChanged: (v) {
-            setState(() => _districtId = v);
-            widget.onDistrictChanged(v);
-          },
-          validator: (v) => v == null ? 'يُرجى اختيار المديرية' : null,
-        ),
+        districtField,
       ],
     );
   }

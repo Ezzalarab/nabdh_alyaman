@@ -90,9 +90,9 @@ class _SearchPageState extends State<SearchPage> {
     final filters = _resolveSearchFilters(bloc.state);
 
     if (!filters.isComplete) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(_filtersRequiredMessage)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(_filtersRequiredMessage)));
       return;
     }
 
@@ -117,9 +117,7 @@ class _SearchPageState extends State<SearchPage> {
     if (session is AuthAuthenticated) {
       await Navigator.push<void>(
         context,
-        MaterialPageRoute<void>(
-          builder: (_) => const CreateBloodRequestPage(),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const CreateBloodRequestPage()),
       );
       return;
     }
@@ -166,9 +164,9 @@ class _SearchPageState extends State<SearchPage> {
           _openMap(state);
         } else if (state is SearchFailure) {
           setState(() => _pendingMapOpen = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.error)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.error)));
         }
       },
       child: Scaffold(
@@ -197,7 +195,7 @@ class _SearchPageState extends State<SearchPage> {
             Container(
               width: double.infinity,
               margin: const EdgeInsets.only(top: 10, left: 10, right: 10),
-              padding: const EdgeInsets.only(top: 8, bottom: 18),
+              padding: const EdgeInsets.only(top: 4, bottom: 10),
               decoration: const BoxDecoration(
                 color: ColorManager.primary,
                 borderRadius: BorderRadius.all(Radius.circular(30)),
@@ -208,7 +206,8 @@ class _SearchPageState extends State<SearchPage> {
           ],
         ),
         floatingActionButton: FloatingActionButton(
-          backgroundColor: Theme.of(context).primaryColor,
+          backgroundColor: ColorManager.primary,
+          foregroundColor: ColorManager.white,
           onPressed: _onMapPressed,
           tooltip: 'الخريطة',
           child: const Icon(Icons.place_outlined),

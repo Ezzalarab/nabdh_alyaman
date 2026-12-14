@@ -59,48 +59,60 @@ class _SearchOptionsState extends State<SearchOptions> {
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 10),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            child: StateDistrictPicker(
-              initialStateId: _stateId,
-              initialDistrictId: _districtId,
-              onStateChanged: (id) {
-                setState(() {
-                  if (id != _stateId) _districtId = null;
-                  _stateId = id;
-                });
-                _filtersChanged();
-              },
-              onDistrictChanged: (id) {
-                setState(() => _districtId = id);
-                _filtersChanged();
-                _maybeSearch();
-              },
-            ),
+    final theme = Theme.of(context);
+    // Compact fields: the filters must not take half of the screen.
+    return Theme(
+      data: theme.copyWith(
+        inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
           ),
-          const SizedBox(height: 10),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            child: MyDropdownButtonFormField(
-              hint: "فصيلة دم المحتاج",
-              value: _bloodType,
-              items: BloodTypes.bloodTypes,
-              icon: const Icon(Icons.bloodtype_outlined),
-              onChange: (value) {
-                setState(() => _bloodType = value);
-                _filtersChanged();
-                _maybeSearch();
-              },
+        ),
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              child: StateDistrictPicker(
+                sideBySide: true,
+                initialStateId: _stateId,
+                initialDistrictId: _districtId,
+                onStateChanged: (id) {
+                  setState(() {
+                    if (id != _stateId) _districtId = null;
+                    _stateId = id;
+                  });
+                  _filtersChanged();
+                },
+                onDistrictChanged: (id) {
+                  setState(() => _districtId = id);
+                  _filtersChanged();
+                  _maybeSearch();
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 5),
-        ],
+            const SizedBox(height: 8),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              child: MyDropdownButtonFormField(
+                hint: "فصيلة دم المحتاج",
+                value: _bloodType,
+                items: BloodTypes.bloodTypes,
+                icon: const Icon(Icons.bloodtype_outlined),
+                onChange: (value) {
+                  setState(() => _bloodType = value);
+                  _filtersChanged();
+                  _maybeSearch();
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

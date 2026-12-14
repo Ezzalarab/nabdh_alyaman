@@ -8,6 +8,9 @@ import 'values_manager.dart';
 
 ThemeData getApplicationTheme() {
   return ThemeData(
+    // One app font for every widget, including ones with no explicit style
+    // (dropdown items, dialogs, snack bars, text buttons).
+    fontFamily: FontConstants.fontFamily,
     // main colors
     primaryColor: ColorManager.primary,
     primaryColorLight: ColorManager.lightPrimary,
@@ -24,6 +27,12 @@ ThemeData getApplicationTheme() {
       secondary: ColorManager.secondary,
       onSecondary: ColorManager.white,
       surface: ColorManager.white,
+    ),
+
+    // FAB: white icon on the brand red, never the Material tonal default.
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: ColorManager.primary,
+      foregroundColor: ColorManager.white,
     ),
 
     // cardview theme
