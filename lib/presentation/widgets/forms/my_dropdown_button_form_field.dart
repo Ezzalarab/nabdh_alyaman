@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nabdh_alyaman/core/extensions/extension.dart';
 import 'package:nabdh_alyaman/presentation/resources/color_manageer.dart';
 
 class MyDropdownButtonFormField extends StatelessWidget {
@@ -51,7 +52,7 @@ class MyDropdownButtonFormField extends StatelessWidget {
               value: item,
               child: Center(
                 child: Text(
-                  item,
+                  item.bloodLtr,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/extensions/extension.dart';
 import '../../../domain/entities/blood_types.dart';
 import '../../../domain/entities/donor.dart';
 import '../../../presentation/resources/color_manageer.dart';
@@ -52,7 +53,7 @@ class ResultTabs extends StatelessWidget {
                           children: [
                             const SizedBox(height: 5),
                             Text(
-                              compatibleTypes[index],
+                              compatibleTypes[index].bloodLtr,
                               style: TextStyle(
                                 color: state.selectedTabIndex == index
                                     ? Colors.white

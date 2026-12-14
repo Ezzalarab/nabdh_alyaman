@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../domain/entities/blood_center.dart';
+import '../../../domain/entities/blood_types.dart';
 import '../../../domain/entities/donor.dart';
 import '../../../domain/usecases/search_centers_uc.dart';
 import '../../../domain/usecases/search_donors_uc.dart';
@@ -114,7 +115,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
             donors: donors,
             centers: centers,
             stateDonors: donors,
-            selectedTabIndex: 0,
+            // Open on the first compatible group that actually has donors.
+            selectedTabIndex: _firstTabWithDonors(bloodType, donors),
             bloodType: bloodType,
             stateId: stateId,
             districtId: districtId,
@@ -122,6 +124,14 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
         );
       },
     );
+  }
+
+  int _firstTabWithDonors(String bloodType, List<Donor> donors) {
+    final types = BloodTypes.canReceiveFrom(bloodType: bloodType);
+    final index = types.indexWhere(
+      (type) => donors.any((donor) => donor.bloodType == type),
+    );
+    return index < 0 ? 0 : index;
   }
 
   void _onTabChanged(SearchTabChanged event, Emitter<SearchState> emit) {

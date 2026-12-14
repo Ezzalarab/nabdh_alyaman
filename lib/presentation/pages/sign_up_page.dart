@@ -295,11 +295,9 @@ class _SignUpPageState extends State<SignUpPage> {
                 child: Column(
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         if (_step > 0)
-                          SizedBox(
-                            width: 140,
+                          Expanded(
                             child: MyButton(
                               title: AppStrings.signUpPreviousButton,
                               color: ColorManager.grey1,
@@ -313,8 +311,9 @@ class _SignUpPageState extends State<SignUpPage> {
                               isPrefexIcon: true,
                             ),
                           ),
-                        SizedBox(
-                          width: 140,
+                        if (_step > 0) const SizedBox(width: 12),
+                        Expanded(
+                          flex: _step > 0 ? 2 : 1,
                           child: MyButton(
                             title: _step == 2
                                 ? AppStrings.signUpCreateButton
@@ -355,6 +354,8 @@ class _SignUpPageState extends State<SignUpPage> {
                                 AppStrings.signUpSignInLink,
                                 style: const TextStyle(
                                   color: ColorManager.link,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -362,7 +363,7 @@ class _SignUpPageState extends State<SignUpPage> {
                         ),
                       ),
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: Alignment.center,
                         child: TextButton(
                           onPressed: () => Navigator.pushReplacement(
                             context,
@@ -372,7 +373,11 @@ class _SignUpPageState extends State<SignUpPage> {
                           ),
                           child: Text(
                             AppStrings.signUpAsCenterLink,
-                            style: TextStyle(color: ColorManager.link),
+                            style: TextStyle(
+                              color: ColorManager.link,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),

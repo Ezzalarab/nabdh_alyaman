@@ -1,3 +1,4 @@
+import '../../../core/extensions/extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -153,7 +154,7 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                     label: 'الحالة',
                     value: _statusLabel(request.status),
                   ),
-                  _DetailRow(label: 'فصيلة الدم', value: request.bloodType),
+                  _DetailRow(label: 'فصيلة الدم', value: request.bloodType.bloodLtr),
                   _DetailRow(label: 'المستشفى', value: request.hospitalName),
                   if (request.patientName != null &&
                       request.patientName!.isNotEmpty)

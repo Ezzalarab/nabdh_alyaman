@@ -180,29 +180,29 @@ class _SearchPageState extends State<SearchPage> {
             statusBarColor: ColorManager.primaryBg,
           ),
           actions: [
-            IconButton(
+            TextButton.icon(
               onPressed: _onDistressPressed,
-              tooltip: 'طلب استغاثة',
-              icon: Icon(
-                Icons.emergency_outlined,
-                color: Theme.of(context).primaryColor,
+              icon: const Icon(Icons.emergency_outlined, size: 20),
+              label: const Text('استغاثة'),
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).primaryColor,
               ),
             ),
+            const SizedBox(width: 8),
           ],
         ),
         backgroundColor: ColorManager.primaryBg,
         body: Column(
           children: <Widget>[
-            SizedBox(
-              height: 200,
-              child: Container(
-                margin: const EdgeInsets.only(top: 10, left: 10, right: 10),
-                decoration: const BoxDecoration(
-                  color: ColorManager.primary,
-                  borderRadius: BorderRadius.all(Radius.circular(30)),
-                ),
-                child: const SearchOptions(),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 10, left: 10, right: 10),
+              padding: const EdgeInsets.only(top: 8, bottom: 18),
+              decoration: const BoxDecoration(
+                color: ColorManager.primary,
+                borderRadius: BorderRadius.all(Radius.circular(30)),
               ),
+              child: const SearchOptions(),
             ),
             const Expanded(child: SearchResult()),
           ],

@@ -22,3 +22,9 @@ extension ExtString on String {
     return phoneRegExp.hasMatch(this);
   }
 }
+
+extension BloodTypeDisplay on String {
+  /// Blood groups ("A+") are Latin text; in an RTL paragraph the trailing
+  /// "+"/"-" would flip to the front ("+A"). A trailing LRM keeps them in place.
+  String get bloodLtr => '$this‎';
+}

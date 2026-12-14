@@ -106,7 +106,7 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
           'stateId': ?stateId,
           'districtId': ?districtId,
           'includeCompatible': includeCompatible,
-          'limit': 100,
+          'limit': 50,
         },
       );
       final list = _extractList(res.data);
@@ -168,8 +168,20 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
   }
 }
 
-/// Best-effort current position for geo search.
+Position? _cachedPosition;
+DateTime? _cachedPositionAt;
+
+/// Best-effort current position for geo search. Never throws and never blocks
+/// the search for long: a slow GPS fix falls back to the last known position
+/// (or none), and a fresh fix is reused for a minute so the donors and centers
+/// requests of one search don't each wait for it.
 Future<Position?> tryCurrentPosition() async {
+  final at = _cachedPositionAt;
+  if (_cachedPosition != null &&
+      at != null &&
+      DateTime.now().difference(at) < const Duration(minutes: 1)) {
+    return _cachedPosition;
+  }
   try {
     final enabled = await Geolocator.isLocationServiceEnabled();
     if (!enabled) return null;
@@ -181,12 +193,19 @@ Future<Position?> tryCurrentPosition() async {
         permission == LocationPermission.deniedForever) {
       return null;
     }
-    return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
-        timeLimit: Duration(seconds: 8),
-      ),
-    );
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 4),
+        ),
+      );
+      _cachedPosition = position;
+      _cachedPositionAt = DateTime.now();
+      return position;
+    } catch (_) {
+      return await Geolocator.getLastKnownPosition();
+    }
   } catch (_) {
     return null;
   }

@@ -137,7 +137,7 @@ class _HomePageState extends State<HomePage> {
                     SizedBox(height: AppSize.s10),
                     HomeInfo(),
                     EventsCards(),
-                    SizedBox(height: AppSize.s40),
+                    SizedBox(height: 96),
                   ],
                 ),
               ),

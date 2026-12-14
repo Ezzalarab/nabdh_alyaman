@@ -1,3 +1,4 @@
+import '../../core/extensions/extension.dart';
 // ignore_for_file: public_member_api_docs, sort_constructors_first, depend_on_referenced_packages
 import 'dart:math' as math;
 
@@ -276,7 +277,7 @@ class _SearchMapViewState extends State<_SearchMapView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${p.name} • ${p.bloodType}',
+                '${p.name} • ${p.bloodType.bloodLtr}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: ColorManager.darkGrey,

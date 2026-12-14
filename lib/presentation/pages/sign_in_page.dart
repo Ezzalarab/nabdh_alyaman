@@ -180,13 +180,16 @@ class _SignInPageState extends State<SignInPage> {
                           _buildPasswordField(),
                           _buildForgotPasswordRow(),
                           const SizedBox(height: AppSize.s30),
-                          MyButton(
-                            title: AppStrings.signInSubmitButton,
-                            color: Theme.of(context).primaryColor,
-                            titleStyle:
-                                Theme.of(context).textTheme.titleLarge,
-                            onPressed: _submitLogin,
-                            minWidth: AppSize.s300,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 36),
+                            child: MyButton(
+                              title: AppStrings.signInSubmitButton,
+                              color: Theme.of(context).primaryColor,
+                              titleStyle:
+                                  Theme.of(context).textTheme.titleLarge,
+                              onPressed: _submitLogin,
+                              minWidth: double.infinity,
+                            ),
                           ),
                           const SizedBox(height: AppSize.s16),
                           Row(
@@ -209,26 +212,38 @@ class _SignInPageState extends State<SignInPage> {
                               ),
                             ],
                           ),
-                          MyButton(
-                            title: AppStrings.signInSignUpButton,
-                            color: ColorManager.white,
-                            onPressed: _moveToSignUp,
-                            minWidth: AppSize.s300,
-                            titleStyle: TextStyle(
-                              color: Theme.of(context).primaryColor,
-                              fontSize: FontSize.s14,
-                              fontFamily: FontConstants.fontFamily,
-                              fontWeight: FontWeight.bold,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 36),
+                            child: MyButton(
+                              title: AppStrings.signInSignUpButton,
+                              color: ColorManager.white,
+                              onPressed: _moveToSignUp,
+                              minWidth: double.infinity,
+                              titleStyle: TextStyle(
+                                color: Theme.of(context).primaryColor,
+                                fontSize: FontSize.s14,
+                                fontFamily: FontConstants.fontFamily,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           TextButton(
                             key: const Key('open_claim_button'),
                             onPressed: _openClaim,
-                            child: const Text('سبق أن سُجّلت كمتبرع؟ استعد حسابك'),
+                            child: const Text(
+                              'سبق أن سُجّلت كمتبرع؟ استعد حسابك',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                           TextButton(
                             onPressed: () => _leaveSignIn(context),
-                            child: const Text('متابعة بدون تسجيل'),
+                            child: const Text(
+                              'متابعة بدون تسجيل',
+                              style: TextStyle(fontSize: 15),
+                            ),
                           ),
                           const SizedBox(height: 20),
                         ],

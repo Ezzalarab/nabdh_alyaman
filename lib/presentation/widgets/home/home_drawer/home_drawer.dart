@@ -46,13 +46,16 @@ class HomeDrower extends StatelessWidget {
                 if (link.isNotEmpty) {
                   reportProblemLink = link.replaceAll('\\n', '\n');
                 }
-                return HomeDrawerMenuItem(
-                  title: 'الإبلاغ عن مشكلة في التطبيق',
-                  icon: Icons.warning_amber_rounded,
-                  onTap: () {
-                    final url = Uri.parse(reportProblemLink);
-                    launchUrl(url, mode: LaunchMode.externalApplication);
-                  },
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                  child: HomeDrawerMenuItem(
+                    title: 'الإبلاغ عن مشكلة في التطبيق',
+                    icon: Icons.warning_amber_rounded,
+                    onTap: () {
+                      final url = Uri.parse(reportProblemLink);
+                      launchUrl(url, mode: LaunchMode.externalApplication);
+                    },
+                  ),
                 );
               },
             ),

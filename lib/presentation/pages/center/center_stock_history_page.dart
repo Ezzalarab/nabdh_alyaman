@@ -1,3 +1,4 @@
+import '../../../core/extensions/extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -111,7 +112,7 @@ class _CenterStockHistoryPageState extends State<CenterStockHistoryPage> {
                 final entry = history.items[index];
                 final sign = entry.change >= 0 ? '+' : '';
                 return ListTile(
-                  title: Text('${entry.bloodType}  $sign${entry.change}'),
+                  title: Text('${entry.bloodType.bloodLtr}  $sign${entry.change}'),
                   subtitle: Text(
                     entry.reason.isNotEmpty ? entry.reason : entry.createdAt,
                   ),

@@ -62,9 +62,8 @@ class _SearchOptionsState extends State<SearchOptions> {
   Widget build(BuildContext context) {
     return Form(
       key: _formKey,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 10),
             Container(
@@ -106,7 +105,6 @@ class _SearchOptionsState extends State<SearchOptions> {
             ),
             const SizedBox(height: 5),
           ],
-        ),
       ),
     );
   }

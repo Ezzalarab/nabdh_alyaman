@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/extensions/extension.dart';
 import '../../../domain/entities/blood_center.dart';
 import '../../../domain/entities/blood_types.dart';
 import '../../../domain/entities/donor.dart';
@@ -69,6 +70,7 @@ class _SearchResultState extends State<SearchResult>
                       ),
                       child: TabBar(
                         controller: tabController,
+                        dividerColor: Colors.transparent,
                         indicatorSize: TabBarIndicatorSize.tab,
                         indicator: BoxDecoration(
                           color: Theme.of(context).primaryColor,
@@ -123,14 +125,25 @@ class _SearchResultState extends State<SearchResult>
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.center,
                                               children: [
+                                                const Icon(
+                                                  Icons.person_search_outlined,
+                                                  size: 44,
+                                                  color: ColorManager.grey,
+                                                ),
+                                                const SizedBox(height: 12),
                                                 const Text(
                                                   'لا يوجد متبرعون من هذه الفصيلة',
                                                 ),
-                                                const SizedBox(height: 20),
-                                                if (state.donors.isNotEmpty)
-                                                  const Text(
-                                                    'قد يوجد متبرع مناسب من فصيلة أخرى',
+                                                const SizedBox(height: 8),
+                                                Text(
+                                                  state.donors.isNotEmpty
+                                                      ? 'جرّب فصيلة أخرى من القائمة أعلاه'
+                                                      : 'جرّب مديرية أخرى أو اطلب المساعدة عبر «استغاثة»',
+                                                  textAlign: TextAlign.center,
+                                                  style: const TextStyle(
+                                                    color: ColorManager.grey,
                                                   ),
+                                                ),
                                               ],
                                             ),
                                           )
@@ -181,7 +194,7 @@ class _SearchResultState extends State<SearchResult>
                                                                 ).primaryColor,
                                                             radius: 25,
                                                             child: Text(
-                                                              donor.bloodType,
+                                                              donor.bloodType.bloodLtr,
                                                               style:
                                                                   Theme.of(
                                                                         context,
@@ -294,7 +307,16 @@ class _SearchResultState extends State<SearchResult>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(state.error),
+                    const Icon(
+                      Icons.cloud_off_outlined,
+                      size: 44,
+                      color: ColorManager.grey,
+                    ),
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(state.error, textAlign: TextAlign.center),
+                    ),
                     if (state.error.contains('إنترنت') ||
                         state.error.contains('اتصال'))
                       const Padding(

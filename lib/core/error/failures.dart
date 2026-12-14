@@ -87,16 +87,17 @@ String? arabicServerMessage(String? message) {
 
 String getFailureMessage(Failure failur) {
   if (failur is UnauthorizedFailure) {
-    return failur.message ?? 'انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى';
+    return arabicServerMessage(failur.message) ?? 'انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى';
   }
   if (failur is ForbiddenFailure) {
-    return failur.message ?? 'تم رفض الطلب';
+    return arabicServerMessage(failur.message) ?? 'تم رفض الطلب';
   }
   if (failur is ValidationFailure) {
-    return failur.message ?? 'تأكد من صحة البيانات المدخلة';
+    return arabicServerMessage(failur.message) ??
+        'تأكد من صحة البيانات المدخلة';
   }
   if (failur is ThrottledFailure) {
-    return failur.message ??
+    return arabicServerMessage(failur.message) ??
         'تم تجاوز الحد المسموح، حاول لاحقًا';
   }
   if (failur is NotFoundFailure) {
