@@ -10,9 +10,9 @@ class MyDropdownButtonFormField extends StatelessWidget {
     required this.items,
     this.icon = const Icon(Icons.menu),
     this.hint = 'Select an item',
-    this.focusBorderColor = Colors.green,
-    this.blurrBorderColor = Colors.blue,
-    this.hintColor = Colors.black87,
+    this.focusBorderColor,
+    this.blurrBorderColor,
+    this.hintColor = ColorManager.grey,
     this.fillColor,
     this.style,
     this.raduis = 10,
@@ -23,7 +23,8 @@ class MyDropdownButtonFormField extends StatelessWidget {
   final String? value;
   final TextStyle? style;
   final Icon icon;
-  final Color focusBorderColor, blurrBorderColor, hintColor;
+  final Color hintColor;
+  final Color? focusBorderColor, blurrBorderColor;
   final Color? fillColor;
   final List<String> items;
   final Function(String?)? onChange;
@@ -32,65 +33,35 @@ class MyDropdownButtonFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    OutlineInputBorder? border(Color? c, double w) => c == null
+        ? null
+        : OutlineInputBorder(
+            borderRadius: BorderRadius.circular(raduis),
+            borderSide: BorderSide(color: c, width: w),
+          );
     return DropdownButtonFormField<String>(
       dropdownColor: ColorManager.primaryBg,
       validator: validator,
       style: style,
-      alignment: Alignment.center,
+      isExpanded: true,
       // ignore: deprecated_member_use
       value: value,
-      hint: Text(
-        hint,
-        style: TextStyle(
-          color: hintColor,
-        ),
-      ),
+      hint: Text(hint, style: TextStyle(color: hintColor)),
       items: items
           .map(
             (item) => DropdownMenuItem<String>(
               // ignore: deprecated_member_use
               value: item,
-              child: Center(
-                child: Text(
-                  item.bloodLtr,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              child: Text(item.bloodLtr),
             ),
           )
           .toList(),
       onChanged: onChange,
       decoration: InputDecoration(
         prefixIcon: icon,
-        filled: (fillColor != null),
         fillColor: fillColor,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(raduis),
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: blurrBorderColor,
-            width: 1,
-          ),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(10),
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: focusBorderColor,
-            width: 2,
-          ),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(10),
-          ),
-        ),
+        enabledBorder: border(blurrBorderColor, 1),
+        focusedBorder: border(focusBorderColor, 1.5),
       ),
     );
   }

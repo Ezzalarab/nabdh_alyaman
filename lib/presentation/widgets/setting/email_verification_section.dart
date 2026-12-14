@@ -80,8 +80,7 @@ class EmailVerificationSection extends StatelessWidget {
             const SizedBox(height: AppSize.s12),
             MyButton(
               title: 'إرسال رمز التحقق',
-              color: ColorManager.secondary,
-              titleStyle: Theme.of(context).textTheme.titleMedium,
+              color: ColorManager.primary,
               minWidth: double.infinity,
               onPressed: () {
                 context.read<AuthBloc>().add(

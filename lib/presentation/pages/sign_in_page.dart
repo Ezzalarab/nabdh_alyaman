@@ -51,7 +51,8 @@ class _SignInPageState extends State<SignInPage> {
   String? identifierValidator(String? value) {
     final str = value?.trim() ?? '';
     if (str.isEmpty) return AppStrings.signInEmailValidatorError;
-    final isPhone = str.isValidPhone ||
+    final isPhone =
+        str.isValidPhone ||
         str.isValidPhoneWithKeyCode ||
         str.startsWith('+967');
     if (EmailValidator.validate(str) || isPhone) return null;
@@ -84,18 +85,18 @@ class _SignInPageState extends State<SignInPage> {
     if ((_idFormState.currentState?.validate() ?? false) &&
         (_formState.currentState?.validate() ?? false)) {
       context.read<AuthBloc>().add(
-            AuthLoginSubmitted(
-              identifier: identifierController.text.trim(),
-              password: passwordController.text,
-            ),
-          );
+        AuthLoginSubmitted(
+          identifier: identifierController.text.trim(),
+          password: passwordController.text,
+        ),
+      );
     }
   }
 
   void _openForgotPassword() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ForgotPasswordPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ForgotPasswordPage()));
   }
 
   void _openClaim([String? identifier]) {
@@ -133,7 +134,8 @@ class _SignInPageState extends State<SignInPage> {
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
-            if (state is AuthAuthenticated || state is AuthNeedsEmailCompletion) {
+            if (state is AuthAuthenticated ||
+                state is AuthNeedsEmailCompletion) {
               Utils.showSuccessSnackBar(
                 context: context,
                 msg: AppStrings.signInSuccessMessage,
@@ -181,39 +183,54 @@ class _SignInPageState extends State<SignInPage> {
                           _buildForgotPasswordRow(),
                           const SizedBox(height: AppSize.s30),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 36),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppMargin.m40,
+                            ),
                             child: MyButton(
                               title: AppStrings.signInSubmitButton,
                               color: Theme.of(context).primaryColor,
-                              titleStyle:
-                                  Theme.of(context).textTheme.titleLarge,
+                              titleStyle: Theme.of(
+                                context,
+                              ).textTheme.titleLarge,
                               onPressed: _submitLogin,
                               minWidth: double.infinity,
                             ),
                           ),
                           const SizedBox(height: AppSize.s16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Divider(
-                                  color: ColorManager.grey2.withValues(alpha: 0.5),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppMargin.m40,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Divider(
+                                    color: ColorManager.grey2.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const Padding(
-                                padding:
-                                    EdgeInsets.symmetric(horizontal: AppMargin.m20),
-                                child: Text('أو'),
-                              ),
-                              Expanded(
-                                child: Divider(
-                                  color: ColorManager.grey2.withValues(alpha: 0.5),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: AppMargin.m20,
+                                  ),
+                                  child: Text('أو'),
                                 ),
-                              ),
-                            ],
+                                Expanded(
+                                  child: Divider(
+                                    color: ColorManager.grey2.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 36),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppMargin.m40,
+                            ),
                             child: MyButton(
                               title: AppStrings.signInSignUpButton,
                               color: ColorManager.white,
@@ -274,7 +291,11 @@ class _SignInPageState extends State<SignInPage> {
           const Positioned(
             bottom: AppSize.s8,
             right: AppSize.s0,
-            child: Icon(Icons.add, size: AppSize.s70, color: ColorManager.white),
+            child: Icon(
+              Icons.add,
+              size: AppSize.s70,
+              color: ColorManager.white,
+            ),
           ),
         ],
       ),
@@ -335,10 +356,9 @@ class _SignInPageState extends State<SignInPage> {
         onTap: _openForgotPassword,
         child: Text(
           AppStrings.signInForgetPasswordTextButton,
-          style: Theme.of(context)
-              .textTheme
-              .labelMedium!
-              .copyWith(color: ColorManager.link),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium!.copyWith(color: ColorManager.link),
         ),
       ),
     );

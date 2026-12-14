@@ -149,12 +149,9 @@ class _ReportBloodRequestSheetState extends State<ReportBloodRequestSheet> {
               enabled: !_sending,
               maxLength: 500,
               maxLines: 3,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'تفاصيل إضافية (اختياري)',
-                border: const OutlineInputBorder(),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.grey.shade400),
-                ),
+                alignLabelWithHint: true,
               ),
             ),
             if (_error != null) ...[
@@ -169,7 +166,10 @@ class _ReportBloodRequestSheetState extends State<ReportBloodRequestSheet> {
               onPressed: _reason == null || _sending ? null : _submit,
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.red.shade700,
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: const Size.fromHeight(50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: _sending
                   ? const SizedBox(

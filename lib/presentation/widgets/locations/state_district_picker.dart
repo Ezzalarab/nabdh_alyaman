@@ -4,7 +4,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import '../../../core/locations/locations_loader.dart';
 import '../../../data/models/cached_location_row.dart';
 import '../../../di.dart' as di;
-import '../../resources/color_manageer.dart';
 import '../../resources/values_manager.dart';
 
 /// Governorate + district dropdowns backed by `/locations` API (and local cache).
@@ -91,20 +90,7 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
     await _loadDistricts(id);
   }
 
-  InputDecoration _decoration(String hint) => InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: ColorManager.white,
-        contentPadding: const EdgeInsets.all(AppPadding.p12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: ColorManager.lightGrey),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: ColorManager.lightGrey),
-        ),
-      );
+  InputDecoration _decoration(String hint) => InputDecoration(hintText: hint);
 
   @override
   Widget build(BuildContext context) {

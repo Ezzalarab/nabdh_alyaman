@@ -193,7 +193,7 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                   const SizedBox(height: AppSize.s30),
                   MyButton(
                     title: AppStrings.profileButtonSave,
-                    color: ColorManager.secondary,
+                    color: ColorManager.primary,
                     titleStyle: Theme.of(context).textTheme.titleLarge,
                     onPressed: (() {
                       if (_formState.currentState!.validate() &&

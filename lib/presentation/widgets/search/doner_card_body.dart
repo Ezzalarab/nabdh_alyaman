@@ -32,9 +32,9 @@ class DonerCardBody extends StatelessWidget {
           content: const Text('سجّل الدخول أولًا للإبلاغ عن متبرع'),
           action: SnackBarAction(
             label: 'تسجيل الدخول',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SignInPage()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const SignInPage())),
           ),
         ),
       );
@@ -48,8 +48,8 @@ class DonerCardBody extends StatelessWidget {
     final signedIn = context.watch<AuthBloc>().state is AuthAuthenticated;
     final hasPhone = phone.trim().isNotEmpty;
     return Container(
-      width: MediaQuery.of(context).size.width * 0.8,
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
@@ -62,18 +62,21 @@ class DonerCardBody extends StatelessWidget {
         children: [
           if (hasPhone)
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _actionButton(
-                  color: Colors.green,
-                  icon: Icons.phone,
-                  scheme: 'tel',
+                Expanded(
+                  child: _actionButton(
+                    color: Colors.green,
+                    icon: Icons.phone,
+                    scheme: 'tel',
+                  ),
                 ),
-                SizedBox(width: MediaQuery.of(context).size.width * 0.05),
-                _actionButton(
-                  color: Colors.amber,
-                  icon: Icons.message,
-                  scheme: 'sms',
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _actionButton(
+                    color: Colors.amber,
+                    icon: Icons.message,
+                    scheme: 'sms',
+                  ),
                 ),
               ],
             )
@@ -111,22 +114,19 @@ class DonerCardBody extends StatelessWidget {
     required IconData icon,
     required String scheme,
   }) {
-    return InkWell(
-      onTap: () async {
-        // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
-        await launchUrl(Uri(scheme: scheme, path: phone));
-      },
-      child: Container(
-        height: 50,
-        width: 120,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(10),
-            bottomRight: Radius.circular(10),
-          ),
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () async {
+          // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
+          await launchUrl(Uri(scheme: scheme, path: phone));
+        },
+        child: SizedBox(
+          height: 48,
+          child: Icon(icon, color: Colors.white, size: 28),
         ),
-        child: Icon(icon, color: Colors.white, size: 30),
       ),
     );
   }

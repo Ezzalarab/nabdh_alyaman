@@ -7,7 +7,6 @@ import '../../blocs/profile/profile_bloc.dart';
 import '../../pages/edit_main_data_page.dart';
 import '../../resources/color_manageer.dart';
 import '../../resources/strings_manager.dart';
-import '../../resources/style.dart';
 import '../../resources/values_manager.dart';
 import '../forms/my_button.dart';
 import '../forms/my_switchlist_tile.dart';
@@ -126,11 +125,11 @@ class _ProfileBodyState extends State<ProfileBody> {
               MyTextFormField(
                 hint: AppStrings.profileDataBrithday,
                 controller: _dateController,
-                hintStyle: Theme.of(context).textTheme.bodyLarge!,
                 suffixIcon: true,
-                blurrBorderColor: ColorManager.grey,
-                focusBorderColor: eSecondColor,
-                icon: const Icon(Icons.calendar_month, color: eSecondColor),
+                icon: const Icon(
+                  Icons.calendar_month,
+                  color: ColorManager.grey,
+                ),
                 readOnly: true,
                 onTap: () {
                   showDateTimePicker(context).then((value) {
@@ -149,7 +148,7 @@ class _ProfileBodyState extends State<ProfileBody> {
         const SizedBox(height: 50),
         MyButton(
           title: AppStrings.profileButtonSave,
-          color: ColorManager.secondary,
+          color: ColorManager.primary,
           titleStyle: Theme.of(context).textTheme.titleLarge,
           minWidth: MediaQuery.of(context).size.width * 0.85,
           onPressed: (() {

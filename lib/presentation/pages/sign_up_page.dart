@@ -25,7 +25,6 @@ import '../resources/assets_manager.dart';
 import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
 import '../resources/strings_manager.dart';
-import '../resources/style.dart';
 import '../resources/values_manager.dart';
 import '../widgets/common/loading_widget.dart';
 import '../widgets/common/my_stepper.dart' as my_stepper;
@@ -318,9 +317,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             title: _step == 2
                                 ? AppStrings.signUpCreateButton
                                 : AppStrings.signUpNextButton,
-                            color: _step == 2
-                                ? ColorManager.secondary
-                                : Theme.of(context).primaryColor,
+                            color: Theme.of(context).primaryColor,
                             titleStyle: Theme.of(context).textTheme.titleLarge,
                             onPressed: () => advance(),
                           ),
@@ -491,7 +488,6 @@ class _SignUpPageState extends State<SignUpPage> {
                 validator: _bloodValidator,
                 // ignore: deprecated_member_use
                 value: bloodType,
-                hintColor: eTextColor,
                 items: BloodTypes.bloodTypes,
                 blurrBorderColor: ColorManager.lightGrey,
                 focusBorderColor: ColorManager.lightSecondary,
@@ -549,6 +545,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 validator: (v) =>
                     v == null ? AppStrings.signUpStateCityValidator : null,
               ),
+              const SizedBox(height: signUpSpaceBetweenFields),
               DropdownButtonFormField<int>(
                 // ignore: deprecated_member_use
                 value: _districtId,

@@ -11,7 +11,7 @@ class MyButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isPrefexIcon = false,
-    this.color = ColorManager.secondary,
+    this.color = ColorManager.primary,
     this.contentPadding = const EdgeInsets.all(0.0),
     this.height = 50,
     this.radius = 10,
@@ -38,6 +38,8 @@ class MyButton extends StatelessWidget {
       child: MaterialButton(
         elevation: AppSize.s2,
         color: color,
+        disabledColor: ColorManager.grey1,
+        disabledTextColor: ColorManager.grey,
         onPressed: onPressed,
         minWidth: minWidth,
         height: height,

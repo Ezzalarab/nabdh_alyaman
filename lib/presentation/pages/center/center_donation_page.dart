@@ -94,7 +94,7 @@ class _CenterDonationPageState extends State<CenterDonationPage> {
                   const SizedBox(height: AppSize.s24),
                   MyButton(
                     title: 'تسجيل التبرع',
-                    color: ColorManager.secondary,
+                    color: ColorManager.primary,
                     onPressed: () {
                       if (!_formKey.currentState!.validate()) return;
                       final donorId = int.parse(

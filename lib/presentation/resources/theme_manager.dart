@@ -114,47 +114,41 @@ ThemeData getApplicationTheme() {
       bodySmall: getRegularStyle(color: ColorManager.grey),
     ),
 
-    // input decorarion theme(text form field)
+    // One look for every field (text, dropdown, date): white fill, grey
+    // outline, 10px radius, ~56px tall. Screens must not override these.
     inputDecorationTheme: InputDecorationTheme(
-      contentPadding: const EdgeInsets.all(AppPadding.p8),
-      // hintstyle
+      filled: true,
+      fillColor: ColorManager.white,
+      isDense: false,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppPadding.p16,
+        vertical: AppPadding.p16,
+      ),
       hintStyle: getRegularStyle(
         color: ColorManager.grey,
-        fontSize: FontSize.s20,
+        fontSize: FontSize.s16,
       ),
-      // label style
-      labelStyle: getMediumStyle(
+      labelStyle: getRegularStyle(
+        color: ColorManager.grey,
+        fontSize: FontSize.s16,
+      ),
+      floatingLabelStyle: getMediumStyle(
         color: ColorManager.grey,
         fontSize: FontSize.s14,
       ),
-      //erore style
       errorStyle: getRegularStyle(color: ColorManager.error),
-      // enable border style
-      enabledBorder: const OutlineInputBorder(
-        borderSide: BorderSide(
-          color: ColorManager.primary,
-          width: AppSize.s1_5,
-        ),
-        borderRadius: BorderRadius.all(Radius.circular(AppSize.s10)),
-      ),
-      // focused border style
-      focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: ColorManager.grey, width: AppSize.s1_5),
-        borderRadius: BorderRadius.all(Radius.circular(AppSize.s8)),
-      ),
-      // error border style
-      errorBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: ColorManager.error, width: AppSize.s1_5),
-        borderRadius: BorderRadius.all(Radius.circular(AppSize.s8)),
-      ),
-      // focusedError Border style
-      focusedErrorBorder: const OutlineInputBorder(
-        borderSide: BorderSide(
-          color: ColorManager.primary,
-          width: AppSize.s1_5,
-        ),
-        borderRadius: BorderRadius.all(Radius.circular(AppSize.s8)),
-      ),
+      border: _fieldBorder(ColorManager.lightGrey),
+      enabledBorder: _fieldBorder(ColorManager.lightGrey),
+      focusedBorder: _fieldBorder(ColorManager.secondary, AppSize.s1_5),
+      errorBorder: _fieldBorder(ColorManager.error),
+      focusedErrorBorder: _fieldBorder(ColorManager.error, AppSize.s1_5),
+      disabledBorder: _fieldBorder(ColorManager.grey2),
     ),
   );
 }
+
+OutlineInputBorder _fieldBorder(Color color, [double width = AppSize.s1]) =>
+    OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.r10),
+      borderSide: BorderSide(color: color, width: width),
+    );

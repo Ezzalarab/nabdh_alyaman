@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/digits.dart';
+import '../../core/extensions/extension.dart';
 import '../../core/utils.dart';
 import '../../di.dart' as di;
 import '../../domain/entities/blood_types.dart';
@@ -207,14 +208,9 @@ class _IdentifierStep extends StatelessWidget {
               key: const Key('claim_identifier'),
               controller: controller,
               keyboardType: TextInputType.emailAddress,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.center,
               validator: _IdentifierStep.validate,
               decoration: const InputDecoration(
                 labelText: 'رقم الهاتف أو البريد الإلكتروني',
-                border: OutlineInputBorder(),
-                filled: true,
-                fillColor: ColorManager.white,
               ),
             ),
             const SizedBox(height: 20),
@@ -394,12 +390,7 @@ class _ClaimFormState extends State<_ClaimForm> {
     );
   }
 
-  InputDecoration _dec(String label) => InputDecoration(
-    labelText: label,
-    border: const OutlineInputBorder(),
-    filled: true,
-    fillColor: ColorManager.white,
-  );
+  InputDecoration _dec(String label) => InputDecoration(labelText: label);
 
   @override
   Widget build(BuildContext context) {
@@ -440,7 +431,6 @@ class _ClaimFormState extends State<_ClaimForm> {
                 key: const Key('claim_code'),
                 controller: _code,
                 keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
                 maxLength: 6,
                 decoration: _dec('رمز التحقق (6 أرقام)'),
                 validator: (v) =>
@@ -472,7 +462,7 @@ class _ClaimFormState extends State<_ClaimForm> {
               decoration: _dec('فصيلة الدم'),
               items: [
                 for (final b in BloodTypes.bloodTypes)
-                  DropdownMenuItem(value: b, child: Text(b)),
+                  DropdownMenuItem(value: b, child: Text(b.bloodLtr)),
               ],
               onChanged: (v) => setState(() => _bloodType = v),
               validator: (v) => v == null ? 'اختر فصيلة الدم' : null,
@@ -519,8 +509,6 @@ class _ClaimFormState extends State<_ClaimForm> {
                 key: const Key('claim_email'),
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.center,
                 decoration: _dec('البريد الإلكتروني'),
                 validator: (v) {
                   final s = v?.trim() ?? '';
@@ -538,7 +526,6 @@ class _ClaimFormState extends State<_ClaimForm> {
               key: const Key('claim_password'),
               controller: _password,
               obscureText: _hidePassword,
-              textAlign: TextAlign.center,
               decoration: _dec('كلمة المرور الجديدة').copyWith(
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -559,7 +546,6 @@ class _ClaimFormState extends State<_ClaimForm> {
               key: const Key('claim_confirm'),
               controller: _confirm,
               obscureText: _hidePassword,
-              textAlign: TextAlign.center,
               decoration: _dec('تأكيد كلمة المرور'),
               validator: (v) =>
                   v == _password.text ? null : 'كلمتا المرور غير متطابقتين',

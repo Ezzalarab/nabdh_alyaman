@@ -183,7 +183,7 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
                           );
                         },
                         minWidth: AppSize.s300,
-                        color: ColorManager.secondary,
+                        color: ColorManager.primary,
                       ),
                     ],
                   ),

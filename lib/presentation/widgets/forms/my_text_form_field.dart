@@ -13,7 +13,7 @@ class MyTextFormField extends StatelessWidget {
     this.focusBorderColor,
     this.blurrBorderColor,
     this.fillColor,
-    this.hintStyle = const TextStyle(),
+    this.hintStyle,
     this.isPassword = false,
     this.suffixIcon = true,
     this.readOnly = false,
@@ -34,7 +34,7 @@ class MyTextFormField extends StatelessWidget {
   final bool suffixIcon;
   final Color? focusBorderColor, blurrBorderColor, fillColor;
   final bool isPassword;
-  final TextStyle hintStyle;
+  final TextStyle? hintStyle;
   final bool readOnly;
   final TextEditingController? controller;
   final String? initialValue;
@@ -44,6 +44,14 @@ class MyTextFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Border, fill, radius and height come from the app InputDecorationTheme.
+    // Colours passed by callers only override it when they differ on purpose.
+    OutlineInputBorder? border(Color? c, double w) => c == null
+        ? null
+        : OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: c, width: w),
+          );
     return TextFormField(
       controller: controller,
       initialValue: initialValue,
@@ -54,7 +62,9 @@ class MyTextFormField extends StatelessWidget {
       obscureText: isPassword,
       onSaved: onSave,
       keyboardType: keyBoardType,
-      textAlign: TextAlign.center,
+      // Always start-aligned (right in Arabic) so hints, values and icons
+      // line up across every form; digits and emails still render LTR.
+      textAlign: TextAlign.start,
       readOnly: readOnly,
       style: style,
       autofocus: autofocus,
@@ -63,33 +73,9 @@ class MyTextFormField extends StatelessWidget {
         suffixIcon: suffixIcon ? icon : null,
         hintText: hint,
         hintStyle: hintStyle,
-        filled: (fillColor != null),
         fillColor: fillColor,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        border: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(10),
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: blurrBorderColor ?? Colors.blue[800]!,
-            width: 1,
-          ),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(10),
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: focusBorderColor ?? Colors.green,
-            width: 2,
-          ),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(10),
-          ),
-        ),
+        enabledBorder: border(blurrBorderColor, 1),
+        focusedBorder: border(focusBorderColor, 1.5),
       ),
     );
   }

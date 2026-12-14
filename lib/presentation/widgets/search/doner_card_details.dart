@@ -13,40 +13,33 @@ class DonerCardDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final city = donerCity.trim();
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-      child: Wrap(
-        // crossAxisAlignment: CrossAxisAlignment.start,
-        runSpacing: 5,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: Wrap(
+          Text.rich(
+            TextSpan(
               children: [
-                const Text(
-                  "الاسم: ",
-                  style: TextStyle(fontWeight: FontWeight.normal),
-                ),
-                Text(
-                  donerName,
-                  style: const TextStyle(fontWeight: FontWeight.normal),
-                ),
+                const TextSpan(text: 'الاسم: '),
+                TextSpan(text: donerName),
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Wrap(
-              children: [
-                const Text(
-                  "المنطقة: ",
-                  style: TextStyle(fontWeight: FontWeight.normal),
-                ),
-                Text(donerCity),
-              ],
+          // The list endpoint does not always return a region; an empty
+          // "المنطقة:" line looked like a bug.
+          if (city.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(text: 'المنطقة: '),
+                  TextSpan(text: city),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
