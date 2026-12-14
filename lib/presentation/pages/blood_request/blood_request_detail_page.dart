@@ -10,6 +10,7 @@ import '../../blocs/auth/auth_state.dart';
 import '../../blocs/blood_request/blood_request_bloc.dart';
 import '../../blocs/blood_request/blood_request_scope.dart';
 import '../../resources/color_manageer.dart';
+import '../../resources/values_manager.dart';
 import '../../widgets/blood_request/report_request_sheet.dart';
 import '../../widgets/blood_request/urgency_selector.dart';
 import '../../widgets/common/error_retry_view.dart';
@@ -150,37 +151,70 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _DetailRow(
-                    label: 'الحالة',
-                    value: _statusLabel(request.status),
-                  ),
-                  _DetailRow(label: 'فصيلة الدم', value: request.bloodType.bloodLtr),
-                  _DetailRow(label: 'المستشفى', value: request.hospitalName),
-                  if (request.patientName != null &&
-                      request.patientName!.isNotEmpty)
-                    _DetailRow(label: 'المريض', value: request.patientName!),
-                  _DetailRow(
-                    label: 'عدد الوحدات',
-                    value: request.unitsNeeded.toString(),
-                  ),
-                  _DetailRow(
-                    label: 'درجة الإلحاح',
-                    value: urgencyLabel(request.urgency),
-                  ),
-                  _DetailRow(
-                    label: 'الموقع',
-                    value:
-                        '${request.lat.toStringAsFixed(4)}, ${request.lon.toStringAsFixed(4)}',
-                  ),
-                  if (request.expiresAt != null &&
-                      request.expiresAt!.isNotEmpty)
-                    _DetailRow(label: 'ينتهي في', value: request.expiresAt!),
-                  if (request.createdAt != null &&
-                      request.createdAt!.isNotEmpty)
-                    _DetailRow(
-                      label: 'تاريخ الإنشاء',
-                      value: request.createdAt!,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
                     ),
+                    decoration: BoxDecoration(
+                      color: ColorManager.white,
+                      borderRadius: BorderRadius.circular(AppRadius.r10),
+                      border: Border.all(color: ColorManager.grey1),
+                    ),
+                    child: Column(
+                      children: [
+                        _DetailRow(
+                          label: 'الحالة',
+                          value: _statusLabel(request.status),
+                        ),
+                        _DetailRow(
+                          label: 'فصيلة الدم',
+                          value: request.bloodType.bloodLtr,
+                          bold: true,
+                        ),
+                        _DetailRow(
+                          label: 'المستشفى',
+                          value: request.hospitalName,
+                        ),
+                        if (request.patientName != null &&
+                            request.patientName!.isNotEmpty)
+                          _DetailRow(
+                            label: 'المريض',
+                            value: request.patientName!,
+                          ),
+                        _DetailRow(
+                          label: 'عدد الوحدات',
+                          value: request.unitsNeeded.toString(),
+                        ),
+                        _DetailRow(
+                          label: 'درجة الإلحاح',
+                          value: urgencyLabel(request.urgency),
+                          valueColor: request.urgency == 'CRITICAL'
+                              ? ColorManager.error
+                              : null,
+                          bold: request.urgency != 'NORMAL',
+                        ),
+                        _DetailRow(
+                          label: 'الموقع',
+                          value:
+                              '\u200E${request.lat.toStringAsFixed(4)}, ${request.lon.toStringAsFixed(4)}',
+                        ),
+                        if (request.expiresAt != null &&
+                            request.expiresAt!.isNotEmpty)
+                          _DetailRow(
+                            label: 'ينتهي في',
+                            value: _formatDate(request.expiresAt!),
+                          ),
+                        if (request.createdAt != null &&
+                            request.createdAt!.isNotEmpty)
+                          _DetailRow(
+                            label: 'تاريخ الإنشاء',
+                            value: _formatDate(request.createdAt!),
+                            last: true,
+                          ),
+                      ],
+                    ),
+                  ),
                   if (showActions) ...[
                     const SizedBox(height: 24),
                     MyButton(
@@ -203,11 +237,11 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                       onPressed: () => _report(request),
                       icon: Icon(
                         Icons.flag_outlined,
-                        color: Colors.red.shade700,
+                        color: ColorManager.error,
                       ),
                       label: Text(
                         'إبلاغ عن هذا الطلب',
-                        style: TextStyle(color: Colors.red.shade700),
+                        style: TextStyle(color: ColorManager.error),
                       ),
                     ),
                   ],
@@ -218,6 +252,14 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
         },
       ),
     );
+  }
+
+  /// ISO timestamp -> "14/12/2026 18:06" in the device's local time.
+  String _formatDate(String iso) {
+    final d = DateTime.tryParse(iso)?.toLocal();
+    if (d == null) return iso;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '\u200E${d.day}/${d.month}/${d.year}  ${two(d.hour)}:${two(d.minute)}';
   }
 
   String _statusLabel(String status) {
@@ -235,24 +277,48 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.bold = false,
+    this.last = false,
+  });
 
   final String label;
   final String value;
+  final Color? valueColor;
+  final bool bold;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    final theme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(bottom: BorderSide(color: ColorManager.grey1)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+            child: Text(
+              label,
+              style: theme.bodyMedium?.copyWith(color: ColorManager.grey),
+            ),
           ),
           Expanded(
-            child: Text(value, style: Theme.of(context).textTheme.bodyLarge),
+            child: Text(
+              value,
+              style: theme.bodyMedium?.copyWith(
+                color: valueColor ?? ColorManager.darkGrey,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
           ),
         ],
       ),

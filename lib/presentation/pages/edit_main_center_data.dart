@@ -9,7 +9,6 @@ import '../blocs/center/center_bloc.dart';
 import '../../presentation/resources/color_manageer.dart';
 import '../../presentation/resources/strings_manager.dart';
 import '../../presentation/resources/values_manager.dart';
-import '../resources/style.dart';
 import '../widgets/common/error_retry_view.dart';
 import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
@@ -104,10 +103,6 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                   Form(
                     key: _formState,
                     child: MyTextFormField(
-                      blurrBorderColor: ColorManager.grey1,
-                      focusBorderColor: ColorManager.grey2,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                      fillColor: ColorManager.grey1,
                       initialValue: profileCenterData!.name,
                       validator: (value) {
                         if (value!.length < 2) {
@@ -141,11 +136,6 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                         MyTextFormField(
                           initialValue: profileCenterData!.neighborhood,
                           hint: "المنطقة",
-                          hintStyle: eHintStyle,
-                          blurrBorderColor: ColorManager.grey1,
-                          focusBorderColor: ColorManager.grey2,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          fillColor: ColorManager.grey1,
                           suffixIcon: false,
                           icon: const Icon(Icons.my_location_outlined),
                           onSave: (value) {
@@ -164,8 +154,6 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                   const SizedBox(height: AppSize.s30),
                   MyButton(
                     title: AppStrings.profileButtonSave,
-                    color: Theme.of(context).primaryColor,
-                    titleStyle: Theme.of(context).textTheme.titleLarge,
                     onPressed: () {
                       if (_formState.currentState!.validate() &&
                           _formStateLocation.currentState!.validate()) {

@@ -194,7 +194,9 @@ class _SearchResultState extends State<SearchResult>
                                                                 ).primaryColor,
                                                             radius: 25,
                                                             child: Text(
-                                                              donor.bloodType.bloodLtr,
+                                                              donor
+                                                                  .bloodType
+                                                                  .bloodLtr,
                                                               style:
                                                                   Theme.of(
                                                                         context,
@@ -232,8 +234,32 @@ class _SearchResultState extends State<SearchResult>
                             builder: (context, snapshot) =>
                                 (state.centers.isEmpty)
                                 ? const Center(
-                                    child: Text(
-                                      "لا توجد مراكز طبية في هذه المنطقة لديها فصائل دم مناسبة",
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.local_hospital_outlined,
+                                          size: 44,
+                                          color: ColorManager.grey,
+                                        ),
+                                        SizedBox(height: 12),
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 24,
+                                          ),
+                                          child: Text(
+                                            'لا توجد مراكز طبية في هذه المنطقة لديها فصائل دم مناسبة',
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                        SizedBox(height: 8),
+                                        Text(
+                                          'جرّب مديرية أخرى أو فصيلة أخرى',
+                                          style: TextStyle(
+                                            color: ColorManager.grey,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   )
                                 : SingleChildScrollView(
@@ -359,129 +385,113 @@ class _SearchResultState extends State<SearchResult>
     BloodCenter center,
     String bloodType,
   ) {
+    final hasPhone = center.phone.trim().isNotEmpty;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
         color: ColorManager.white,
         borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
-      child: ListTile(
-        leading: Padding(
-          padding: const EdgeInsets.all(3.0),
-          child: CircleAvatar(
-            backgroundColor: Theme.of(context).primaryColor,
-            radius: 25,
-            child: Text(
-              getCompatibleBloodAmount(center: center, bloodType: bloodType),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-        ),
-        title: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-              child: Wrap(
-                // crossAxisAlignment: CrossAxisAlignment.start,
-                runSpacing: 5,
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Wrap(
-                      children: [
-                        const Text("الاسم: "),
-                        Text(
-                          center.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      center.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Wrap(
-                      children: [
-                        const Text("المنطقة: "),
-                        Text(center.neighborhood),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      "يُرجى التواصل مع المركز للتأكد من الكمية الفعلية",
-                      style: TextStyle(fontWeight: FontWeight.normal),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              width: MediaQuery.of(context).size.width,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
+                    if (center.neighborhood.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        center.neighborhood,
+                        style: const TextStyle(color: ColorManager.grey),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              const SizedBox(width: 12),
+              Column(
                 children: [
-                  InkWell(
-                    onTap: () async {
-                      final Uri launchUri = Uri(
-                        scheme: 'tel',
-                        path: center.phone,
-                      );
-                      // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
-                      await launchUrl(launchUri);
-                    },
-                    child: Container(
-                      height: 50,
-                      width: 120,
-                      decoration: const BoxDecoration(
-                        color: Colors.green,
-                        borderRadius: BorderRadius.only(
-                          bottomLeft: Radius.circular(10),
-                          bottomRight: Radius.circular(10),
-                          topLeft: Radius.circular(0),
-                          topRight: Radius.circular(0),
-                        ),
+                  CircleAvatar(
+                    backgroundColor: Theme.of(context).primaryColor,
+                    radius: 24,
+                    child: Text(
+                      getCompatibleBloodAmount(
+                        center: center,
+                        bloodType: bloodType,
                       ),
-                      child: const Icon(
-                        Icons.phone,
-                        color: Colors.white,
-                        size: 30,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
-                  SizedBox(width: MediaQuery.of(context).size.width * 0.05),
-                  Container(
-                    height: 50,
-                    width: 80,
-                    decoration: const BoxDecoration(
-                      color: Colors.amber,
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(10),
-                        bottomRight: Radius.circular(10),
-                        topLeft: Radius.circular(0),
-                        topRight: Radius.circular(0),
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.message,
-                      color: Colors.white,
-                      size: 30,
-                    ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'وحدات',
+                    style: TextStyle(fontSize: 12, color: ColorManager.grey),
                   ),
                 ],
               ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'يُرجى التواصل مع المركز للتأكد من الكمية الفعلية',
+            style: TextStyle(fontSize: 13, color: ColorManager.grey),
+          ),
+          if (hasPhone) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _centerActionButton(
+                    color: Colors.green,
+                    icon: Icons.phone,
+                    scheme: 'tel',
+                    phone: center.phone,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _centerActionButton(
+                    color: Colors.amber,
+                    icon: Icons.message,
+                    scheme: 'sms',
+                    phone: center.phone,
+                  ),
+                ),
+              ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _centerActionButton({
+    required Color color,
+    required IconData icon,
+    required String scheme,
+    required String phone,
+  }) {
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
+        onTap: () => launchUrl(Uri(scheme: scheme, path: phone)),
+        child: SizedBox(
+          height: 48,
+          child: Icon(icon, color: Colors.white, size: 28),
         ),
       ),
     );

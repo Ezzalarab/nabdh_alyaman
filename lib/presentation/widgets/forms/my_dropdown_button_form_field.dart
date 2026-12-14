@@ -40,7 +40,7 @@ class MyDropdownButtonFormField extends StatelessWidget {
             borderSide: BorderSide(color: c, width: w),
           );
     return DropdownButtonFormField<String>(
-      dropdownColor: ColorManager.primaryBg,
+      dropdownColor: ColorManager.white,
       validator: validator,
       style: style,
       isExpanded: true,

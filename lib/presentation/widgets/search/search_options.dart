@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/entities/blood_types.dart';
 import '../../blocs/search/search_bloc.dart';
-import '../../resources/style.dart';
 import '../forms/my_dropdown_button_form_field.dart';
 import '../locations/state_district_picker.dart';
 
@@ -39,23 +38,23 @@ class _SearchOptionsState extends State<SearchOptions> {
 
   void _filtersChanged() {
     context.read<SearchBloc>().add(
-          SearchFiltersChanged(
-            bloodType: _bloodType,
-            stateId: _stateId,
-            districtId: _districtId,
-          ),
-        );
+      SearchFiltersChanged(
+        bloodType: _bloodType,
+        stateId: _stateId,
+        districtId: _districtId,
+      ),
+    );
   }
 
   void _maybeSearch() {
     if (_bloodType == null || _stateId == null || _districtId == null) return;
     context.read<SearchBloc>().add(
-          SearchRequested(
-            bloodType: _bloodType,
-            stateId: _stateId,
-            districtId: _districtId,
-          ),
-        );
+      SearchRequested(
+        bloodType: _bloodType,
+        stateId: _stateId,
+        districtId: _districtId,
+      ),
+    );
   }
 
   @override
@@ -63,48 +62,45 @@ class _SearchOptionsState extends State<SearchOptions> {
     return Form(
       key: _formKey,
       child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20),
-              child: StateDistrictPicker(
-                initialStateId: _stateId,
-                initialDistrictId: _districtId,
-                onStateChanged: (id) {
-                  setState(() {
-                    if (id != _stateId) _districtId = null;
-                    _stateId = id;
-                  });
-                  _filtersChanged();
-                },
-                onDistrictChanged: (id) {
-                  setState(() => _districtId = id);
-                  _filtersChanged();
-                  _maybeSearch();
-                },
-              ),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20),
+            child: StateDistrictPicker(
+              initialStateId: _stateId,
+              initialDistrictId: _districtId,
+              onStateChanged: (id) {
+                setState(() {
+                  if (id != _stateId) _districtId = null;
+                  _stateId = id;
+                });
+                _filtersChanged();
+              },
+              onDistrictChanged: (id) {
+                setState(() => _districtId = id);
+                _filtersChanged();
+                _maybeSearch();
+              },
             ),
-            const SizedBox(height: 10),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20),
-              child: MyDropdownButtonFormField(
-                hint: "فصيلة دم المحتاج",
-                value: _bloodType,
-                items: BloodTypes.bloodTypes,
-                blurrBorderColor: eFieldBlurrBorderColor,
-                focusBorderColor: eFieldFocusBorderColor,
-                fillColor: eSearchFieldFillColor,
-                icon: const Icon(Icons.bloodtype_outlined),
-                onChange: (value) {
-                  setState(() => _bloodType = value);
-                  _filtersChanged();
-                  _maybeSearch();
-                },
-              ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20),
+            child: MyDropdownButtonFormField(
+              hint: "فصيلة دم المحتاج",
+              value: _bloodType,
+              items: BloodTypes.bloodTypes,
+              icon: const Icon(Icons.bloodtype_outlined),
+              onChange: (value) {
+                setState(() => _bloodType = value);
+                _filtersChanged();
+                _maybeSearch();
+              },
             ),
-            const SizedBox(height: 5),
-          ],
+          ),
+          const SizedBox(height: 5),
+        ],
       ),
     );
   }
