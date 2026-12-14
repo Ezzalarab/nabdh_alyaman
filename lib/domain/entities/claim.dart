@@ -26,16 +26,16 @@ class ClaimPrefill extends Equatable {
 
   @override
   List<Object?> get props => [
-        fullName,
-        bloodType,
-        gender,
-        birthDate,
-        locationId,
-        stateId,
-        districtId,
-        localityText,
-        lastDonationAt,
-      ];
+    fullName,
+    bloodType,
+    gender,
+    birthDate,
+    locationId,
+    stateId,
+    districtId,
+    localityText,
+    lastDonationAt,
+  ];
 }
 
 enum ClaimVerification { none, email, phone }
@@ -64,6 +64,35 @@ class ClaimLookup extends Equatable {
   List<Object?> get props => [claimable, verification, masked, prefill];
 }
 
+/// الخطوة التالية بعد كتابة الهاتف/البريد (`POST auth/claim/identify`).
+enum IdentifyNext { login, claim, register }
+
+class IdentifyResult extends Equatable {
+  const IdentifyResult({
+    required this.next,
+    this.verification = ClaimVerification.none,
+  });
+
+  final IdentifyNext next;
+
+  /// عند [IdentifyNext.claim] فقط: قناة الرمز المتاحة (بلا قناع).
+  final ClaimVerification verification;
+
+  @override
+  List<Object?> get props => [next, verification];
+}
+
+/// ردّ `POST auth/claim/verify`: توكن المطالبة وبيانات السجل بعد التحقق.
+class ClaimVerified extends Equatable {
+  const ClaimVerified({required this.claimToken, required this.prefill});
+
+  final String claimToken;
+  final ClaimPrefill prefill;
+
+  @override
+  List<Object?> get props => [claimToken, prefill];
+}
+
 /// جسم `POST auth/claim/complete`.
 class ClaimCompleteParams extends Equatable {
   const ClaimCompleteParams({
@@ -73,6 +102,7 @@ class ClaimCompleteParams extends Equatable {
     required this.bloodType,
     required this.gender,
     this.code,
+    this.claimToken,
     this.email,
     this.stateId,
     this.districtId,
@@ -89,6 +119,9 @@ class ClaimCompleteParams extends Equatable {
   final String bloodType;
   final String gender;
   final String? code;
+
+  /// من `claim/verify`؛ يغني عن [code].
+  final String? claimToken;
   final String? email;
   final int? stateId;
   final int? districtId;
@@ -100,11 +133,15 @@ class ClaimCompleteParams extends Equatable {
 
   Map<String, dynamic> toJson() {
     final code = this.code?.trim();
+    final token = claimToken?.trim();
     final email = this.email?.trim();
     final locality = localityText?.trim();
     return {
       'identifier': identifier,
-      if (code != null && code.isNotEmpty) 'code': code,
+      if (token != null && token.isNotEmpty)
+        'claimToken': token
+      else if (code != null && code.isNotEmpty)
+        'code': code,
       'password': password,
       if (email != null && email.isNotEmpty) 'email': email,
       'fullName': fullName.trim(),
@@ -122,19 +159,20 @@ class ClaimCompleteParams extends Equatable {
 
   @override
   List<Object?> get props => [
-        identifier,
-        password,
-        fullName,
-        bloodType,
-        gender,
-        code,
-        email,
-        stateId,
-        districtId,
-        locationId,
-        localityText,
-        birthDate,
-        lat,
-        lon,
-      ];
+    identifier,
+    password,
+    fullName,
+    bloodType,
+    gender,
+    code,
+    claimToken,
+    email,
+    stateId,
+    districtId,
+    locationId,
+    localityText,
+    birthDate,
+    lat,
+    lon,
+  ];
 }

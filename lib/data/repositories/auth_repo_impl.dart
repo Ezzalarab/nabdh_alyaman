@@ -18,9 +18,9 @@ class AuthRepositoryImpl implements AuthRepo {
     required NetworkInfo networkInfo,
     required AuthRemoteDataSource remote,
     required SessionLocalDataSource sessionLocal,
-  })  : _networkInfo = networkInfo,
-        _remote = remote,
-        _sessionLocal = sessionLocal;
+  }) : _networkInfo = networkInfo,
+       _remote = remote,
+       _sessionLocal = sessionLocal;
 
   final NetworkInfo _networkInfo;
   final AuthRemoteDataSource _remote;
@@ -112,10 +112,7 @@ class AuthRepositoryImpl implements AuthRepo {
         refresh.isNotEmpty &&
         await _networkInfo.isConnected) {
       try {
-        await _remote.logout(
-          refreshToken: refresh,
-          deviceToken: deviceToken,
-        );
+        await _remote.logout(refreshToken: refresh, deviceToken: deviceToken);
       } catch (_) {
         // Best-effort: still clear locally.
       }
@@ -211,6 +208,22 @@ class AuthRepositoryImpl implements AuthRepo {
   }
 
   @override
+  Future<Either<Failure, IdentifyResult>> identify({
+    required String identifier,
+  }) => _online(() => _remote.identify(identifier: identifier));
+
+  @override
+  Future<Either<Failure, ClaimLookup>> claimStart({
+    required String identifier,
+  }) => _online(() => _remote.claimStart(identifier: identifier));
+
+  @override
+  Future<Either<Failure, ClaimVerified>> claimVerify({
+    required String identifier,
+    required String code,
+  }) => _online(() => _remote.claimVerify(identifier: identifier, code: code));
+
+  @override
   Future<Either<Failure, ClaimLookup>> claimLookup({
     required String identifier,
   }) async {
@@ -250,8 +263,7 @@ class AuthRepositoryImpl implements AuthRepo {
         TargetPlatform.linux ||
         TargetPlatform.macOS ||
         TargetPlatform.windows ||
-        TargetPlatform.fuchsia =>
-          kIsWeb ? 'web' : 'android',
+        TargetPlatform.fuchsia => kIsWeb ? 'web' : 'android',
       };
       await _remote.registerDevice(token: token, platform: platform);
     } catch (_) {}
@@ -262,10 +274,7 @@ class AuthRepositoryImpl implements AuthRepo {
   Future<bool> hasPersistedSession() async {
     final a = await _sessionLocal.getAccessToken();
     final r = await _sessionLocal.getRefreshToken();
-    return a != null &&
-        a.isNotEmpty &&
-        r != null &&
-        r.isNotEmpty;
+    return a != null && a.isNotEmpty && r != null && r.isNotEmpty;
   }
 
   @override

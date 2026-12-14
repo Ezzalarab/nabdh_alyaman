@@ -16,6 +16,15 @@ class ClaimLookupRequested extends ClaimEvent {
   List<Object?> get props => [identifier];
 }
 
+/// المستخدم أدخل رمز التحقق.
+class ClaimCodeSubmitted extends ClaimEvent {
+  ClaimCodeSubmitted(this.code);
+  final String code;
+
+  @override
+  List<Object?> get props => [code];
+}
+
 class ClaimCodeResendRequested extends ClaimEvent {}
 
 class ClaimSubmitted extends ClaimEvent {

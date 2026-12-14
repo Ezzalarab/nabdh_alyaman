@@ -136,6 +136,10 @@ class _ClaimViewState extends State<_ClaimView> {
               inAsyncCall: busy,
               progressIndicator: const LoadingWidget(),
               child: switch (state) {
+                ClaimCodeStep() => _CodeStep(
+                  key: ValueKey('code-${state.identifier}'),
+                  step: state,
+                ),
                 ClaimReady() => _ClaimForm(
                   key: ValueKey(state.identifier),
                   ready: state,
@@ -196,7 +200,7 @@ class _IdentifierStep extends StatelessWidget {
           children: [
             ?header,
             Text(
-              'هل سبق أن سُجّلت كمتبرع (من قائمة مستشفى أو من النسخة القديمة من التطبيق)؟',
+              'أدخل رقم هاتفك أو بريدك للتحقق من وجود بيانات محفوظة لك.',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 8),
@@ -218,6 +222,99 @@ class _IdentifierStep extends StatelessWidget {
               title: 'بحث عن بياناتي',
               color: Theme.of(context).primaryColor,
               onPressed: onLookup,
+              minWidth: double.infinity,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// خطوة الرمز: لا نعرض أي بيانات محفوظة قبل التحقق منه.
+class _CodeStep extends StatefulWidget {
+  const _CodeStep({super.key, required this.step});
+  final ClaimCodeStep step;
+
+  @override
+  State<_CodeStep> createState() => _CodeStepState();
+}
+
+class _CodeStepState extends State<_CodeStep> {
+  final _key = GlobalKey<FormState>();
+  final _code = TextEditingController();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    if (_key.currentState?.validate() ?? false) {
+      context.read<ClaimBloc>().add(
+        ClaimCodeSubmitted(toAsciiDigits(_code.text.trim())),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final masked = widget.step.lookup.masked;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Form(
+        key: _key,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'لدينا بيانات متبرع بهذا الرقم',
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'أرسلنا رمز تحقق إلى ${masked ?? 'بياناتك المسجّلة'}. أدخله لنعرض لك بياناتك ونكمل حسابك.',
+                key: const Key('claim_code_notice'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('claim_code'),
+              controller: _code,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                labelText: 'رمز التحقق (6 أرقام)',
+              ),
+              validator: (v) =>
+                  RegExp(r'^\d{6}$').hasMatch(toAsciiDigits(v?.trim() ?? ''))
+                  ? null
+                  : 'أدخل الرمز المكوّن من 6 أرقام',
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () =>
+                    context.read<ClaimBloc>().add(ClaimCodeResendRequested()),
+                child: const Text('إعادة إرسال الرمز'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            MyButton(
+              key: const Key('claim_verify'),
+              title: 'تحقق',
+              color: Theme.of(context).primaryColor,
+              onPressed: _submit,
               minWidth: double.infinity,
             ),
           ],
@@ -315,7 +412,7 @@ class _ClaimFormState extends State<_ClaimForm> {
   bool _hidePassword = true;
 
   ClaimLookup get _lookup => widget.ready.lookup;
-  ClaimPrefill get _prefill => _lookup.prefill!;
+  ClaimPrefill? get _prefill => _lookup.prefill;
 
   /// بريد السجل محفوظ لدينا (الرمز يصل إليه)، فلا نطلبه من جديد.
   bool get _hasEmailOnRecord => _lookup.verification == ClaimVerification.email;
@@ -324,17 +421,18 @@ class _ClaimFormState extends State<_ClaimForm> {
   void initState() {
     super.initState();
     _code = TextEditingController();
-    _name = TextEditingController(text: _prefill.fullName);
-    _locality = TextEditingController(text: _prefill.localityText ?? '');
-    _bloodType = BloodTypes.bloodTypes.contains(_prefill.bloodType)
-        ? _prefill.bloodType
+    final p = _prefill;
+    _name = TextEditingController(text: p?.fullName ?? '');
+    _locality = TextEditingController(text: p?.localityText ?? '');
+    _bloodType = p != null && BloodTypes.bloodTypes.contains(p.bloodType)
+        ? p.bloodType
         : null;
-    _gender = _genders.any((g) => g.$1 == _prefill.gender)
-        ? _prefill.gender
+    _gender = p != null && _genders.any((g) => g.$1 == p.gender)
+        ? p.gender
         : null;
-    _stateId = _prefill.stateId;
-    _districtId = _prefill.districtId;
-    _birthDate = _prefill.birthDate;
+    _stateId = p?.stateId;
+    _districtId = p?.districtId;
+    _birthDate = p?.birthDate;
   }
 
   @override
@@ -374,7 +472,10 @@ class _ClaimFormState extends State<_ClaimForm> {
       ClaimSubmitted(
         ClaimCompleteParams(
           identifier: widget.ready.identifier,
-          code: _lookup.needsCode ? toAsciiDigits(_code.text.trim()) : null,
+          code: widget.ready.codeInForm
+              ? toAsciiDigits(_code.text.trim())
+              : null,
+          claimToken: widget.ready.claimToken,
           password: _password.text,
           email: _hasEmailOnRecord || email.isEmpty ? null : email,
           fullName: _name.text.trim(),
@@ -404,17 +505,19 @@ class _ClaimFormState extends State<_ClaimForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              claimTitle,
+              _prefill == null ? 'أكمل بياناتك لإنشاء حسابك' : claimTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'هذه البيانات محفوظة لدينا. عدّل ما تغيّر، ثم اختر كلمة مرور لتدخل مباشرة. تبرعاتك السابقة تبقى كما هي.',
+            Text(
+              _prefill == null
+                  ? 'لدينا سجل متبرع بهذا الرقم. أدخل بياناتك واختر كلمة مرور لتدخل مباشرة، وتبرعاتك السابقة تبقى كما هي.'
+                  : 'هذه البيانات محفوظة لدينا. عدّل ما تغيّر، ثم اختر كلمة مرور لتدخل مباشرة. تبرعاتك السابقة تبقى كما هي.',
             ),
             gap,
-            if (_lookup.needsCode) ...[
+            if (widget.ready.codeInForm) ...[
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(

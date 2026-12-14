@@ -43,7 +43,21 @@ abstract class AuthRepo {
     required String code,
   });
 
-  /// يبحث عن سجل متبرع قابل للمطالبة؛ `claimable:false` ليس خطأ.
+  /// الخطوة التالية من الهاتف/البريد: دخول أو مطالبة أو تسجيل جديد.
+  Future<Either<Failure, IdentifyResult>> identify({
+    required String identifier,
+  });
+
+  /// يرسل رمز المطالبة ويعيد القناع فقط (بلا prefill).
+  Future<Either<Failure, ClaimLookup>> claimStart({required String identifier});
+
+  /// يتحقق من الرمز ويعيد توكن المطالبة وبيانات السجل.
+  Future<Either<Failure, ClaimVerified>> claimVerify({
+    required String identifier,
+    required String code,
+  });
+
+  /// (للخوادم القديمة) يبحث عن سجل متبرع قابل للمطالبة؛ `claimable:false` ليس خطأ.
   Future<Either<Failure, ClaimLookup>> claimLookup({
     required String identifier,
   });

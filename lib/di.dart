@@ -31,6 +31,7 @@ import 'data/datasources/remote/search_remote_datasource.dart';
 import 'data/repositories/app_config_repository_impl.dart';
 import 'domain/usecases/report_donor_uc.dart';
 import 'presentation/blocs/claim/claim_bloc.dart';
+import 'presentation/blocs/identify/identify_cubit.dart';
 import 'data/repositories/auth_repo_impl.dart';
 import 'data/repositories/center_repository_impl.dart';
 import 'data/repositories/blood_request_repository_impl.dart';
@@ -133,6 +134,7 @@ Future<void> initApp() async {
   );
 
   gi.registerFactory(() => ClaimBloc(authRepo: gi()));
+  gi.registerFactory(() => IdentifyCubit(authRepo: gi()));
   gi.registerLazySingleton<AuthBloc>(
     () => AuthBloc(authRepo: gi(), sessionLifecycle: gi(), preferences: gi()),
   );

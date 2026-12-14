@@ -5,12 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
+import '../../core/error/failures.dart';
 import '../../core/extensions/extension.dart';
 import '../../core/utils.dart';
+import '../../di.dart' as di;
 import '../auth/auth_navigation.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/auth/auth_event.dart';
 import '../blocs/auth/auth_state.dart';
+import '../blocs/identify/identify_cubit.dart';
+import '../../domain/entities/claim.dart';
 import '../resources/assets_manager.dart';
 import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
@@ -26,7 +30,10 @@ import 'home_page.dart';
 import 'sign_up_page.dart';
 
 class SignInPage extends StatefulWidget {
-  const SignInPage({super.key});
+  const SignInPage({super.key, this.initialIdentifier});
+
+  /// معرّف معروف مسبقًا (هاتف أو بريد) يُعرف أنه مسجّل: نذهب لكلمة المرور.
+  final String? initialIdentifier;
   static const String routeName = '/sign-in';
 
   @override
@@ -41,10 +48,26 @@ class _SignInPageState extends State<SignInPage> {
 
   bool isPasswordVisible = true;
 
+  /// الخطوة الأولى: الهاتف/البريد. بعد أن يؤكد الخادم أنه حساب مسجّل تظهر كلمة المرور.
+  bool _showPassword = false;
+  late final IdentifyCubit _identify;
+
+  @override
+  void initState() {
+    super.initState();
+    _identify = di.gi<IdentifyCubit>();
+    final initial = widget.initialIdentifier?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      identifierController.text = initial;
+      _showPassword = true;
+    }
+  }
+
   @override
   void dispose() {
     identifierController.dispose();
     passwordController.dispose();
+    _identify.close();
     super.dispose();
   }
 
@@ -78,6 +101,53 @@ class _SignInPageState extends State<SignInPage> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const HomePage()),
     );
+  }
+
+  void _continue() {
+    FocusScope.of(context).unfocus();
+    if (_idFormState.currentState?.validate() ?? false) {
+      _identify.identify(identifierController.text);
+    }
+  }
+
+  void _editIdentifier() {
+    passwordController.clear();
+    setState(() => _showPassword = false);
+  }
+
+  void _onIdentify(BuildContext context, IdentifyState state) {
+    switch (state) {
+      case IdentifyDone(:final identifier, :final result):
+        _identify.reset();
+        switch (result.next) {
+          case IdentifyNext.login:
+            setState(() => _showPassword = true);
+          case IdentifyNext.claim:
+            _openClaim(identifier);
+          case IdentifyNext.register:
+            Utils.showSnackBar(
+              context: context,
+              msg: 'لا يوجد حساب بهذا المعرّف، أكمل بياناتك لإنشاء حساب جديد',
+            );
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SignUpPage(initialIdentifier: identifier),
+              ),
+            );
+        }
+      case IdentifyFailed(:final failure, :final legacyServer):
+        _identify.reset();
+        if (legacyServer) {
+          // خادم قديم بلا identify: المسار السابق (كلمة المرور ثم التوجيه عند الرفض).
+          setState(() => _showPassword = true);
+        } else {
+          Utils.showFalureSnackBar(
+            context: context,
+            msg: getFailureMessage(failure),
+          );
+        }
+      default:
+    }
   }
 
   void _submitLogin() {
@@ -132,145 +202,145 @@ class _SignInPageState extends State<SignInPage> {
       ),
       body: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: BlocConsumer<AuthBloc, AuthState>(
-          listener: (context, state) {
-            if (state is AuthAuthenticated ||
-                state is AuthNeedsEmailCompletion) {
-              Utils.showSuccessSnackBar(
-                context: context,
-                msg: AppStrings.signInSuccessMessage,
-              );
-              listenForAuthNavigation(context, state);
-            } else if (state is AuthClaimRequired) {
-              _openClaim(state.identifier);
-            } else if (state is AuthFailure) {
-              if (state.needsForgotPasswordRedirect) {
-                AwesomeDialog(
+        child: BlocListener<IdentifyCubit, IdentifyState>(
+          bloc: _identify,
+          listener: _onIdentify,
+          child: BlocConsumer<AuthBloc, AuthState>(
+            listener: (context, state) {
+              if (state is AuthAuthenticated ||
+                  state is AuthNeedsEmailCompletion) {
+                Utils.showSuccessSnackBar(
                   context: context,
-                  dialogType: DialogType.warning,
-                  title: 'تعيين كلمة مرور جديدة',
-                  desc: state.message,
-                  btnOkText: 'نسيت كلمة المرور',
-                  btnCancelOnPress: () {},
-                  btnOkOnPress: _openForgotPassword,
-                ).show();
-              } else {
-                Utils.showSnackBar(
-                  context: context,
-                  msg: state.message,
-                  color: ColorManager.error,
+                  msg: AppStrings.signInSuccessMessage,
                 );
+                listenForAuthNavigation(context, state);
+              } else if (state is AuthClaimRequired) {
+                _openClaim(state.identifier);
+              } else if (state is AuthFailure) {
+                if (state.needsForgotPasswordRedirect) {
+                  AwesomeDialog(
+                    context: context,
+                    dialogType: DialogType.warning,
+                    title: 'تعيين كلمة مرور جديدة',
+                    desc: state.message,
+                    btnOkText: 'نسيت كلمة المرور',
+                    btnCancelOnPress: () {},
+                    btnOkOnPress: _openForgotPassword,
+                  ).show();
+                } else {
+                  Utils.showSnackBar(
+                    context: context,
+                    msg: state.message,
+                    color: ColorManager.error,
+                  );
+                }
               }
-            }
-          },
-          builder: (context, state) {
-            return ModalProgressHUD(
-              inAsyncCall: state is AuthLoading,
-              progressIndicator: const LoadingWidget(),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(height: AppSize.s30),
-                    _buildHeaderImage(),
-                    const SizedBox(height: AppSize.s20),
-                    Form(
-                      key: _formState,
-                      child: Column(
-                        children: [
-                          _buildIdentifierField(),
-                          const SizedBox(height: AppSize.s20),
-                          _buildPasswordField(),
-                          _buildForgotPasswordRow(),
-                          const SizedBox(height: AppSize.s30),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppMargin.m40,
-                            ),
-                            child: MyButton(
-                              title: AppStrings.signInSubmitButton,
-                              color: Theme.of(context).primaryColor,
-                              titleStyle: Theme.of(
-                                context,
-                              ).textTheme.titleLarge,
-                              onPressed: _submitLogin,
-                              minWidth: double.infinity,
-                            ),
-                          ),
-                          const SizedBox(height: AppSize.s16),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppMargin.m40,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Expanded(
-                                  child: Divider(
-                                    color: ColorManager.grey2.withValues(
-                                      alpha: 0.5,
-                                    ),
-                                  ),
-                                ),
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: AppMargin.m20,
-                                  ),
-                                  child: Text('أو'),
-                                ),
-                                Expanded(
-                                  child: Divider(
-                                    color: ColorManager.grey2.withValues(
-                                      alpha: 0.5,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppMargin.m40,
-                            ),
-                            child: MyButton(
-                              title: AppStrings.signInSignUpButton,
-                              color: ColorManager.white,
-                              onPressed: _moveToSignUp,
-                              minWidth: double.infinity,
-                              titleStyle: TextStyle(
+            },
+            builder: (context, state) {
+              return ModalProgressHUD(
+                inAsyncCall:
+                    state is AuthLoading || _identify.state is IdentifyLoading,
+                progressIndicator: const LoadingWidget(),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: AppSize.s30),
+                      _buildHeaderImage(),
+                      const SizedBox(height: AppSize.s20),
+                      Form(
+                        key: _formState,
+                        child: Column(
+                          children: [
+                            _buildIdentifierField(),
+                            if (_showPassword) ...[
+                              const SizedBox(height: AppSize.s20),
+                              _buildPasswordField(),
+                              _buildForgotPasswordRow(),
+                            ],
+                            const SizedBox(height: AppSize.s30),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppMargin.m40,
+                              ),
+                              child: MyButton(
+                                title: _showPassword
+                                    ? AppStrings.signInSubmitButton
+                                    : 'متابعة',
                                 color: Theme.of(context).primaryColor,
-                                fontSize: FontSize.s14,
-                                fontFamily: FontConstants.fontFamily,
-                                fontWeight: FontWeight.bold,
+                                titleStyle: Theme.of(
+                                  context,
+                                ).textTheme.titleLarge,
+                                onPressed: _showPassword
+                                    ? _submitLogin
+                                    : _continue,
+                                minWidth: double.infinity,
                               ),
                             ),
-                          ),
-                          TextButton(
-                            key: const Key('open_claim_button'),
-                            onPressed: _openClaim,
-                            child: const Text(
-                              'سبق أن سُجّلت كمتبرع؟ استعد حسابك',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(height: AppSize.s16),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppMargin.m40,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Divider(
+                                      color: ColorManager.grey2.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: AppMargin.m20,
+                                    ),
+                                    child: Text('أو'),
+                                  ),
+                                  Expanded(
+                                    child: Divider(
+                                      color: ColorManager.grey2.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                          TextButton(
-                            onPressed: () => _leaveSignIn(context),
-                            child: const Text(
-                              'متابعة بدون تسجيل',
-                              style: TextStyle(fontSize: 15),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppMargin.m40,
+                              ),
+                              child: MyButton(
+                                title: AppStrings.signInSignUpButton,
+                                color: ColorManager.white,
+                                onPressed: _moveToSignUp,
+                                minWidth: double.infinity,
+                                titleStyle: TextStyle(
+                                  color: Theme.of(context).primaryColor,
+                                  fontSize: FontSize.s14,
+                                  fontFamily: FontConstants.fontFamily,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 20),
-                        ],
+                            TextButton(
+                              onPressed: () => _leaveSignIn(context),
+                              child: const Text(
+                                'متابعة بدون تسجيل',
+                                style: TextStyle(fontSize: 15),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -315,7 +385,15 @@ class _SignInPageState extends State<SignInPage> {
           fillColor: ColorManager.white,
           validator: identifierValidator,
           keyBoardType: TextInputType.emailAddress,
-          icon: const Icon(Icons.phone_android, color: ColorManager.primary),
+          readOnly: _showPassword,
+          icon: _showPassword
+              ? IconButton(
+                  key: const Key('edit_identifier'),
+                  tooltip: 'تغيير',
+                  icon: const Icon(Icons.edit, color: ColorManager.primary),
+                  onPressed: _editIdentifier,
+                )
+              : const Icon(Icons.phone_android, color: ColorManager.primary),
         ),
       ),
     );

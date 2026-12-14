@@ -21,14 +21,30 @@ class ClaimNotClaimable extends ClaimState {
   List<Object?> get props => [identifier];
 }
 
-/// بيانات السجل جاهزة للمراجعة والإكمال.
-class ClaimReady extends ClaimState {
-  ClaimReady({required this.identifier, required this.lookup});
+/// أُرسل الرمز؛ ننتظر إدخاله قبل عرض أي بيانات محفوظة.
+class ClaimCodeStep extends ClaimState {
+  ClaimCodeStep({required this.identifier, required this.lookup});
   final String identifier;
   final ClaimLookup lookup;
 
   @override
   List<Object?> get props => [identifier, lookup];
+}
+
+/// جاهز للمراجعة والإكمال. [claimToken] من التحقق؛ بدونه مع prefill = خادم قديم.
+/// بلا prefill (سجل بلا قناة تحقق): يُدخل المستخدم بياناته بنفسه.
+class ClaimReady extends ClaimState {
+  ClaimReady({required this.identifier, required this.lookup, this.claimToken});
+  final String identifier;
+  final ClaimLookup lookup;
+  final String? claimToken;
+
+  /// الخادم القديم: الرمز يُرسل مع النموذج نفسه.
+  bool get codeInForm =>
+      claimToken == null && lookup.needsCode && lookup.prefill != null;
+
+  @override
+  List<Object?> get props => [identifier, lookup, claimToken];
 }
 
 class ClaimSubmitting extends ClaimState {}

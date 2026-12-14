@@ -17,34 +17,41 @@ import '../helpers/fake_preferences.dart';
 
 class _FakeLoader implements LocationsLoader {
   @override
-  Future<List<CachedLocationState>> loadStates() async =>
-      const [CachedLocationState(stateId: 1, nameAr: 'صنعاء')];
+  Future<List<CachedLocationState>> loadStates() async => const [
+    CachedLocationState(stateId: 1, nameAr: 'صنعاء'),
+  ];
 
   @override
   Future<List<CachedLocationDistrict>> loadDistricts(int stateId) async =>
-      const [CachedLocationDistrict(districtId: 2, stateId: 1, nameAr: 'السبعين')];
+      const [
+        CachedLocationDistrict(districtId: 2, stateId: 1, nameAr: 'السبعين'),
+      ];
 }
 
 ClaimLookup _lookup(ClaimVerification v) => ClaimLookup(
-      claimable: true,
-      verification: v,
-      masked: v == ClaimVerification.none ? null : 'a***@x.com',
-      prefill: const ClaimPrefill(
-        fullName: 'أحمد علي',
-        bloodType: 'O+',
-        gender: 'MALE',
-        localityText: 'الحي الشمالي',
-        stateId: 1,
-        districtId: 2,
-      ),
-    );
+  claimable: true,
+  verification: v,
+  masked: v == ClaimVerification.none ? null : 'a***@x.com',
+  prefill: const ClaimPrefill(
+    fullName: 'أحمد علي',
+    bloodType: 'O+',
+    gender: 'MALE',
+    localityText: 'الحي الشمالي',
+    stateId: 1,
+    districtId: 2,
+  ),
+);
 
 Future<FakeAuthRepo> _pump(
   WidgetTester tester, {
   Either<Failure, ClaimLookup>? lookup,
+  Either<Failure, ClaimLookup>? start,
+  Either<Failure, ClaimVerified>? verify,
   String initial = '771234567',
 }) async {
-  if (di.gi.isRegistered<LocationsLoader>()) di.gi.unregister<LocationsLoader>();
+  if (di.gi.isRegistered<LocationsLoader>()) {
+    di.gi.unregister<LocationsLoader>();
+  }
   di.gi.registerSingleton<LocationsLoader>(_FakeLoader());
   addTearDown(() => di.gi.reset());
   tester.view.physicalSize = const Size(800, 3000);
@@ -52,6 +59,8 @@ Future<FakeAuthRepo> _pump(
   addTearDown(tester.view.reset);
   final repo = FakeAuthRepo();
   if (lookup != null) repo.claimLookupResult = lookup;
+  if (start != null) repo.claimStartResult = start;
+  if (verify != null) repo.claimVerifyResult = verify;
   final auth = AuthBloc(
     authRepo: repo,
     sessionLifecycle: SessionLifecycle(),
@@ -74,7 +83,9 @@ Future<FakeAuthRepo> _pump(
 }
 
 void main() {
-  testWidgets('shows stored data prefilled and the code notice', (tester) async {
+  testWidgets('shows stored data prefilled and the code notice', (
+    tester,
+  ) async {
     await _pump(tester, lookup: Right(_lookup(ClaimVerification.email)));
     expect(find.text(claimTitle), findsOneWidget);
     expect(find.text('أحمد علي'), findsOneWidget);
@@ -85,15 +96,19 @@ void main() {
     expect(find.byKey(const Key('claim_email')), findsNothing);
   });
 
-  testWidgets('no verification: no code field, email is required', (tester) async {
+  testWidgets('no verification: no code field, email is required', (
+    tester,
+  ) async {
     await _pump(tester, lookup: Right(_lookup(ClaimVerification.none)));
     expect(find.byKey(const Key('claim_code')), findsNothing);
     expect(find.byKey(const Key('claim_email')), findsOneWidget);
   });
 
   testWidgets('invalid form does not call the server', (tester) async {
-    final repo =
-        await _pump(tester, lookup: Right(_lookup(ClaimVerification.email)));
+    final repo = await _pump(
+      tester,
+      lookup: Right(_lookup(ClaimVerification.email)),
+    );
     await tester.tap(find.text('إكمال وتسجيل الدخول'));
     await tester.pump();
     expect(find.text('أدخل الرمز المكوّن من 6 أرقام'), findsOneWidget);
@@ -101,17 +116,22 @@ void main() {
     expect(repo.claimCompleteCalls, isEmpty);
   });
 
-  testWidgets('not claimable offers forgot-password and sign-up', (tester) async {
+  testWidgets('not claimable offers forgot-password and sign-up', (
+    tester,
+  ) async {
     await _pump(tester, lookup: const Right(ClaimLookup.notClaimable()));
     expect(find.byKey(const Key('claim_not_found')), findsOneWidget);
     expect(find.text('نسيت كلمة المرور'), findsOneWidget);
     expect(find.text('إنشاء حساب جديد'), findsOneWidget);
   });
 
-  testWidgets('valid form sends edited data + code to claim/complete',
-      (tester) async {
-    final repo =
-        await _pump(tester, lookup: Right(_lookup(ClaimVerification.email)));
+  testWidgets('valid form sends edited data + code to claim/complete', (
+    tester,
+  ) async {
+    final repo = await _pump(
+      tester,
+      lookup: Right(_lookup(ClaimVerification.email)),
+    );
     // A failing reply keeps the test from navigating to the (DI-heavy) home page.
     repo.claimCompleteResult = Left(ValidationFailure(message: 'Invalid code'));
     await tester.enterText(find.byKey(const Key('claim_code')), '123456');
@@ -135,5 +155,53 @@ void main() {
     expect(find.text('تأكد من صحة الرمز والبيانات المدخلة'), findsOneWidget);
     // The form is still there so the user can fix the code.
     expect(find.byKey(const Key('claim_code')), findsOneWidget);
+  });
+
+  testWidgets('new server: nothing personal shown until the code is verified', (
+    tester,
+  ) async {
+    final repo = await _pump(
+      tester,
+      start: const Right(
+        ClaimLookup(
+          claimable: true,
+          verification: ClaimVerification.email,
+          masked: 'a***@x.com',
+        ),
+      ),
+      verify: const Right(
+        ClaimVerified(
+          claimToken: 'tok',
+          prefill: ClaimPrefill(
+            fullName: 'أحمد علي',
+            bloodType: 'O+',
+            gender: 'MALE',
+            stateId: 1,
+            districtId: 2,
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('claim_code_notice')), findsOneWidget);
+    expect(find.text('أحمد علي'), findsNothing);
+    expect(find.byKey(const Key('claim_name')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('claim_code')), '123456');
+    await tester.tap(find.byKey(const Key('claim_verify')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('أحمد علي'), findsOneWidget);
+    // Code was consumed by verify: the form no longer asks for it.
+    expect(find.byKey(const Key('claim_code')), findsNothing);
+
+    repo.claimCompleteResult = Left(ValidationFailure(message: 'x'));
+    await tester.enterText(find.byKey(const Key('claim_password')), 'secret12');
+    await tester.enterText(find.byKey(const Key('claim_confirm')), 'secret12');
+    await tester.tap(find.text('إكمال وتسجيل الدخول'));
+    await tester.pump();
+    await tester.pump();
+    final p = repo.claimCompleteCalls.single;
+    expect(p.claimToken, 'tok');
+    expect(p.code, isNull);
   });
 }

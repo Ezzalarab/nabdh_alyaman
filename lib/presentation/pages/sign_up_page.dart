@@ -11,16 +11,19 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/auth/auth_identifier.dart';
 import '../../core/digits.dart';
+import '../../core/error/failures.dart';
 import '../../core/utils.dart';
 import '../../core/locations/locations_loader.dart';
 import '../../data/models/cached_location_row.dart';
 import '../../di.dart' as di;
 import '../../domain/entities/blood_types.dart';
+import '../../domain/entities/claim.dart';
 import '../../domain/entities/donor_registration_params.dart';
 import '../auth/auth_navigation.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/auth/auth_event.dart';
 import '../blocs/auth/auth_state.dart';
+import '../blocs/identify/identify_cubit.dart';
 import '../resources/assets_manager.dart';
 import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
@@ -37,7 +40,10 @@ import 'sign_in_page.dart';
 import 'sing_up_center_page.dart';
 
 class SignUpPage extends StatefulWidget {
-  const SignUpPage({super.key});
+  const SignUpPage({super.key, this.initialIdentifier});
+
+  /// هاتف أو بريد أُدخل في الدخول وتبيّن أنه غير مسجّل؛ يُعبّأ مسبقًا.
+  final String? initialIdentifier;
   static const String routeName = '/sign-up';
 
   @override
@@ -67,9 +73,23 @@ class _SignUpPageState extends State<SignUpPage> {
 
   static const _genders = [('MALE', 'ذكر'), ('FEMALE', 'أنثى')];
 
+  late final IdentifyCubit _identify;
+
   @override
   void initState() {
     super.initState();
+    _identify = di.gi<IdentifyCubit>();
+    final initial = widget.initialIdentifier?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      if (initial.contains('@')) {
+        emailController.text = initial;
+      } else {
+        // 967771234567 → 771234567 (صيغة الحقل).
+        phoneController.text = initial.startsWith('967')
+            ? initial.substring(3)
+            : initial;
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadStates());
   }
 
@@ -193,8 +213,55 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
 
+    if (_step == 0) {
+      // قبل أي خطوة أخرى: هل الهاتف/البريد مسجّل أو قابل للاستعادة؟
+      await _identifyThenAdvance();
+      return;
+    }
+
     if (_step == 1) unawaited(_gpsDialog());
     setState(() => _step++);
+  }
+
+  Future<void> _identifyThenAdvance() async {
+    final id = normalizeAuthIdentifier(phoneController.text);
+    if (id == null) return;
+    await _identify.identify(phoneController.text);
+    final s = _identify.state;
+    _identify.reset();
+    if (!mounted) return;
+    if (s is IdentifyDone) {
+      switch (s.result.next) {
+        case IdentifyNext.register:
+          break;
+        case IdentifyNext.login:
+          Utils.showSnackBar(
+            context: context,
+            msg: 'هذا الرقم مسجّل لدينا، أدخل كلمة المرور لتسجيل الدخول',
+          );
+          await Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => SignInPage(initialIdentifier: s.identifier),
+            ),
+          );
+          return;
+        case IdentifyNext.claim:
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ClaimAccountPage(initialIdentifier: s.identifier),
+            ),
+          );
+          return;
+      }
+    } else if (s is IdentifyFailed && !s.legacyServer) {
+      Utils.showFalureSnackBar(
+        context: context,
+        msg: getFailureMessage(s.failure),
+      );
+      return;
+    }
+    // تسجيل جديد (أو خادم قديم بلا identify): نتابع.
+    if (mounted) setState(() => _step++);
   }
 
   Future<void> _finalize() async {
@@ -240,6 +307,7 @@ class _SignUpPageState extends State<SignUpPage> {
     passwordController.dispose();
     nameController.dispose();
     phoneController.dispose();
+    _identify.close();
     super.dispose();
   }
 
@@ -275,7 +343,8 @@ class _SignUpPageState extends State<SignUpPage> {
         },
         builder: (context, state) {
           return ModalProgressHUD(
-            inAsyncCall: state is AuthLoading,
+            inAsyncCall:
+                state is AuthLoading || _identify.state is IdentifyLoading,
             progressIndicator: const LoadingWidget(),
             child: my_stepper.Stepper(
               svgPictureAsset: ImageAssets.bloodDrop,
@@ -416,25 +485,6 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               MyTextFormField(
-                hint: AppStrings.signUpPasswordHint,
-                controller: passwordController,
-                isPassword: obscurePass,
-                validator: _passValidator,
-                suffixIcon: true,
-                blurrBorderColor: ColorManager.lightGrey,
-                focusBorderColor: ColorManager.lightSecondary,
-                fillColor: ColorManager.white,
-                icon: IconButton(
-                  icon: Icon(
-                    obscurePass
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  onPressed: () => setState(() => obscurePass = !obscurePass),
-                ),
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-              MyTextFormField(
                 hint: 'البريد الإلكتروني',
                 controller: emailController,
                 validator: (v) {
@@ -563,6 +613,26 @@ class _SignUpPageState extends State<SignUpPage> {
                 validator: (v) =>
                     v == null ? AppStrings.signUpStateCityValidator : null,
               ),
+              const SizedBox(height: signUpSpaceBetweenFields),
+              MyTextFormField(
+                hint: AppStrings.signUpPasswordHint,
+                controller: passwordController,
+                isPassword: obscurePass,
+                validator: _passValidator,
+                suffixIcon: true,
+                blurrBorderColor: ColorManager.lightGrey,
+                focusBorderColor: ColorManager.lightSecondary,
+                fillColor: ColorManager.white,
+                icon: IconButton(
+                  icon: Icon(
+                    obscurePass
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () => setState(() => obscurePass = !obscurePass),
+                ),
+              ),
+              const SizedBox(height: signUpSpaceBetweenFields),
             ],
           ),
         ),

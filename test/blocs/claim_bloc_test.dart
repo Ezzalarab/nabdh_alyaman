@@ -106,7 +106,10 @@ void main() {
     setUp: () {
       repo.claimLookupResult = const Right(_lookup);
       repo.claimCompleteResult = Left(
-        ConflictFailure(apiCode: 'ACCOUNT_CONFLICT', message: 'تعذّر إكمال الحساب، تواصل مع الدعم.'),
+        ConflictFailure(
+          apiCode: 'ACCOUNT_CONFLICT',
+          message: 'تعذّر إكمال الحساب، تواصل مع الدعم.',
+        ),
       );
     },
     act: (b) async {
@@ -117,7 +120,11 @@ void main() {
     skip: 2,
     expect: () => [
       isA<ClaimSubmitting>(),
-      isA<ClaimMessage>().having((m) => m.message, 'message', contains('تواصل مع الدعم')),
+      isA<ClaimMessage>().having(
+        (m) => m.message,
+        'message',
+        contains('تواصل مع الدعم'),
+      ),
       isA<ClaimReady>(),
     ],
   );
@@ -127,7 +134,9 @@ void main() {
     build: build,
     setUp: () {
       repo.claimLookupResult = const Right(_lookup);
-      repo.claimCompleteResult = Left(ValidationFailure(message: 'Invalid code'));
+      repo.claimCompleteResult = Left(
+        ValidationFailure(message: 'Invalid code'),
+      );
     },
     act: (b) async {
       b.add(ClaimLookupRequested('771234567'));
@@ -163,6 +172,126 @@ void main() {
     verify: (_) => expect(repo.claimSendCodeCalls, ['967771234567']),
   );
 
+  const startEmail = ClaimLookup(
+    claimable: true,
+    verification: ClaimVerification.email,
+    masked: 'a***@x.com',
+  );
+  const verified = ClaimVerified(claimToken: 'tok', prefill: _prefill);
+
+  blocTest<ClaimBloc, ClaimState>(
+    'new server: start gives a code step with NO personal data, verify reveals it',
+    build: build,
+    setUp: () {
+      repo.claimStartResult = const Right(startEmail);
+      repo.claimVerifyResult = const Right(verified);
+    },
+    act: (b) async {
+      b.add(ClaimLookupRequested('771234567'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      b.add(ClaimCodeSubmitted('123456'));
+    },
+    expect: () => [
+      isA<ClaimLookingUp>(),
+      isA<ClaimCodeStep>().having(
+        (s) => s.lookup.prefill,
+        'prefill before verification',
+        isNull,
+      ),
+      isA<ClaimLookingUp>(),
+      isA<ClaimReady>()
+          .having((s) => s.claimToken, 'token', 'tok')
+          .having((s) => s.lookup.prefill, 'prefill', _prefill)
+          .having((s) => s.codeInForm, 'codeInForm', false),
+    ],
+    verify: (_) {
+      expect(repo.claimStartCalls, ['967771234567']);
+      expect(repo.claimLookupCalls, isEmpty);
+      expect(repo.claimVerifyCalls.single, ('967771234567', '123456'));
+    },
+  );
+
+  blocTest<ClaimBloc, ClaimState>(
+    'wrong code keeps the code step',
+    build: build,
+    setUp: () {
+      repo.claimStartResult = const Right(startEmail);
+      repo.claimVerifyResult = Left(ValidationFailure());
+    },
+    act: (b) async {
+      b.add(ClaimLookupRequested('771234567'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      b.add(ClaimCodeSubmitted('000000'));
+    },
+    skip: 3,
+    expect: () => [isA<ClaimMessage>(), isA<ClaimCodeStep>()],
+  );
+
+  blocTest<ClaimBloc, ClaimState>(
+    'record without a verification channel: blank form, no prefill, no code',
+    build: build,
+    setUp: () =>
+        repo.claimStartResult = const Right(ClaimLookup(claimable: true)),
+    act: (b) => b.add(ClaimLookupRequested('771234567')),
+    expect: () => [
+      isA<ClaimLookingUp>(),
+      isA<ClaimReady>()
+          .having((s) => s.lookup.prefill, 'prefill', isNull)
+          .having((s) => s.codeInForm, 'codeInForm', false),
+    ],
+  );
+
+  test('complete sends claimToken instead of code', () {
+    const p = ClaimCompleteParams(
+      identifier: '967771234567',
+      code: '123456',
+      claimToken: 'tok',
+      password: 'secret12',
+      fullName: 'أحمد',
+      bloodType: 'O+',
+      gender: 'MALE',
+    );
+    final j = p.toJson();
+    expect(j['claimToken'], 'tok');
+    expect(j.containsKey('code'), isFalse);
+  });
+
+  group('identify mappers', () {
+    test('parses next and verification, rejects unknown shapes', () {
+      expect(
+        identifyResultFromJson({'next': 'claim', 'verification': 'phone'}),
+        const IdentifyResult(
+          next: IdentifyNext.claim,
+          verification: ClaimVerification.phone,
+        ),
+      );
+      expect(
+        identifyResultFromJson({'next': 'register'})!.next,
+        IdentifyNext.register,
+      );
+      expect(identifyResultFromJson({'next': 'x'}), isNull);
+      expect(identifyResultFromJson('oops'), isNull);
+    });
+
+    test('start has no prefill; verify needs token and prefill', () {
+      final s = claimStartFromJson({
+        'claimable': true,
+        'verification': 'email',
+        'masked': 'a***@x.com',
+        'prefill': {'fullName': 'leak'},
+      });
+      expect(s.prefill, isNull);
+      expect(claimVerifiedFromJson({'claimToken': 't'}), isNull);
+      expect(
+        claimVerifiedFromJson({
+          'claimToken': 't',
+          'prefill': {'fullName': 'أ', 'bloodType': 'O+', 'gender': 'MALE'},
+        })!.claimToken,
+        't',
+      );
+    });
+  });
+
   group('claimLookupFromJson', () {
     test('parses a full claimable reply', () {
       final l = claimLookupFromJson({
@@ -193,12 +322,15 @@ void main() {
 
     test('verification none and phone', () {
       Map<String, dynamic> body(String v) => {
-            'claimable': true,
-            'verification': v,
-            'prefill': {'fullName': 'a', 'bloodType': 'O+', 'gender': 'MALE'},
-          };
+        'claimable': true,
+        'verification': v,
+        'prefill': {'fullName': 'a', 'bloodType': 'O+', 'gender': 'MALE'},
+      };
       expect(claimLookupFromJson(body('none')).needsCode, isFalse);
-      expect(claimLookupFromJson(body('phone')).verification, ClaimVerification.phone);
+      expect(
+        claimLookupFromJson(body('phone')).verification,
+        ClaimVerification.phone,
+      );
     });
 
     test('{claimable:false} and garbage are not claimable (no crash)', () {

@@ -21,9 +21,7 @@ class FakeAuthRepo implements AuthRepo {
     required String password,
   }) async {
     return loginResult ??
-        const Right(
-          AuthenticatedSession(userId: '1', role: 'DONOR'),
-        );
+        const Right(AuthenticatedSession(userId: '1', role: 'DONOR'));
   }
 
   @override
@@ -31,9 +29,7 @@ class FakeAuthRepo implements AuthRepo {
     DonorRegistrationParams params,
   ) async {
     return registerResult ??
-        const Right(
-          AuthenticatedSession(userId: '2', role: 'DONOR'),
-        );
+        const Right(AuthenticatedSession(userId: '2', role: 'DONOR'));
   }
 
   @override
@@ -48,22 +44,19 @@ class FakeAuthRepo implements AuthRepo {
   @override
   Future<Either<Failure, Unit>> forgotPassword({
     required String identifier,
-  }) async =>
-      const Right(unit);
+  }) async => const Right(unit);
 
   @override
   Future<Either<Failure, String>> verifyOtpForReset({
     required String identifier,
     required String code,
-  }) async =>
-      const Right('reset-token');
+  }) async => const Right('reset-token');
 
   @override
   Future<Either<Failure, Unit>> resetPasswordWithToken({
     required String resetToken,
     required String newPassword,
-  }) async =>
-      const Right(unit);
+  }) async => const Right(unit);
 
   @override
   Future<Either<Failure, AuthenticatedSession>> completeProfileEmail({
@@ -91,12 +84,42 @@ class FakeAuthRepo implements AuthRepo {
   }) async {
     return verifyEmailResult ??
         const Right(
-          AuthenticatedSession(
-            userId: '1',
-            role: 'DONOR',
-            emailVerified: true,
-          ),
+          AuthenticatedSession(userId: '1', role: 'DONOR', emailVerified: true),
         );
+  }
+
+  Either<Failure, IdentifyResult>? identifyResult;
+  Either<Failure, ClaimLookup>? claimStartResult;
+  Either<Failure, ClaimVerified>? claimVerifyResult;
+  final identifyCalls = <String>[];
+  final claimStartCalls = <String>[];
+  final claimVerifyCalls = <(String, String)>[];
+
+  @override
+  Future<Either<Failure, IdentifyResult>> identify({
+    required String identifier,
+  }) async {
+    identifyCalls.add(identifier);
+    return identifyResult ??
+        const Right(IdentifyResult(next: IdentifyNext.login));
+  }
+
+  @override
+  Future<Either<Failure, ClaimLookup>> claimStart({
+    required String identifier,
+  }) async {
+    claimStartCalls.add(identifier);
+    // الافتراضي: خادم قديم بلا claim/start، فيسقط المسار إلى lookup.
+    return claimStartResult ?? Left(NotFoundFailure());
+  }
+
+  @override
+  Future<Either<Failure, ClaimVerified>> claimVerify({
+    required String identifier,
+    required String code,
+  }) async {
+    claimVerifyCalls.add((identifier, code));
+    return claimVerifyResult ?? Left(WrongDataFailure());
   }
 
   Either<Failure, ClaimLookup>? claimLookupResult;
@@ -143,6 +166,7 @@ class FakeAuthRepo implements AuthRepo {
       persistedSession;
 
   @override
-  Future<Either<Failure, Unit>> signUpCenter({required BloodCenter center}) async =>
-      Left(ValidationFailure(message: 'disabled'));
+  Future<Either<Failure, Unit>> signUpCenter({
+    required BloodCenter center,
+  }) async => Left(ValidationFailure(message: 'disabled'));
 }

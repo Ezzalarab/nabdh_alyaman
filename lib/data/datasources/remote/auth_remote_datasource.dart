@@ -46,7 +46,19 @@ abstract class AuthRemoteDataSource {
 
   Future<void> verifyEmail({required String code});
 
-  /// `POST auth/claim/lookup` — يُرسل الرمز تلقائيًا إن لزم.
+  /// `POST auth/claim/identify` — login | claim | register.
+  Future<IdentifyResult> identify({required String identifier});
+
+  /// `POST auth/claim/start` — يرسل الرمز ويعيد القناع بلا بيانات شخصية.
+  Future<ClaimLookup> claimStart({required String identifier});
+
+  /// `POST auth/claim/verify` — يتحقق من الرمز ويعيد التوكن والبيانات.
+  Future<ClaimVerified> claimVerify({
+    required String identifier,
+    required String code,
+  });
+
+  /// `POST auth/claim/lookup` (قديم) — يُرسل الرمز تلقائيًا إن لزم.
   Future<ClaimLookup> claimLookup({required String identifier});
 
   /// `POST auth/claim/send-code` — إعادة إرسال الرمز.
@@ -231,6 +243,48 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         ApiEndpoints.authEmailVerify,
         data: {'code': code.trim()},
       );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<IdentifyResult> identify({required String identifier}) async {
+    try {
+      final res = await _api.post<dynamic>(
+        ApiEndpoints.authIdentify,
+        data: {'identifier': identifier},
+      );
+      return identifyResultFromJson(res.data) ?? (throw WrongDataFailure());
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<ClaimLookup> claimStart({required String identifier}) async {
+    try {
+      final res = await _api.post<dynamic>(
+        ApiEndpoints.authClaimStart,
+        data: {'identifier': identifier},
+      );
+      return claimStartFromJson(res.data);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<ClaimVerified> claimVerify({
+    required String identifier,
+    required String code,
+  }) async {
+    try {
+      final res = await _api.post<dynamic>(
+        ApiEndpoints.authClaimVerify,
+        data: {'identifier': identifier, 'code': code},
+      );
+      return claimVerifiedFromJson(res.data) ?? (throw WrongDataFailure());
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }
