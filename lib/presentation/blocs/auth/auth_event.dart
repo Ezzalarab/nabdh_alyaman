@@ -93,3 +93,12 @@ class AuthVerifyEmailSubmitted extends AuthEvent {
 
 /// From [SessionLifecycle] when refresh fails after 401.
 class AuthSessionExpired extends AuthEvent {}
+
+/// A claim finished on the claim screen — adopt the new session globally.
+class AuthClaimCompleted extends AuthEvent {
+  AuthClaimCompleted(this.session);
+  final AuthenticatedSession session;
+
+  @override
+  List<Object?> get props => [session];
+}

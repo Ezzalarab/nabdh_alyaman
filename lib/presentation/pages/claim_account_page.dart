@@ -1,0 +1,579 @@
+import 'package:email_validator/email_validator.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+
+import '../../core/digits.dart';
+import '../../core/utils.dart';
+import '../../di.dart' as di;
+import '../../domain/entities/blood_types.dart';
+import '../../domain/entities/claim.dart';
+import '../auth/auth_navigation.dart';
+import '../blocs/auth/auth_bloc.dart';
+import '../blocs/auth/auth_event.dart';
+import '../blocs/auth/auth_state.dart';
+import '../blocs/claim/claim_bloc.dart';
+import '../blocs/claim/claim_event.dart';
+import '../blocs/claim/claim_state.dart';
+import '../resources/color_manageer.dart';
+import '../resources/constatns.dart';
+import '../widgets/common/loading_widget.dart';
+import '../widgets/forms/my_button.dart';
+import '../widgets/locations/state_district_picker.dart';
+import 'forgot_password_page.dart';
+import 'sign_up_page.dart';
+
+const claimTitle = 'لدينا بياناتك كمتبرع، راجعها وأكملها';
+
+/// استعادة حساب متبرع مستورَد: يراجع بياناته المحفوظة ويعدّلها ويضع كلمة مرور
+/// ثم يدخل مباشرة.
+class ClaimAccountPage extends StatelessWidget {
+  const ClaimAccountPage({super.key, this.initialIdentifier, this.bloc});
+
+  static const routeName = '/claim-account';
+
+  /// رقم أو بريد معروف مسبقًا (من تسجيل الدخول)؛ يُبحث عنه فورًا.
+  final String? initialIdentifier;
+
+  /// للاختبارات؛ الافتراضي من حاوية الاعتماديات.
+  final ClaimBloc? bloc;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<ClaimBloc>(
+      create: (_) => bloc ?? di.gi<ClaimBloc>(),
+      child: _ClaimView(initialIdentifier: initialIdentifier),
+    );
+  }
+}
+
+class _ClaimView extends StatefulWidget {
+  const _ClaimView({this.initialIdentifier});
+  final String? initialIdentifier;
+
+  @override
+  State<_ClaimView> createState() => _ClaimViewState();
+}
+
+class _ClaimViewState extends State<_ClaimView> {
+  final _idKey = GlobalKey<FormState>();
+  final _idController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialIdentifier?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      _idController.text = initial;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<ClaimBloc>().add(ClaimLookupRequested(initial));
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _idController.dispose();
+    super.dispose();
+  }
+
+  void _lookup() {
+    FocusScope.of(context).unfocus();
+    if (_idKey.currentState?.validate() ?? false) {
+      context.read<ClaimBloc>().add(
+        ClaimLookupRequested(_idController.text.trim()),
+      );
+    }
+  }
+
+  void _onClaimState(BuildContext context, ClaimState state) {
+    if (state is ClaimMessage) {
+      if (state.isError) {
+        Utils.showFalureSnackBar(context: context, msg: state.message);
+      } else {
+        Utils.showSuccessSnackBar(context: context, msg: state.message);
+      }
+    } else if (state is ClaimSuccess) {
+      // الجلسة محفوظة؛ نُعلم الحالة العامة فيتولى المستمع أدناه التنقّل.
+      context.read<AuthBloc>().add(AuthClaimCompleted(state.session));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: ColorManager.primaryBg,
+      appBar: AppBar(
+        backgroundColor: ColorManager.primaryBg,
+        title: const Text('استعادة حساب المتبرع'),
+      ),
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<ClaimBloc, ClaimState>(listener: _onClaimState),
+          BlocListener<AuthBloc, AuthState>(
+            listener: (context, state) {
+              if (state is AuthAuthenticated ||
+                  state is AuthNeedsEmailCompletion) {
+                Utils.showSuccessSnackBar(
+                  context: context,
+                  msg: 'تم استعادة حسابك وتسجيل دخولك',
+                );
+                listenForAuthNavigation(context, state);
+              }
+            },
+          ),
+        ],
+        child: BlocBuilder<ClaimBloc, ClaimState>(
+          builder: (context, state) {
+            final busy =
+                state is ClaimLookingUp ||
+                state is ClaimSubmitting ||
+                state is ClaimSuccess;
+            return ModalProgressHUD(
+              inAsyncCall: busy,
+              progressIndicator: const LoadingWidget(),
+              child: switch (state) {
+                ClaimReady() => _ClaimForm(
+                  key: ValueKey(state.identifier),
+                  ready: state,
+                ),
+                ClaimNotClaimable() => _NotClaimable(
+                  identifier: state.identifier,
+                  idController: _idController,
+                  idKey: _idKey,
+                  onLookup: _lookup,
+                ),
+                _ => _IdentifierStep(
+                  idKey: _idKey,
+                  controller: _idController,
+                  onLookup: _lookup,
+                ),
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _IdentifierStep extends StatelessWidget {
+  const _IdentifierStep({
+    required this.idKey,
+    required this.controller,
+    required this.onLookup,
+    this.header,
+  });
+
+  final GlobalKey<FormState> idKey;
+  final TextEditingController controller;
+  final VoidCallback onLookup;
+  final Widget? header;
+
+  static String? validate(String? v) {
+    final s = toAsciiDigits(v?.trim() ?? '');
+    if (s.isEmpty) return 'أدخل رقم هاتفك أو بريدك الإلكتروني';
+    final digits = s.replaceAll(RegExp(r'[^\d]'), '');
+    final isPhone =
+        digits.length == 9 && digits.startsWith('7') ||
+        digits.length == 10 && digits.startsWith('07') ||
+        digits.length == 12 && digits.startsWith('967');
+    if (EmailValidator.validate(s) || isPhone) return null;
+    return 'تأكد من صحة رقم الهاتف أو البريد الإلكتروني';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Form(
+        key: idKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?header,
+            Text(
+              'هل سبق أن سُجّلت كمتبرع (من قائمة مستشفى أو من النسخة القديمة من التطبيق)؟',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'أدخل رقم هاتفك أو بريدك لنعرض لك بياناتك المحفوظة لتراجعها وتكمل حسابك.',
+            ),
+            const SizedBox(height: 20),
+            TextFormField(
+              key: const Key('claim_identifier'),
+              controller: controller,
+              keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.center,
+              validator: _IdentifierStep.validate,
+              decoration: const InputDecoration(
+                labelText: 'رقم الهاتف أو البريد الإلكتروني',
+                border: OutlineInputBorder(),
+                filled: true,
+                fillColor: ColorManager.white,
+              ),
+            ),
+            const SizedBox(height: 20),
+            MyButton(
+              title: 'بحث عن بياناتي',
+              color: Theme.of(context).primaryColor,
+              onPressed: onLookup,
+              minWidth: 300,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NotClaimable extends StatelessWidget {
+  const _NotClaimable({
+    required this.identifier,
+    required this.idController,
+    required this.idKey,
+    required this.onLookup,
+  });
+
+  final String identifier;
+  final TextEditingController idController;
+  final GlobalKey<FormState> idKey;
+  final VoidCallback onLookup;
+
+  @override
+  Widget build(BuildContext context) {
+    return _IdentifierStep(
+      idKey: idKey,
+      controller: idController,
+      onLookup: onLookup,
+      header: Container(
+        key: const Key('claim_not_found'),
+        margin: const EdgeInsets.only(bottom: 20),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.amber.shade50,
+          border: Border.all(color: Colors.amber.shade700),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'لم نجد بيانات متبرع قابلة للاستعادة بهذا الرقم. إن كان لديك حساب فسجّل الدخول، أو استعد كلمة المرور، أو أنشئ حسابًا جديدًا.',
+            ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          ForgotPasswordPage(initialIdentifier: identifier),
+                    ),
+                  ),
+                  child: const Text('نسيت كلمة المرور'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const SignUpPage()),
+                  ),
+                  child: const Text('إنشاء حساب جديد'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClaimForm extends StatefulWidget {
+  const _ClaimForm({super.key, required this.ready});
+  final ClaimReady ready;
+
+  @override
+  State<_ClaimForm> createState() => _ClaimFormState();
+}
+
+class _ClaimFormState extends State<_ClaimForm> {
+  static const _genders = [('MALE', 'ذكر'), ('FEMALE', 'أنثى')];
+
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _code;
+  late final TextEditingController _name;
+  late final TextEditingController _locality;
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+
+  String? _bloodType;
+  String? _gender;
+  int? _stateId;
+  int? _districtId;
+  DateTime? _birthDate;
+  bool _hidePassword = true;
+
+  ClaimLookup get _lookup => widget.ready.lookup;
+  ClaimPrefill get _prefill => _lookup.prefill!;
+
+  /// بريد السجل محفوظ لدينا (الرمز يصل إليه)، فلا نطلبه من جديد.
+  bool get _hasEmailOnRecord => _lookup.verification == ClaimVerification.email;
+
+  @override
+  void initState() {
+    super.initState();
+    _code = TextEditingController();
+    _name = TextEditingController(text: _prefill.fullName);
+    _locality = TextEditingController(text: _prefill.localityText ?? '');
+    _bloodType = BloodTypes.bloodTypes.contains(_prefill.bloodType)
+        ? _prefill.bloodType
+        : null;
+    _gender = _genders.any((g) => g.$1 == _prefill.gender)
+        ? _prefill.gender
+        : null;
+    _stateId = _prefill.stateId;
+    _districtId = _prefill.districtId;
+    _birthDate = _prefill.birthDate;
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_code, _name, _locality, _email, _password, _confirm]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(now.year - 25),
+      firstDate: DateTime(now.year - 80),
+      lastDate: DateTime(now.year - 16, now.month, now.day),
+    );
+    if (picked != null && mounted) setState(() => _birthDate = picked);
+  }
+
+  static String _fmt(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_stateId == null || _districtId == null) {
+      Utils.showFalureSnackBar(
+        context: context,
+        msg: 'يُرجى اختيار المحافظة والمديرية',
+      );
+      return;
+    }
+    final email = toAsciiDigits(_email.text.trim());
+    context.read<ClaimBloc>().add(
+      ClaimSubmitted(
+        ClaimCompleteParams(
+          identifier: widget.ready.identifier,
+          code: _lookup.needsCode ? toAsciiDigits(_code.text.trim()) : null,
+          password: _password.text,
+          email: _hasEmailOnRecord || email.isEmpty ? null : email,
+          fullName: _name.text.trim(),
+          bloodType: _bloodType!,
+          gender: _gender!,
+          stateId: _stateId,
+          districtId: _districtId,
+          locationId: _districtId,
+          localityText: _locality.text,
+          birthDate: _birthDate,
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _dec(String label) => InputDecoration(
+    labelText: label,
+    border: const OutlineInputBorder(),
+    filled: true,
+    fillColor: ColorManager.white,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const gap = SizedBox(height: 14);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              claimTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'هذه البيانات محفوظة لدينا. عدّل ما تغيّر، ثم اختر كلمة مرور لتدخل مباشرة. تبرعاتك السابقة تبقى كما هي.',
+            ),
+            gap,
+            if (_lookup.needsCode) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'أرسلنا رمز تحقق إلى ${_lookup.masked ?? 'بياناتك المسجّلة'}',
+                  key: const Key('claim_code_notice'),
+                ),
+              ),
+              gap,
+              TextFormField(
+                key: const Key('claim_code'),
+                controller: _code,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                maxLength: 6,
+                decoration: _dec('رمز التحقق (6 أرقام)'),
+                validator: (v) =>
+                    RegExp(r'^\d{6}$').hasMatch(toAsciiDigits(v?.trim() ?? ''))
+                    ? null
+                    : 'أدخل الرمز المكوّن من 6 أرقام',
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () =>
+                      context.read<ClaimBloc>().add(ClaimCodeResendRequested()),
+                  child: const Text('إعادة إرسال الرمز'),
+                ),
+              ),
+            ],
+            TextFormField(
+              key: const Key('claim_name'),
+              controller: _name,
+              decoration: _dec('الاسم الكامل'),
+              validator: (v) =>
+                  (v?.trim().isEmpty ?? true) ? 'أدخل اسمك' : null,
+            ),
+            gap,
+            DropdownButtonFormField<String>(
+              key: const Key('claim_blood'),
+              // ignore: deprecated_member_use
+              value: _bloodType,
+              decoration: _dec('فصيلة الدم'),
+              items: [
+                for (final b in BloodTypes.bloodTypes)
+                  DropdownMenuItem(value: b, child: Text(b)),
+              ],
+              onChanged: (v) => setState(() => _bloodType = v),
+              validator: (v) => v == null ? 'اختر فصيلة الدم' : null,
+            ),
+            gap,
+            DropdownButtonFormField<String>(
+              key: const Key('claim_gender'),
+              // ignore: deprecated_member_use
+              value: _gender,
+              decoration: _dec('الجنس'),
+              items: [
+                for (final g in _genders)
+                  DropdownMenuItem(value: g.$1, child: Text(g.$2)),
+              ],
+              onChanged: (v) => setState(() => _gender = v),
+              validator: (v) => v == null ? 'اختر الجنس' : null,
+            ),
+            gap,
+            StateDistrictPicker(
+              initialStateId: _stateId,
+              initialDistrictId: _districtId,
+              onStateChanged: (v) => _stateId = v,
+              onDistrictChanged: (v) => _districtId = v,
+            ),
+            gap,
+            TextFormField(
+              key: const Key('claim_locality'),
+              controller: _locality,
+              decoration: _dec('الحي / المنطقة (اختياري)'),
+            ),
+            gap,
+            InkWell(
+              onTap: _pickBirthDate,
+              child: InputDecorator(
+                decoration: _dec('تاريخ الميلاد (اختياري)'),
+                child: Text(
+                  _birthDate == null ? 'اختر التاريخ' : _fmt(_birthDate!),
+                ),
+              ),
+            ),
+            gap,
+            if (!_hasEmailOnRecord) ...[
+              TextFormField(
+                key: const Key('claim_email'),
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.center,
+                decoration: _dec('البريد الإلكتروني'),
+                validator: (v) {
+                  final s = v?.trim() ?? '';
+                  if (s.isEmpty) {
+                    return 'البريد الإلكتروني مطلوب لاستعادة حسابك';
+                  }
+                  return EmailValidator.validate(s)
+                      ? null
+                      : 'صيغة البريد الإلكتروني غير صحيحة';
+                },
+              ),
+              gap,
+            ],
+            TextFormField(
+              key: const Key('claim_password'),
+              controller: _password,
+              obscureText: _hidePassword,
+              textAlign: TextAlign.center,
+              decoration: _dec('كلمة المرور الجديدة').copyWith(
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _hidePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () =>
+                      setState(() => _hidePassword = !_hidePassword),
+                ),
+              ),
+              validator: (v) => (v == null || v.length < minCharsOfPassword)
+                  ? 'كلمة المرور $minCharsOfPassword أحرف على الأقل'
+                  : null,
+            ),
+            gap,
+            TextFormField(
+              key: const Key('claim_confirm'),
+              controller: _confirm,
+              obscureText: _hidePassword,
+              textAlign: TextAlign.center,
+              decoration: _dec('تأكيد كلمة المرور'),
+              validator: (v) =>
+                  v == _password.text ? null : 'كلمتا المرور غير متطابقتين',
+            ),
+            const SizedBox(height: 22),
+            MyButton(
+              title: 'إكمال وتسجيل الدخول',
+              color: theme.primaryColor,
+              onPressed: _submit,
+              minWidth: 300,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

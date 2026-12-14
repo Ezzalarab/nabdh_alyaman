@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../core/error/failures.dart';
 import '../entities/auth_session.dart';
+import '../entities/claim.dart';
 import '../entities/donor_registration_params.dart';
 import '../entities/blood_center.dart';
 
@@ -41,6 +42,18 @@ abstract class AuthRepo {
   Future<Either<Failure, AuthenticatedSession>> verifyEmail({
     required String code,
   });
+
+  /// يبحث عن سجل متبرع قابل للمطالبة؛ `claimable:false` ليس خطأ.
+  Future<Either<Failure, ClaimLookup>> claimLookup({
+    required String identifier,
+  });
+
+  Future<Either<Failure, Unit>> claimSendCode({required String identifier});
+
+  /// يكمل المطالبة ويحفظ الجلسة (الدخول مباشرة).
+  Future<Either<Failure, AuthenticatedSession>> claimComplete(
+    ClaimCompleteParams params,
+  );
 
   Future<Either<Failure, Unit>> registerDeviceIfPossible();
 

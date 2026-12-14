@@ -185,4 +185,70 @@ void main() {
           .having((s) => s is AuthSessionEnded, 'is session ended', false),
     ],
   );
+
+  blocTest<AuthBloc, AuthState>(
+    'login ACCOUNT_CLAIMABLE opens the claim flow for that identifier',
+    build: buildBloc,
+    act: (bloc) => bloc.add(
+      AuthLoginSubmitted(identifier: '771234567', password: 'secret'),
+    ),
+    expect: () => [
+      AuthLoading(),
+      AuthClaimRequired(
+        identifier: '967771234567',
+        message: 'لدينا بياناتك كمتبرع.',
+        claim: 'register',
+      ),
+      AuthUnauthenticated(),
+    ],
+    setUp: () {
+      authRepo.loginResult = Left(
+        ForbiddenFailure(
+          apiCode: 'ACCOUNT_CLAIMABLE',
+          claim: 'register',
+          message: 'لدينا بياناتك كمتبرع.',
+        ),
+      );
+    },
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'register 409 ACCOUNT_CLAIMABLE opens the claim flow with the phone',
+    build: buildBloc,
+    act: (bloc) => bloc.add(
+      AuthRegisterDonorSubmitted(
+        const DonorRegistrationParams(
+          fullName: 'Test',
+          phone: '967771234567',
+          email: 'test@example.com',
+          password: 'secret12',
+          bloodType: 'O+',
+          gender: 'MALE',
+          stateId: 1,
+          districtId: 1,
+          locationId: 1,
+        ),
+      ),
+    ),
+    expect: () => [
+      AuthLoading(),
+      isA<AuthClaimRequired>()
+          .having((s) => s.identifier, 'identifier', '967771234567')
+          .having((s) => s.claim, 'claim', 'forgot_password'),
+      AuthUnauthenticated(),
+    ],
+    setUp: () {
+      authRepo.registerResult = Left(
+        ConflictFailure(apiCode: 'ACCOUNT_CLAIMABLE', claim: 'forgot_password'),
+      );
+    },
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'AuthClaimCompleted adopts the claimed session',
+    build: buildBloc,
+    act: (bloc) => bloc.add(AuthClaimCompleted(session)),
+    wait: const Duration(milliseconds: 100),
+    expect: () => [AuthAuthenticated(session)],
+  );
 }

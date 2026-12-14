@@ -22,7 +22,10 @@ import 'sign_in_page.dart';
 enum _ForgotStep { identifier, otp, newPassword }
 
 class ForgotPasswordPage extends StatefulWidget {
-  const ForgotPasswordPage({super.key});
+  const ForgotPasswordPage({super.key, this.initialIdentifier});
+
+  /// Pre-fills the identifier (e.g. when coming from the claim screen).
+  final String? initialIdentifier;
 
   static const String routeName = '/forgot-password';
 
@@ -46,6 +49,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   bool _passwordVisible = true;
   bool _confirmVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _identifierController.text = widget.initialIdentifier ?? '';
+  }
 
   @override
   void dispose() {

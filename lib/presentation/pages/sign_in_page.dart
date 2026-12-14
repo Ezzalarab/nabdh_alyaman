@@ -20,6 +20,7 @@ import '../resources/values_manager.dart';
 import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
+import 'claim_account_page.dart';
 import 'forgot_password_page.dart';
 import 'home_page.dart';
 import 'sign_up_page.dart';
@@ -97,6 +98,14 @@ class _SignInPageState extends State<SignInPage> {
     );
   }
 
+  void _openClaim([String? identifier]) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ClaimAccountPage(initialIdentifier: identifier),
+      ),
+    );
+  }
+
   void _moveToSignUp() {
     Navigator.push(
       context,
@@ -130,6 +139,8 @@ class _SignInPageState extends State<SignInPage> {
                 msg: AppStrings.signInSuccessMessage,
               );
               listenForAuthNavigation(context, state);
+            } else if (state is AuthClaimRequired) {
+              _openClaim(state.identifier);
             } else if (state is AuthFailure) {
               if (state.needsForgotPasswordRedirect) {
                 AwesomeDialog(
@@ -209,6 +220,11 @@ class _SignInPageState extends State<SignInPage> {
                               fontFamily: FontConstants.fontFamily,
                               fontWeight: FontWeight.bold,
                             ),
+                          ),
+                          TextButton(
+                            key: const Key('open_claim_button'),
+                            onPressed: _openClaim,
+                            child: const Text('سبق أن سُجّلت كمتبرع؟ استعد حسابك'),
                           ),
                           TextButton(
                             onPressed: () => _leaveSignIn(context),

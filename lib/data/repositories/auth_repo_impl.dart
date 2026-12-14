@@ -9,6 +9,7 @@ import '../../data/datasources/remote/auth_remote_datasource.dart';
 import '../../data/models/auth_tokens_result.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/blood_center.dart';
+import '../../domain/entities/claim.dart';
 import '../../domain/entities/donor_registration_params.dart';
 import '../../domain/repositories/auth_repo.dart';
 
@@ -206,6 +207,34 @@ class AuthRepositoryImpl implements AuthRepo {
       final updated = current.copyWith(emailVerified: true);
       await _persistSessionMeta(updated);
       return updated;
+    });
+  }
+
+  @override
+  Future<Either<Failure, ClaimLookup>> claimLookup({
+    required String identifier,
+  }) async {
+    return _online(() => _remote.claimLookup(identifier: identifier));
+  }
+
+  @override
+  Future<Either<Failure, Unit>> claimSendCode({
+    required String identifier,
+  }) async {
+    return _online(() async {
+      await _remote.claimSendCode(identifier: identifier);
+      return unit;
+    });
+  }
+
+  @override
+  Future<Either<Failure, AuthenticatedSession>> claimComplete(
+    ClaimCompleteParams params,
+  ) async {
+    return _online(() async {
+      final result = await _remote.claimComplete(params);
+      await _persistSession(result);
+      return result.session;
     });
   }
 

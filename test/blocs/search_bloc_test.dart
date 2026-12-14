@@ -21,6 +21,16 @@ class FakeSearchRepo implements SearchRepo {
   }) async =>
       donorsResult ?? const Right([]);
 
+  Either<Failure, bool>? reportResult;
+
+  @override
+  Future<Either<Failure, bool>> reportDonor({
+    required String donorId,
+    required String reason,
+    String? details,
+  }) async =>
+      reportResult ?? const Right(false);
+
   @override
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,

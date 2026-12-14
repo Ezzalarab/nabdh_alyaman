@@ -16,6 +16,9 @@ class ApiEndpoints {
   static const authProfileEmail = '/auth/profile/email';
   static const authEmailSendVerification = '/auth/email/send-verification';
   static const authEmailVerify = '/auth/email/verify';
+  static const authClaimLookup = '/auth/claim/lookup';
+  static const authClaimSendCode = '/auth/claim/send-code';
+  static const authClaimComplete = '/auth/claim/complete';
 
   static String locationsDistricts(int stateId) =>
       '/locations/$stateId/districts';
@@ -29,6 +32,9 @@ class ApiEndpoints {
   static const filesUpload = '/files/upload';
 
   static String fileById(int fileId) => '/files/$fileId';
+
+  /// POST `{ reason, details? }` — بلاغ عن متبرع (مستخدم مسجّل).
+  static String donorReport(String id) => '/donors/$id/report';
 
   static const donorSearch = '/donor-search';
   static const donorSearchManual = '/donor-search/manual';

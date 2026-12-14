@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:nabdh_alyaman/core/error/failures.dart';
 import 'package:nabdh_alyaman/domain/entities/auth_session.dart';
 import 'package:nabdh_alyaman/domain/entities/blood_center.dart';
+import 'package:nabdh_alyaman/domain/entities/claim.dart';
 import 'package:nabdh_alyaman/domain/entities/donor_registration_params.dart';
 import 'package:nabdh_alyaman/domain/repositories/auth_repo.dart';
 
@@ -96,6 +97,38 @@ class FakeAuthRepo implements AuthRepo {
             emailVerified: true,
           ),
         );
+  }
+
+  Either<Failure, ClaimLookup>? claimLookupResult;
+  Either<Failure, Unit>? claimSendCodeResult;
+  Either<Failure, AuthenticatedSession>? claimCompleteResult;
+  final claimLookupCalls = <String>[];
+  final claimSendCodeCalls = <String>[];
+  final claimCompleteCalls = <ClaimCompleteParams>[];
+
+  @override
+  Future<Either<Failure, ClaimLookup>> claimLookup({
+    required String identifier,
+  }) async {
+    claimLookupCalls.add(identifier);
+    return claimLookupResult ?? const Right(ClaimLookup.notClaimable());
+  }
+
+  @override
+  Future<Either<Failure, Unit>> claimSendCode({
+    required String identifier,
+  }) async {
+    claimSendCodeCalls.add(identifier);
+    return claimSendCodeResult ?? const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, AuthenticatedSession>> claimComplete(
+    ClaimCompleteParams params,
+  ) async {
+    claimCompleteCalls.add(params);
+    return claimCompleteResult ??
+        const Right(AuthenticatedSession(userId: '9', role: 'DONOR'));
   }
 
   @override

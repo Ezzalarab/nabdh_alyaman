@@ -11,6 +11,7 @@ class DonorSearchResult {
     this.lat,
     this.lon,
     this.districtLabel,
+    this.phoneHiddenReason,
   });
 
   final String userId;
@@ -22,6 +23,9 @@ class DonorSearchResult {
   final double? lat;
   final double? lon;
   final String? districtLabel;
+
+  /// `DAILY_LIMIT` | `RESTRICTED` — فقط حين يُخفى الرقم بسبب حماية الخادم.
+  final String? phoneHiddenReason;
 
   factory DonorSearchResult.fromJson(Map<String, dynamic> json) {
     double? readDouble(dynamic v) {
@@ -40,7 +44,13 @@ class DonorSearchResult {
       lat: readDouble(json['lat']),
       lon: readDouble(json['lon']),
       districtLabel: json['districtName']?.toString(),
+      phoneHiddenReason: _readReason(json['phoneHiddenReason']),
     );
+  }
+
+  static String? _readReason(dynamic v) {
+    final s = v?.toString().trim();
+    return (s == null || s.isEmpty) ? null : s;
   }
 
   Donor toDonor() {
@@ -64,6 +74,7 @@ class DonorSearchResult {
       isShownPhone: phone != null ? '1' : '0',
       isGpsOn: '1',
       token: '',
+      phoneHiddenReason: phone == null ? phoneHiddenReason : null,
     );
   }
 }

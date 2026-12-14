@@ -29,6 +29,8 @@ import 'data/datasources/remote/blood_request_remote_datasource.dart';
 import 'data/datasources/remote/notifications_remote_datasource.dart';
 import 'data/datasources/remote/search_remote_datasource.dart';
 import 'data/repositories/app_config_repository_impl.dart';
+import 'domain/usecases/report_donor_uc.dart';
+import 'presentation/blocs/claim/claim_bloc.dart';
 import 'data/repositories/auth_repo_impl.dart';
 import 'data/repositories/center_repository_impl.dart';
 import 'data/repositories/blood_request_repository_impl.dart';
@@ -133,6 +135,7 @@ Future<void> initApp() async {
     ),
   );
 
+  gi.registerFactory(() => ClaimBloc(authRepo: gi()));
   gi.registerLazySingleton<AuthBloc>(
     () => AuthBloc(
       authRepo: gi(),
@@ -149,6 +152,7 @@ Future<void> initApp() async {
   );
   gi.registerLazySingleton(() => SearchDonorsUC(searchRepository: gi()));
   gi.registerLazySingleton(() => SearchCentersUC(searchRepository: gi()));
+  gi.registerLazySingleton(() => ReportDonorUC(searchRepository: gi()));
   gi.registerLazySingleton(
     () => SearchBloc(
       searchDonorsUC: gi(),

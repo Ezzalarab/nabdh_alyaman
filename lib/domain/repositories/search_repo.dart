@@ -15,4 +15,11 @@ abstract class SearchRepo {
     required int stateId,
     required int districtId,
   });
+
+  /// بلاغ عن متبرع. `Right(true)` إن كان المستخدم قد أبلغ عنه سابقًا.
+  Future<Either<Failure, bool>> reportDonor({
+    required String donorId,
+    required String reason,
+    String? details,
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../../core/error/failures.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception_mapper.dart';
@@ -29,6 +30,13 @@ abstract class SearchRemoteDataSource {
     int? districtId,
     double? lat,
     double? lon,
+  });
+
+  /// `POST /donors/:id/report`. يعيد `true` إن كان المستخدم قد أبلغ سابقًا.
+  Future<bool> reportDonor({
+    required String donorId,
+    required String reason,
+    String? details,
   });
 }
 
@@ -103,6 +111,31 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
       );
       final list = _extractList(res.data);
       return list.map(DonorSearchResult.fromJson).toList(growable: false);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<bool> reportDonor({
+    required String donorId,
+    required String reason,
+    String? details,
+  }) async {
+    try {
+      final trimmed = details?.trim();
+      final res = await _api.post<dynamic>(
+        ApiEndpoints.donorReport(donorId),
+        data: {
+          'reason': reason,
+          if (trimmed != null && trimmed.isNotEmpty) 'details': trimmed,
+        },
+      );
+      if (res.statusCode != 200 && res.statusCode != 201) {
+        throw WrongDataFailure();
+      }
+      final data = res.data;
+      return data is Map && data['alreadyReported'] == true;
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

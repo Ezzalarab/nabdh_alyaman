@@ -20,6 +20,10 @@ String? normalizeAuthIdentifier(String raw) {
   if (digitsOnly.length == 9 && digitsOnly.startsWith('7')) {
     return '967$digitsOnly';
   }
+  // Local form 07xxxxxxxx (10 digits with the trunk prefix)
+  if (digitsOnly.length == 10 && digitsOnly.startsWith('07')) {
+    return '967${digitsOnly.substring(1)}';
+  }
   if (digitsOnly.length == 9 && trimmed.startsWith('0')) {
     return '967${digitsOnly.substring(1)}';
   }
