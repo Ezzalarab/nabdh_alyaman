@@ -5,23 +5,27 @@ abstract class SearchState {
 }
 
 class SearchInitial extends SearchState {
-  const SearchInitial({this.bloodType, this.stateId, this.districtId});
+  const SearchInitial({
+    this.bloodType,
+    this.stateId,
+    this.districtIds = const [],
+  });
 
   final String? bloodType;
   final int? stateId;
-  final int? districtId;
+  final List<int> districtIds;
 }
 
 class SearchLoading extends SearchState {
   const SearchLoading({
     required this.bloodType,
     required this.stateId,
-    required this.districtId,
+    required this.districtIds,
   });
 
   final String bloodType;
   final int stateId;
-  final int districtId;
+  final List<int> districtIds;
 }
 
 class SearchSuccess extends SearchState {
@@ -32,7 +36,7 @@ class SearchSuccess extends SearchState {
     required this.selectedTabIndex,
     required this.bloodType,
     required this.stateId,
-    required this.districtId,
+    required this.districtIds,
   });
 
   final List<Donor> donors;
@@ -41,7 +45,7 @@ class SearchSuccess extends SearchState {
   final int selectedTabIndex;
   final String bloodType;
   final int stateId;
-  final int districtId;
+  final List<int> districtIds;
 
   SearchSuccess copyWith({
     List<Donor>? donors,
@@ -50,7 +54,7 @@ class SearchSuccess extends SearchState {
     int? selectedTabIndex,
     String? bloodType,
     int? stateId,
-    int? districtId,
+    List<int>? districtIds,
   }) {
     return SearchSuccess(
       donors: donors ?? this.donors,
@@ -59,7 +63,7 @@ class SearchSuccess extends SearchState {
       selectedTabIndex: selectedTabIndex ?? this.selectedTabIndex,
       bloodType: bloodType ?? this.bloodType,
       stateId: stateId ?? this.stateId,
-      districtId: districtId ?? this.districtId,
+      districtIds: districtIds ?? this.districtIds,
     );
   }
 }
@@ -69,11 +73,11 @@ class SearchFailure extends SearchState {
     required this.error,
     this.bloodType,
     this.stateId,
-    this.districtId,
+    this.districtIds = const [],
   });
 
   final String error;
   final String? bloodType;
   final int? stateId;
-  final int? districtId;
+  final List<int> districtIds;
 }

@@ -4,8 +4,7 @@ import '../../../core/error/failures.dart';
 import '../../../di.dart' as di;
 import '../../../domain/usecases/report_donor_uc.dart';
 
-const donorReportSuccessMessage =
-    'تم إرسال البلاغ، شكرًا لك. سيراجعه فريقنا.';
+const donorReportSuccessMessage = 'تم إرسال البلاغ، شكرًا لك. سيراجعه فريقنا.';
 const donorReportAlreadyMessage = 'سبق أن أبلغت عن هذا المتبرع، شكرًا لك.';
 
 /// يفتح ورقة البلاغ عن متبرع. يجب أن يكون المستخدم مسجّلًا (يتحقق المستدعي).

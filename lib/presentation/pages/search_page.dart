@@ -1,29 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../di.dart' as di;
 
 import '../../presentation/resources/color_manageer.dart';
-import '../blocs/auth/auth_bloc.dart';
-import '../blocs/auth/auth_state.dart';
 import '../blocs/search/search_bloc.dart';
 import '../widgets/search/search_options.dart';
 import '../widgets/search/search_result.dart';
-import 'blood_request/create_blood_request_page.dart';
+import 'blood_request/distress_intro_page.dart';
 import 'search_map_page.dart';
-import 'sign_in_page.dart';
 
 class _SearchFilters {
-  const _SearchFilters({this.bloodType, this.stateId, this.districtId});
+  const _SearchFilters({
+    this.bloodType,
+    this.stateId,
+    this.districtIds = const [],
+  });
 
   final String? bloodType;
   final int? stateId;
-  final int? districtId;
+  final List<int> districtIds;
 
   bool get isComplete =>
-      bloodType != null &&
-      bloodType!.isNotEmpty &&
-      stateId != null &&
-      districtId != null;
+      bloodType != null && bloodType!.isNotEmpty && stateId != null;
 }
 
 _SearchFilters _resolveSearchFilters(SearchState state) {
@@ -31,28 +32,28 @@ _SearchFilters _resolveSearchFilters(SearchState state) {
     return _SearchFilters(
       bloodType: state.bloodType,
       stateId: state.stateId,
-      districtId: state.districtId,
+      districtIds: state.districtIds,
     );
   }
   if (state is SearchLoading) {
     return _SearchFilters(
       bloodType: state.bloodType,
       stateId: state.stateId,
-      districtId: state.districtId,
+      districtIds: state.districtIds,
     );
   }
   if (state is SearchSuccess) {
     return _SearchFilters(
       bloodType: state.bloodType,
       stateId: state.stateId,
-      districtId: state.districtId,
+      districtIds: state.districtIds,
     );
   }
   if (state is SearchFailure) {
     return _SearchFilters(
       bloodType: state.bloodType,
       stateId: state.stateId,
-      districtId: state.districtId,
+      districtIds: state.districtIds,
     );
   }
   return const _SearchFilters();
@@ -70,10 +71,34 @@ class _SearchPageState extends State<SearchPage> {
   bool _pendingMapOpen = false;
 
   static const _filtersRequiredMessage =
-      'حدّد المحافظة والمديرية وفصيلة الدم لعرض الخريطة';
+      'حدّد المحافظة وفصيلة الدم لعرض الخريطة';
 
-  void _openMap(SearchSuccess state) {
-    Navigator.push<void>(
+  static const _mapHintSeenKey = 'hint.searchMap.seen';
+
+  /// One-time explanation the first time the map is opened.
+  Future<void> _openMap(SearchSuccess state) async {
+    final prefs = di.gi<SharedPreferences>();
+    if (prefs.getBool(_mapHintSeenKey) != true) {
+      await prefs.setBool(_mapHintSeenKey, true);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('خريطة المتبرعين'),
+          content: const Text(
+            'تعرض الخريطة المتبرعين المناسبين لفصيلة الدم المختارة في المحافظة، لتعرف أقربهم إليك وتتواصل معهم مباشرة.',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('فهمت'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+    }
+    await Navigator.push<void>(
       context,
       MaterialPageRoute<void>(
         builder: (_) => SearchMapPage(
@@ -107,47 +132,12 @@ class _SearchPageState extends State<SearchPage> {
       SearchRequested(
         bloodType: filters.bloodType,
         stateId: filters.stateId,
-        districtId: filters.districtId,
+        districtIds: filters.districtIds,
       ),
     );
   }
 
-  Future<void> _onDistressPressed() async {
-    final session = context.read<AuthBloc>().state;
-    if (session is AuthAuthenticated) {
-      await Navigator.push<void>(
-        context,
-        MaterialPageRoute<void>(builder: (_) => const CreateBloodRequestPage()),
-      );
-      return;
-    }
-
-    final proceed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('طلب استغاثة'),
-        content: const Text(
-          'لإرسال طلب استغاثة يلزم تسجيل الدخول. يمكنك البحث عن متبرعين فورًا بدون حساب.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('لاحقًا'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('تسجيل الدخول'),
-          ),
-        ],
-      ),
-    );
-    if (proceed == true && mounted) {
-      await Navigator.push<void>(
-        context,
-        MaterialPageRoute<void>(builder: (_) => const SignInPage()),
-      );
-    }
-  }
+  Future<void> _onDistressPressed() => startDistressFlow(context);
 
   @override
   Widget build(BuildContext context) {

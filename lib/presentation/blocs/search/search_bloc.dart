@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,9 +16,9 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   SearchBloc({
     required SearchDonorsUC searchDonorsUC,
     required SearchCentersUC searchCentersUC,
-  })  : _searchDonorsUC = searchDonorsUC,
-        _searchCentersUC = searchCentersUC,
-        super(const SearchInitial()) {
+  }) : _searchDonorsUC = searchDonorsUC,
+       _searchCentersUC = searchCentersUC,
+       super(const SearchInitial()) {
     on<SearchFiltersChanged>(_onFiltersChanged);
     on<SearchRequested>(_onSearchRequested);
     on<SearchTabChanged>(_onTabChanged);
@@ -31,23 +32,33 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   /// filters must not replace a newer one.
   int _requestId = 0;
 
-  void _onFiltersChanged(SearchFiltersChanged event, Emitter<SearchState> emit) {
-    final selected = (event.bloodType, event.stateId, event.districtId);
-    if (selected == _filtersOf(state)) return;
+  void _onFiltersChanged(
+    SearchFiltersChanged event,
+    Emitter<SearchState> emit,
+  ) {
+    final (bloodType, stateId, districtIds) = _filtersOf(state);
+    if (event.bloodType == bloodType &&
+        event.stateId == stateId &&
+        listEquals(event.districtIds, districtIds)) {
+      return;
+    }
     _requestId++;
-    emit(SearchInitial(
-      bloodType: event.bloodType,
-      stateId: event.stateId,
-      districtId: event.districtId,
-    ));
+    emit(
+      SearchInitial(
+        bloodType: event.bloodType,
+        stateId: event.stateId,
+        districtIds: event.districtIds,
+      ),
+    );
   }
 
-  static (String?, int?, int?) _filtersOf(SearchState state) => switch (state) {
-        SearchInitial s => (s.bloodType, s.stateId, s.districtId),
-        SearchLoading s => (s.bloodType, s.stateId, s.districtId),
-        SearchSuccess s => (s.bloodType, s.stateId, s.districtId),
-        SearchFailure s => (s.bloodType, s.stateId, s.districtId),
-        _ => (null, null, null),
+  static (String?, int?, List<int>) _filtersOf(SearchState state) =>
+      switch (state) {
+        SearchInitial s => (s.bloodType, s.stateId, s.districtIds),
+        SearchLoading s => (s.bloodType, s.stateId, s.districtIds),
+        SearchSuccess s => (s.bloodType, s.stateId, s.districtIds),
+        SearchFailure s => (s.bloodType, s.stateId, s.districtIds),
+        _ => (null, null, const <int>[]),
       };
 
   void _onReset(SearchResetRequested event, Emitter<SearchState> emit) {
@@ -61,66 +72,73 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   ) async {
     final bloodType = event.bloodType;
     final stateId = event.stateId;
-    final districtId = event.districtId;
+    final districtIds = event.districtIds;
     final requestId = ++_requestId;
-    if (bloodType == null ||
-        bloodType.isEmpty ||
-        stateId == null ||
-        districtId == null) {
-      emit(SearchFailure(
-        error: 'يجب تحديد الخيارات المطلوب البحث عنها',
-        bloodType: bloodType,
-        stateId: stateId,
-        districtId: districtId,
-      ));
+    if (bloodType == null || bloodType.isEmpty || stateId == null) {
+      emit(
+        SearchFailure(
+          error: 'يجب تحديد الخيارات المطلوب البحث عنها',
+          bloodType: bloodType,
+          stateId: stateId,
+          districtIds: districtIds,
+        ),
+      );
       return;
     }
 
-    emit(SearchLoading(
-      bloodType: bloodType,
-      stateId: stateId,
-      districtId: districtId,
-    ));
+    emit(
+      SearchLoading(
+        bloodType: bloodType,
+        stateId: stateId,
+        districtIds: districtIds,
+      ),
+    );
 
     final donorsResult = await _searchDonorsUC(
       bloodType: bloodType,
       stateId: stateId,
-      districtId: districtId,
+      districtIds: districtIds,
     );
     if (requestId != _requestId) return;
 
     await donorsResult.fold(
       (failure) async {
-        emit(SearchFailure(
-          error: getFailureMessage(failure),
-          bloodType: bloodType,
-          stateId: stateId,
-          districtId: districtId,
-        ));
+        emit(
+          SearchFailure(
+            error: getFailureMessage(failure),
+            bloodType: bloodType,
+            stateId: stateId,
+            districtIds: districtIds,
+          ),
+        );
       },
       (donors) async {
         final centersResult = await _searchCentersUC(
           stateId: stateId,
-          districtId: districtId,
+          districtIds: districtIds,
         );
         if (requestId != _requestId) return;
         centersResult.fold(
-          (failure) => emit(SearchFailure(
-                error: getFailureMessage(failure),
-                bloodType: bloodType,
-                stateId: stateId,
-                districtId: districtId,
-              )),
-          (centers) => emit(SearchSuccess(
-            donors: donors,
-            centers: centers,
-            stateDonors: donors,
-            // Open on the first compatible group that actually has donors.
-            selectedTabIndex: _firstTabWithDonors(bloodType, donors),
-            bloodType: bloodType,
-            stateId: stateId,
-            districtId: districtId,
-          )),
+          (failure) => emit(
+            SearchFailure(
+              error: getFailureMessage(failure),
+              bloodType: bloodType,
+              stateId: stateId,
+              districtIds: districtIds,
+            ),
+          ),
+          (centers) => emit(
+            SearchSuccess(
+              donors: donors,
+              centers: centers,
+              stateDonors: donors,
+              // Open on the first compatible group that actually has donors.
+              selectedTabIndex: _firstTabWithDonors(bloodType, donors),
+              bloodType: bloodType,
+              stateId: stateId,
+              districtIds: districtIds,
+            ),
+          ),
         );
       },
     );

@@ -7,16 +7,14 @@ import '../repositories/search_repo.dart';
 
 class SearchCentersUC {
   final SearchRepo searchRepository;
-  SearchCentersUC({
-    required this.searchRepository,
-  });
+  SearchCentersUC({required this.searchRepository});
   Future<Either<Failure, List<BloodCenter>>> call({
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   }) async {
     return searchRepository.searchCenters(
       stateId: stateId,
-      districtId: districtId,
+      districtIds: districtIds,
     );
   }
 }

@@ -15,8 +15,9 @@ class ResultTabs extends StatelessWidget {
     return BlocBuilder<SearchBloc, SearchState>(
       builder: (context, state) {
         if (state is SearchSuccess) {
-          final compatibleTypes =
-              BloodTypes.canReceiveFrom(bloodType: state.bloodType);
+          final compatibleTypes = BloodTypes.canReceiveFrom(
+            bloodType: state.bloodType,
+          );
           return Container(
             width: double.infinity,
             height: 75,
@@ -33,9 +34,7 @@ class ResultTabs extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        context
-                            .read<SearchBloc>()
-                            .add(SearchTabChanged(index));
+                        context.read<SearchBloc>().add(SearchTabChanged(index));
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
@@ -103,9 +102,7 @@ class ResultTabs extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Center(
-            child: Text('ستظهر هنا فصائل الدم المناسبة'),
-          ),
+          child: const Center(child: Text('ستظهر هنا فصائل الدم المناسبة')),
         );
       },
     );

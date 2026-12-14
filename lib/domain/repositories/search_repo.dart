@@ -8,12 +8,12 @@ abstract class SearchRepo {
   Future<Either<Failure, List<Donor>>> searchDonors({
     required String bloodType,
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   });
 
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   });
 
   /// بلاغ عن متبرع. `Right(true)` إن كان المستخدم قد أبلغ عنه سابقًا.

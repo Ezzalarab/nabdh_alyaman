@@ -46,8 +46,8 @@ class MyExpansionPanelList extends StatefulWidget {
     this.expandedHeaderPadding = _kPanelHeaderExpandedDefaultPadding,
     this.dividerColor,
     this.elevation = 2,
-  })  : _allowOnlyOnePanelOpen = false,
-        initialOpenPanelValue = null;
+  }) : _allowOnlyOnePanelOpen = false,
+       initialOpenPanelValue = null;
 
   /// Creates a radio expansion panel list widget.
   ///
@@ -118,12 +118,15 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
   void initState() {
     super.initState();
     if (widget._allowOnlyOnePanelOpen) {
-      assert(_allIdentifiersUnique(),
-          'All ExpansionPanelRadio identifier values must be unique.');
+      assert(
+        _allIdentifiersUnique(),
+        'All ExpansionPanelRadio identifier values must be unique.',
+      );
       if (widget.initialOpenPanelValue != null) {
         _currentOpenPanel = searchPanelByValue(
-            widget.children.cast<ExpansionPanelRadio>(),
-            widget.initialOpenPanelValue);
+          widget.children.cast<ExpansionPanelRadio>(),
+          widget.initialOpenPanelValue,
+        );
       }
     }
   }
@@ -132,13 +135,16 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
   void didUpdateWidget(covariant MyExpansionPanelList oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget._allowOnlyOnePanelOpen) {
-      assert(_allIdentifiersUnique(),
-          'All ExpansionPanelRadio identifier values must be unique.');
+      assert(
+        _allIdentifiersUnique(),
+        'All ExpansionPanelRadio identifier values must be unique.',
+      );
 
       if (!oldWidget._allowOnlyOnePanelOpen) {
         _currentOpenPanel = searchPanelByValue(
-            widget.children.cast<ExpansionPanelRadio>(),
-            widget.initialOpenPanelValue);
+          widget.children.cast<ExpansionPanelRadio>(),
+          widget.initialOpenPanelValue,
+        );
       }
     } else {
       _currentOpenPanel = null;
@@ -170,9 +176,11 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
       final ExpansionPanelRadio pressedChild =
           widget.children[index] as ExpansionPanelRadio;
 
-      for (int childIndex = 0;
-          childIndex < widget.children.length;
-          childIndex += 1) {
+      for (
+        int childIndex = 0;
+        childIndex < widget.children.length;
+        childIndex += 1
+      ) {
         final ExpansionPanelRadio child =
             widget.children[childIndex] as ExpansionPanelRadio;
         if (widget.expansionCallback != null &&
@@ -189,7 +197,9 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
   }
 
   ExpansionPanelRadio? searchPanelByValue(
-      List<ExpansionPanelRadio> panels, Object? value) {
+    List<ExpansionPanelRadio> panels,
+    Object? value,
+  ) {
     for (final ExpansionPanelRadio panel in panels) {
       if (panel.value == value) {
         return panel;
@@ -212,8 +222,11 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
       if (_isChildExpanded(index) &&
           index != 0 &&
           !_isChildExpanded(index - 1)) {
-        items.add(MaterialGap(
-            key: _SaltedKey<BuildContext, int>(context, index * 2 - 1)));
+        items.add(
+          MaterialGap(
+            key: _SaltedKey<BuildContext, int>(context, index * 2 - 1),
+          ),
+        );
       }
 
       final ExpansionPanel child = widget.children[index];
@@ -233,8 +246,9 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
         ),
       );
       if (!child.canTapOnHeader) {
-        final MaterialLocalizations localizations =
-            MaterialLocalizations.of(context);
+        final MaterialLocalizations localizations = MaterialLocalizations.of(
+          context,
+        );
         expandIconContainer = Semantics(
           label: _isChildExpanded(index)
               ? localizations.expandedIconTapHint
@@ -265,15 +279,13 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
                     : EdgeInsets.zero,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                      minHeight: _kPanelHeaderCollapsedHeight),
+                    minHeight: _kPanelHeaderCollapsedHeight,
+                  ),
                   child: headerWidget,
                 ),
               ),
             ),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: expandIconContainer,
-            ),
+            Align(alignment: Alignment.bottomLeft, child: expandIconContainer),
             // expandIconContainer,
           ],
         ),
@@ -296,10 +308,16 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
               AnimatedCrossFade(
                 firstChild: Container(height: 0.0),
                 secondChild: child.body,
-                firstCurve:
-                    const Interval(0.0, 0.6, curve: Curves.fastOutSlowIn),
-                secondCurve:
-                    const Interval(0.4, 1.0, curve: Curves.fastOutSlowIn),
+                firstCurve: const Interval(
+                  0.0,
+                  0.6,
+                  curve: Curves.fastOutSlowIn,
+                ),
+                secondCurve: const Interval(
+                  0.4,
+                  1.0,
+                  curve: Curves.fastOutSlowIn,
+                ),
                 sizeCurve: Curves.fastOutSlowIn,
                 crossFadeState: _isChildExpanded(index)
                     ? CrossFadeState.showSecond
@@ -313,8 +331,11 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
       );
 
       if (_isChildExpanded(index) && index != widget.children.length - 1) {
-        items.add(MaterialGap(
-            key: _SaltedKey<BuildContext, int>(context, index * 2 + 1)));
+        items.add(
+          MaterialGap(
+            key: _SaltedKey<BuildContext, int>(context, index * 2 + 1),
+          ),
+        );
       }
     }
 

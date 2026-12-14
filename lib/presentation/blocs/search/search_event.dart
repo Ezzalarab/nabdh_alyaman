@@ -9,25 +9,37 @@ abstract class SearchEvent extends Equatable {
 
 /// Carries the whole current selection; a null field means "not chosen".
 class SearchFiltersChanged extends SearchEvent {
-  const SearchFiltersChanged({this.bloodType, this.stateId, this.districtId});
+  const SearchFiltersChanged({
+    this.bloodType,
+    this.stateId,
+    this.districtIds = const [],
+  });
 
   final String? bloodType;
   final int? stateId;
-  final int? districtId;
+
+  /// Empty = every district of [stateId].
+  final List<int> districtIds;
 
   @override
-  List<Object?> get props => [bloodType, stateId, districtId];
+  List<Object?> get props => [bloodType, stateId, districtIds];
 }
 
 class SearchRequested extends SearchEvent {
-  const SearchRequested({this.bloodType, this.stateId, this.districtId});
+  const SearchRequested({
+    this.bloodType,
+    this.stateId,
+    this.districtIds = const [],
+  });
 
   final String? bloodType;
   final int? stateId;
-  final int? districtId;
+
+  /// Empty = every district of [stateId].
+  final List<int> districtIds;
 
   @override
-  List<Object?> get props => [bloodType, stateId, districtId];
+  List<Object?> get props => [bloodType, stateId, districtIds];
 }
 
 /// Drops results and filters, e.g. after sign out.

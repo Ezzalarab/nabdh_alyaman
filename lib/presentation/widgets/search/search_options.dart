@@ -4,7 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/entities/blood_types.dart';
 import '../../blocs/search/search_bloc.dart';
 import '../forms/my_dropdown_button_form_field.dart';
-import '../locations/state_district_picker.dart';
+import '../locations/state_districts_multi_picker.dart';
+import 'search_filters_store.dart';
 
 class SearchOptions extends StatefulWidget {
   const SearchOptions({super.key});
@@ -14,45 +15,62 @@ class SearchOptions extends StatefulWidget {
 }
 
 class _SearchOptionsState extends State<SearchOptions> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   String? _bloodType;
   int? _stateId;
-  int? _districtId;
+  List<int> _districtIds = const [];
 
   @override
   void initState() {
     super.initState();
     // The bloc outlives this page: show the filters its results belong to.
     final state = context.read<SearchBloc>().state;
-    final (bloodType, stateId, districtId) = switch (state) {
-      SearchInitial s => (s.bloodType, s.stateId, s.districtId),
-      SearchLoading s => (s.bloodType, s.stateId, s.districtId),
-      SearchSuccess s => (s.bloodType, s.stateId, s.districtId),
-      SearchFailure s => (s.bloodType, s.stateId, s.districtId),
-      _ => (null, null, null),
+    final (bloodType, stateId, districtIds) = switch (state) {
+      SearchInitial s => (s.bloodType, s.stateId, s.districtIds),
+      SearchLoading s => (s.bloodType, s.stateId, s.districtIds),
+      SearchSuccess s => (s.bloodType, s.stateId, s.districtIds),
+      SearchFailure s => (s.bloodType, s.stateId, s.districtIds),
+      _ => (null, null, const <int>[]),
     };
-    _bloodType = bloodType;
-    _stateId = stateId;
-    _districtId = districtId;
+    if (bloodType == null && stateId == null) {
+      // Fresh session: restore the last filters and search right away.
+      final saved = SearchFiltersStore.load();
+      _bloodType = saved.bloodType;
+      _stateId = saved.stateId;
+      _districtIds = saved.districtIds;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _filtersChanged();
+        _maybeSearch();
+      });
+    } else {
+      _bloodType = bloodType;
+      _stateId = stateId;
+      _districtIds = districtIds;
+    }
   }
 
   void _filtersChanged() {
+    SearchFiltersStore.save(
+      bloodType: _bloodType,
+      stateId: _stateId,
+      districtIds: _districtIds,
+    );
     context.read<SearchBloc>().add(
       SearchFiltersChanged(
         bloodType: _bloodType,
         stateId: _stateId,
-        districtId: _districtId,
+        districtIds: _districtIds,
       ),
     );
   }
 
   void _maybeSearch() {
-    if (_bloodType == null || _stateId == null || _districtId == null) return;
+    if (_bloodType == null || _stateId == null) return;
     context.read<SearchBloc>().add(
       SearchRequested(
         bloodType: _bloodType,
         stateId: _stateId,
-        districtId: _districtId,
+        districtIds: _districtIds,
       ),
     );
   }
@@ -71,48 +89,40 @@ class _SearchOptionsState extends State<SearchOptions> {
           ),
         ),
       ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 12),
-              child: StateDistrictPicker(
-                sideBySide: true,
-                initialStateId: _stateId,
-                initialDistrictId: _districtId,
-                onStateChanged: (id) {
-                  setState(() {
-                    if (id != _stateId) _districtId = null;
-                    _stateId = id;
-                  });
-                  _filtersChanged();
-                },
-                onDistrictChanged: (id) {
-                  setState(() => _districtId = id);
-                  _filtersChanged();
-                  _maybeSearch();
-                },
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            child: StateDistrictsMultiPicker(
+              initialStateId: _stateId,
+              initialDistrictIds: _districtIds,
+              onChanged: (stateId, districtIds) {
+                setState(() {
+                  _stateId = stateId;
+                  _districtIds = districtIds;
+                });
+                _filtersChanged();
+                _maybeSearch();
+              },
             ),
-            const SizedBox(height: 8),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 12),
-              child: MyDropdownButtonFormField(
-                hint: "فصيلة دم المحتاج",
-                value: _bloodType,
-                items: BloodTypes.bloodTypes,
-                icon: const Icon(Icons.bloodtype_outlined),
-                onChange: (value) {
-                  setState(() => _bloodType = value);
-                  _filtersChanged();
-                  _maybeSearch();
-                },
-              ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            child: MyDropdownButtonFormField(
+              hint: "فصيلة دم المحتاج",
+              value: _bloodType,
+              items: BloodTypes.bloodTypes,
+              icon: const Icon(Icons.bloodtype_outlined),
+              onChange: (value) {
+                setState(() => _bloodType = value);
+                _filtersChanged();
+                _maybeSearch();
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -128,36 +128,26 @@ Future<void> initApp() async {
   gi.registerLazySingleton<FcmService>(() => FcmService(authRepo: gi()));
 
   gi.registerLazySingleton<AuthRepo>(
-    () => AuthRepositoryImpl(
-      networkInfo: gi(),
-      remote: gi(),
-      sessionLocal: gi(),
-    ),
+    () =>
+        AuthRepositoryImpl(networkInfo: gi(), remote: gi(), sessionLocal: gi()),
   );
 
   gi.registerFactory(() => ClaimBloc(authRepo: gi()));
   gi.registerLazySingleton<AuthBloc>(
-    () => AuthBloc(
-      authRepo: gi(),
-      sessionLifecycle: gi(),
-      preferences: gi(),
-    ),
+    () => AuthBloc(authRepo: gi(), sessionLifecycle: gi(), preferences: gi()),
   );
 
   gi.registerLazySingleton<SearchRemoteDataSource>(
     () => SearchRemoteDataSourceImpl(gi()),
   );
   gi.registerLazySingleton<SearchRepo>(
-    () => SearchRepoImpl(networkInfo: gi(), remote: gi()),
+    () => SearchRepoImpl(networkInfo: gi(), remote: gi(), locations: gi()),
   );
   gi.registerLazySingleton(() => SearchDonorsUC(searchRepository: gi()));
   gi.registerLazySingleton(() => SearchCentersUC(searchRepository: gi()));
   gi.registerLazySingleton(() => ReportDonorUC(searchRepository: gi()));
   gi.registerLazySingleton(
-    () => SearchBloc(
-      searchDonorsUC: gi(),
-      searchCentersUC: gi(),
-    ),
+    () => SearchBloc(searchDonorsUC: gi(), searchCentersUC: gi()),
   );
 
   gi.registerLazySingleton<ProfileRepository>(

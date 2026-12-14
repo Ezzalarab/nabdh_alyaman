@@ -21,7 +21,7 @@ abstract class SearchRemoteDataSource {
   Future<List<DonorSearchResult>> searchDonorsManual({
     required String bloodType,
     int? stateId,
-    int? districtId,
+    List<int> districtIds = const [],
     bool includeCompatible = true,
   });
 
@@ -95,7 +95,7 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
   Future<List<DonorSearchResult>> searchDonorsManual({
     required String bloodType,
     int? stateId,
-    int? districtId,
+    List<int> districtIds = const [],
     bool includeCompatible = true,
   }) async {
     try {
@@ -104,7 +104,7 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
         queryParameters: {
           'bloodType': bloodType,
           'stateId': ?stateId,
-          'districtId': ?districtId,
+          if (districtIds.isNotEmpty) 'districtIds': districtIds.join(','),
           'includeCompatible': includeCompatible,
           'limit': 50,
         },

@@ -78,6 +78,14 @@ class DonerCardBody extends StatelessWidget {
                     scheme: 'sms',
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _actionButton(
+                    color: const Color(0xFF25D366),
+                    icon: Icons.chat,
+                    scheme: 'whatsapp',
+                  ),
+                ),
               ],
             )
           else
@@ -121,6 +129,13 @@ class DonerCardBody extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: () async {
           // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
+          if (scheme == 'whatsapp') {
+            await launchUrl(
+              Uri.parse('https://wa.me/${_whatsappNumber(phone)}'),
+              mode: LaunchMode.externalApplication,
+            );
+            return;
+          }
           await launchUrl(Uri(scheme: scheme, path: phone));
         },
         child: SizedBox(
@@ -130,4 +145,13 @@ class DonerCardBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// International digits for wa.me (Yemen +967 when the number is local).
+String _whatsappNumber(String raw) {
+  var d = raw.replaceAll(RegExp(r'[^0-9]'), '');
+  if (d.startsWith('00')) d = d.substring(2);
+  if (d.startsWith('967')) return d;
+  if (d.startsWith('0')) d = d.substring(1);
+  return '967$d';
 }

@@ -12,12 +12,12 @@ class SearchDonorsUC {
   Future<Either<Failure, List<Donor>>> call({
     required String bloodType,
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   }) {
     return searchRepository.searchDonors(
       bloodType: bloodType,
       stateId: stateId,
-      districtId: districtId,
+      districtIds: districtIds,
     );
   }
 }

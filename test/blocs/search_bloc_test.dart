@@ -17,7 +17,7 @@ class FakeSearchRepo implements SearchRepo {
   Future<Either<Failure, List<Donor>>> searchDonors({
     required String bloodType,
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   }) async =>
       donorsResult ?? const Right([]);
 
@@ -34,7 +34,7 @@ class FakeSearchRepo implements SearchRepo {
   @override
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   }) async =>
       centersResult ?? const Right([]);
 }
@@ -116,7 +116,7 @@ void main() {
       const SearchRequested(
         bloodType: 'O+',
         stateId: 1,
-        districtId: 1,
+        districtIds: [1],
       ),
     ),
     expect: () => [
@@ -130,7 +130,7 @@ void main() {
     build: () => bloc,
     act: (b) async {
       b.add(
-        const SearchRequested(bloodType: 'O+', stateId: 1, districtId: 1),
+        const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]),
       );
       await Future<void>.delayed(Duration.zero);
       b.add(const SearchFiltersChanged(bloodType: 'O+', stateId: 2));
@@ -139,7 +139,7 @@ void main() {
     expect: () => [
       isA<SearchInitial>()
           .having((s) => s.stateId, 'stateId', 2)
-          .having((s) => s.districtId, 'districtId', isNull),
+          .having((s) => s.districtIds, 'districtIds', isEmpty),
     ],
   );
 
@@ -147,7 +147,7 @@ void main() {
     'a reply for replaced filters is ignored (A11)',
     build: () => bloc,
     act: (b) => b
-      ..add(const SearchRequested(bloodType: 'O+', stateId: 1, districtId: 1))
+      ..add(const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]))
       ..add(const SearchFiltersChanged(bloodType: 'A+', stateId: 1)),
     wait: const Duration(milliseconds: 20),
     expect: () => [isA<SearchLoading>(), isA<SearchInitial>()],
@@ -163,7 +163,7 @@ void main() {
       selectedTabIndex: 0,
       bloodType: 'O+',
       stateId: 1,
-      districtId: 1,
+      districtIds: [1],
     ),
     act: (b) => b.add(const SearchTabChanged(1)),
     expect: () => [

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../core/error/failures.dart';
+import '../../core/locations/locations_loader.dart';
 import '../../core/network/network_info.dart';
 import '../../data/datasources/remote/search_remote_datasource.dart';
 import '../../domain/entities/blood_center.dart';
@@ -11,46 +12,55 @@ class SearchRepoImpl implements SearchRepo {
   SearchRepoImpl({
     required this.networkInfo,
     required this.remote,
+    required this.locations,
   });
 
   final NetworkInfo networkInfo;
   final SearchRemoteDataSource remote;
+  final LocationsLoader locations;
 
   @override
   Future<Either<Failure, List<Donor>>> searchDonors({
     required String bloodType,
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   }) async {
     if (!await networkInfo.isConnected) {
       return Left(OffLineFailure());
     }
     try {
-      final position = await tryCurrentPosition();
-      List<Donor> donors;
-      if (position != null) {
-        final results = await remote.searchDonorsGeo(
-          bloodType: bloodType,
-          lat: position.latitude,
-          lon: position.longitude,
-          stateId: stateId,
-          includeCompatible: true,
-        );
-        donors = results.map((r) => r.toDonor()).toList(growable: false);
-      } else {
-        final results = await remote.searchDonorsManual(
-          bloodType: bloodType,
-          stateId: stateId,
-          districtId: districtId,
-          includeCompatible: true,
-        );
-        donors = results.map((r) => r.toDonor()).toList(growable: false);
-      }
+      // The user's explicit governorate/districts always win: geo search
+      // would ignore them and cap the result at a radius.
+      final results = await remote.searchDonorsManual(
+        bloodType: bloodType,
+        stateId: stateId,
+        districtIds: districtIds,
+        includeCompatible: true,
+      );
+      final names = await _districtNames(stateId);
+      final donors = results
+          .map((r) => r.toDonor(districtName: names[r.districtId]))
+          .toList();
+      // Donors whose phone is visible come first: they can be reached now.
+      donors.sort((a, b) {
+        final ap = a.phone.trim().isNotEmpty ? 0 : 1;
+        final bp = b.phone.trim().isNotEmpty ? 0 : 1;
+        return ap.compareTo(bp);
+      });
       return Right(donors);
     } on Failure catch (f) {
       return Left(f);
     } catch (_) {
       return Left(UnknownFailure());
+    }
+  }
+
+  Future<Map<int, String>> _districtNames(int stateId) async {
+    try {
+      final rows = await locations.loadDistricts(stateId);
+      return {for (final d in rows) d.districtId: d.nameAr};
+    } catch (_) {
+      return const {};
     }
   }
 
@@ -81,19 +91,31 @@ class SearchRepoImpl implements SearchRepo {
   @override
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,
-    required int districtId,
+    List<int> districtIds = const [],
   }) async {
     if (!await networkInfo.isConnected) {
       return Left(OffLineFailure());
     }
     try {
       final position = await tryCurrentPosition();
+      // The centers endpoint takes one district: ask for one, or for the
+      // whole governorate and filter here when several were picked.
       final centers = await remote.fetchCenters(
         stateId: stateId,
-        districtId: districtId,
+        districtId: districtIds.length == 1 ? districtIds.first : null,
         lat: position?.latitude,
         lon: position?.longitude,
       );
+      if (districtIds.length > 1) {
+        return Right(
+          centers
+              .where(
+                (c) =>
+                    c.districtId == null || districtIds.contains(c.districtId),
+              )
+              .toList(),
+        );
+      }
       return Right(centers);
     } on Failure catch (f) {
       return Left(f);

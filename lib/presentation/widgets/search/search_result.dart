@@ -15,6 +15,7 @@ import '../../blocs/search/search_bloc.dart';
 import '../../widgets/search/doner_card_details.dart';
 import '../../widgets/search/my_expansion_panel.dart';
 import '../common/loading_widget.dart';
+import '../../pages/blood_request/distress_intro_page.dart';
 import '../forms/my_button.dart';
 import 'doner_card_body.dart';
 
@@ -118,7 +119,7 @@ class _SearchResultState extends State<SearchResult>
                                     ),
                                     (compatibleDonors.isEmpty)
                                         ? SizedBox(
-                                            height: 200,
+                                            height: 260,
                                             child: Column(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
@@ -138,12 +139,51 @@ class _SearchResultState extends State<SearchResult>
                                                 Text(
                                                   state.donors.isNotEmpty
                                                       ? 'جرّب فصيلة أخرى من القائمة أعلاه'
-                                                      : 'جرّب مديرية أخرى أو اطلب المساعدة عبر «استغاثة»',
+                                                      : 'وسّع البحث أو انشر نداء استغاثة ليصل إلى المتبرعين',
                                                   textAlign: TextAlign.center,
                                                   style: const TextStyle(
                                                     color: ColorManager.grey,
                                                   ),
                                                 ),
+                                                if (state.donors.isEmpty) ...[
+                                                  const SizedBox(height: 8),
+                                                  Wrap(
+                                                    alignment:
+                                                        WrapAlignment.center,
+                                                    spacing: 8,
+                                                    children: [
+                                                      if (state
+                                                          .districtIds
+                                                          .isNotEmpty)
+                                                        OutlinedButton(
+                                                          onPressed: () => context
+                                                              .read<
+                                                                SearchBloc
+                                                              >()
+                                                              .add(
+                                                                SearchRequested(
+                                                                  bloodType: state
+                                                                      .bloodType,
+                                                                  stateId: state
+                                                                      .stateId,
+                                                                ),
+                                                              ),
+                                                          child: const Text(
+                                                            'ابحث في كل المحافظة',
+                                                          ),
+                                                        ),
+                                                      ElevatedButton(
+                                                        onPressed: () =>
+                                                            startDistressFlow(
+                                                              context,
+                                                            ),
+                                                        child: const Text(
+                                                          'انشر نداء استغاثة',
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
                                               ],
                                             ),
                                           )
@@ -313,9 +353,7 @@ class _SearchResultState extends State<SearchResult>
               return const SizedBox(
                 height: 400,
                 child: Center(
-                  child: Text(
-                    'حدد المحافظة والمديرية وفصيلة الدم التي تبحث عنها',
-                  ),
+                  child: Text('حدد المحافظة وفصيلة الدم التي تبحث عنها'),
                 ),
               );
             } else if (state is SearchLoading) {
@@ -352,9 +390,7 @@ class _SearchResultState extends State<SearchResult>
                         ),
                       ),
                     const SizedBox(height: 20),
-                    if (state.bloodType != null &&
-                        state.stateId != null &&
-                        state.districtId != null)
+                    if (state.bloodType != null && state.stateId != null)
                       MyButton(
                         title: 'حاول مرة أخرى',
                         color: ColorManager.primary,
@@ -363,7 +399,7 @@ class _SearchResultState extends State<SearchResult>
                             SearchRequested(
                               bloodType: state.bloodType,
                               stateId: state.stateId,
-                              districtId: state.districtId,
+                              districtIds: state.districtIds,
                             ),
                           );
                         },
