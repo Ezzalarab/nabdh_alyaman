@@ -1,14 +1,14 @@
 ---
-description: قواعد كتابة وتحديث ملفات المهام في tasks/
-globs: "tasks/**"
+description: قواعد كتابة وتحديث ملفات المهام في docs/tasks/
+globs: "docs/tasks/**"
 alwaysApply: false
 ---
 
-# قواعد المهام (tasks/)
+# قواعد المهام (docs/tasks/)
 
 ## قبل البدء
 
-1. افتح أو أنشئ `tasks/<task_name>.md`.
+1. افتح أو أنشئ `docs/tasks/<task_name>.md`.
 2. املأ أو حدّث **Goal** و **Plan** لتطابق ما اتُفق عليه في المحادثة.
 3. أضف روابط `docs/restructure/` ذات الصلة في **Context**.
 
@@ -29,7 +29,7 @@ alwaysApply: false
 
 - تغيير في المتطلبات → عدّل `# Plan` **قبل** الكود.
 - لا تبدأ خطوة جديدة والـ Progress لا يعكس الخطوة السابقة.
-- للهجرة الكبرى: تتبع `tasks/migration_master.md` كفهرس مراحل.
+- للهجرة الكبرى: تتبع `docs/tasks/migration_master.md` كفهرس مراحل.
 
 ## بعد الإنجاز
 

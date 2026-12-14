@@ -19,7 +19,7 @@
 
 | السؤال | اذهب إلى |
 |--------|----------|
-| ماذا ننفّذ في الكود؟ (هجرة مكتملة) | [`restructure/`](restructure/README.md) + [`tasks/migration_master.md`](../tasks/migration_master.md) |
+| ماذا ننفّذ في الكود؟ (هجرة مكتملة) | [`restructure/`](restructure/README.md) + [`docs/tasks/migration_master.md`](../tasks/migration_master.md) |
 | ماذا يرسل الطلب؟ (عقد API) | [`backend_guide/`](backend_guide/README.md) |
 | حالة تنفيذ السيرفر تقريباً | [`backend_docs/`](backend_docs/overview.md) |
 | **تشغيل، بيئة، تشخيص** | **هذا الملف** |
@@ -61,7 +61,7 @@
 
 ### ما تبقى تشغيلياً
 
-- QA يدوي ونشر المتجر: [`tasks/phase6_closure.md`](../tasks/phase6_closure.md)، [`restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md`](restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md)
+- QA يدوي ونشر المتجر: [`docs/tasks/phase6_closure.md`](../tasks/phase6_closure.md)، [`restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md`](restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md)
 
 ---
 
@@ -312,7 +312,7 @@ AppConfig.apiBaseUrl
 
 | الموضوع | المسار |
 |---------|--------|
-| تتبع الهجرة | [`tasks/migration_master.md`](../tasks/migration_master.md) |
+| تتبع الهجرة | [`docs/tasks/migration_master.md`](../tasks/migration_master.md) |
 | خطط المراحل | [`docs/restructure/README.md`](restructure/README.md) |
 | عقد API | [`docs/backend_guide/api/README.md`](backend_guide/api/README.md) |
 | دمج العميل | [`docs/backend_guide/client-integration.md`](backend_guide/client-integration.md) |

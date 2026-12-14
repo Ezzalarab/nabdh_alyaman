@@ -20,7 +20,19 @@
 ## للنماذج اللغوية (Cursor / فريق)
 
 - اسأل عن **كيف أشغّل المشروع أو أبدّل البيئة؟** → [`developer-guide.md`](developer-guide.md).
-- اسأل عن **ماذا تنفّذ في الكود؟** → `restructure/` + `tasks/migration_master.md`.
+- اسأل عن **ماذا تنفّذ في الكود؟** → `restructure/` + `docs/tasks/migration_master.md`.
 - اسأل عن **ماذا يرسل الطلب؟** → `backend_guide/`.
 - اسأل عن **هل السيرفر ينفّذ X؟** → `backend_docs/implementation-status` ثم تأكيد على الخادم.
 - **عميل رفيع:** [`restructure/المرحلة-0-الأساس/عميل-رفيع-ومصدر-الحقيقة.md`](restructure/المرحلة-0-الأساس/عميل-رفيع-ومصدر-الحقيقة.md) — القواعد على السيرفر؛ الخريطة في [`نقاط-الربط-مع-الباكإند-في-الكود.md`](restructure/نقاط-الربط-مع-الباكإند-في-الكود.md).
+
+## فهرس سريع
+
+| الموضوع | المسار |
+|---------|--------|
+| تشغيل المشروع وبيئات API | [developer-guide.md](developer-guide.md) |
+| عقد الـ API (يشمل المطالبة بالحساب، البلاغ عن متبرع، `phoneHiddenReason`) | [backend_guide/client-integration.md](backend_guide/client-integration.md) |
+| خطة الهجرة ومراحلها | [restructure/README.md](restructure/README.md) |
+| مهام التنفيذ المنجزة | [tasks/](tasks/migration_master.md) |
+| خطة المراجعة وقائمة الإصدار | [plans/](plans/) (`review-plan.md`، `release-checklist.md`) |
+| إعداد iOS وFirebase | [ios-firebase-setup.md](ios-firebase-setup.md)، [ios/platform-notes.md](ios/platform-notes.md) |
+| حالة الانتقال إلى MapLibre | [maplibre-migration-status.md](maplibre-migration-status.md) |
