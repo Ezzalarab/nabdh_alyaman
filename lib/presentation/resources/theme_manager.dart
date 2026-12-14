@@ -6,6 +6,9 @@ import 'font_manager.dart';
 import 'style_manager.dart';
 import 'values_manager.dart';
 
+/// Corner radius of dropdown popups (one more than the 10px fields).
+const kDropdownRadius = BorderRadius.all(Radius.circular(AppRadius.r12));
+
 ThemeData getApplicationTheme() {
   return ThemeData(
     // One app font for every widget, including ones with no explicit style
@@ -79,11 +82,50 @@ ThemeData getApplicationTheme() {
           color: ColorManager.white,
           fontSize: FontSize.s17,
         ),
+        // Explicit: without it the label falls back to the scheme's primary,
+        // i.e. red text on a red button.
+        foregroundColor: ColorManager.white,
         backgroundColor: ColorManager.primary,
+        disabledBackgroundColor: ColorManager.grey2,
+        disabledForegroundColor: ColorManager.white,
+        minimumSize: const Size(64, 48),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSize.s12),
+          borderRadius: BorderRadius.circular(AppRadius.r10),
         ),
       ),
+    ),
+
+    // Filled / outlined buttons share the elevated button's shape and always
+    // keep a readable label colour.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        foregroundColor: ColorManager.white,
+        backgroundColor: ColorManager.primary,
+        minimumSize: const Size(64, 48),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.r10),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: ColorManager.primary,
+        side: const BorderSide(color: ColorManager.primary),
+        minimumSize: const Size(64, 48),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.r10),
+        ),
+      ),
+    ),
+
+    // Menus (dropdown popups, popup menus): white rounded surface, soft
+    // shadow, no Material 3 tint.
+    canvasColor: ColorManager.white,
+    popupMenuTheme: PopupMenuThemeData(
+      color: ColorManager.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: kDropdownRadius),
     ),
     // text theme
     textTheme: TextTheme(

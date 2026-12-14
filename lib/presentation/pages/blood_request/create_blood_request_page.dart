@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -158,6 +159,10 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       DropdownButtonFormField<String>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
                         // ignore: deprecated_member_use
                         value: _bloodType,
                         decoration: const InputDecoration(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nabdh_alyaman/presentation/resources/values_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -188,7 +189,7 @@ class _SearchPageState extends State<SearchPage> {
               padding: const EdgeInsets.only(top: 4, bottom: 10),
               decoration: const BoxDecoration(
                 color: ColorManager.primary,
-                borderRadius: BorderRadius.all(Radius.circular(30)),
+                borderRadius: BorderRadius.all(Radius.circular(AppRadius.r16)),
               ),
               child: const SearchOptions(),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:nabdh_alyaman/core/extensions/extension.dart';
 import 'package:nabdh_alyaman/presentation/resources/color_manageer.dart';
 
@@ -40,6 +41,10 @@ class MyDropdownButtonFormField extends StatelessWidget {
             borderSide: BorderSide(color: c, width: w),
           );
     return DropdownButtonFormField<String>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
       dropdownColor: ColorManager.white,
       validator: validator,
       style: style,

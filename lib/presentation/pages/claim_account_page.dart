@@ -1,4 +1,5 @@
 import 'package:email_validator/email_validator.dart';
+import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -559,6 +560,10 @@ class _ClaimFormState extends State<_ClaimForm> {
             ),
             gap,
             DropdownButtonFormField<String>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
               key: const Key('claim_blood'),
               // ignore: deprecated_member_use
               value: _bloodType,
@@ -572,6 +577,10 @@ class _ClaimFormState extends State<_ClaimForm> {
             ),
             gap,
             DropdownButtonFormField<String>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
               key: const Key('claim_gender'),
               // ignore: deprecated_member_use
               value: _gender,

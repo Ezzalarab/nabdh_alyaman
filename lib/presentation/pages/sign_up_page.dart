@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
@@ -547,6 +548,10 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               DropdownButtonFormField<String>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 // ignore: deprecated_member_use
                 value: genderCode,
                 hint: const Text('الجنس'),
@@ -580,6 +585,10 @@ class _SignUpPageState extends State<SignUpPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               DropdownButtonFormField<int>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 // ignore: deprecated_member_use
                 value: _stateId,
                 hint: const Text('المحافظة'),
@@ -597,6 +606,10 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               DropdownButtonFormField<int>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 // ignore: deprecated_member_use
                 value: _districtId,
                 hint: const Text('المديرية'),

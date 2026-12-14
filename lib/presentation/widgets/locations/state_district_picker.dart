@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../../core/locations/locations_loader.dart';
@@ -106,6 +107,10 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
     }
 
     final stateField = DropdownButtonFormField<int>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
       isExpanded: true,
       // ignore: deprecated_member_use
       value: _states.any((s) => s.stateId == _stateId) ? _stateId : null,
@@ -122,6 +127,10 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
       validator: (v) => v == null ? 'يُرجى اختيار المحافظة' : null,
     );
     final districtField = DropdownButtonFormField<int>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
       isExpanded: true,
       // ignore: deprecated_member_use
       value: _districts.any((d) => d.districtId == _districtId)
