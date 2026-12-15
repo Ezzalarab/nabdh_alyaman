@@ -174,7 +174,7 @@ Future<void> initApp() async {
   gi.registerLazySingleton(() => CenterBloc(centerUseCase: gi()));
 
   gi.registerLazySingleton<AppConfigRepository>(
-    () => AppConfigRepositoryImpl(networkInfo: gi(), remote: gi()),
+    () => AppConfigRepositoryImpl(networkInfo: gi(), remote: gi(), prefs: gi()),
   );
   gi.registerLazySingleton(() => LoadAppConfigUseCase(repository: gi()));
   gi.registerLazySingleton(() => AppConfigBloc(loadAppConfig: gi()));

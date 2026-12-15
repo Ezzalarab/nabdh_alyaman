@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/error/failures.dart';
 import '../../core/network/network_info.dart';
@@ -12,12 +15,41 @@ class AppConfigRepositoryImpl implements AppConfigRepository {
   AppConfigRepositoryImpl({
     required this.networkInfo,
     required this.remote,
+    this.prefs,
     AppConfigMapper? mapper,
   }) : _mapper = mapper ?? AppConfigMapper();
 
   final NetworkInfo networkInfo;
   final AppConfigRemoteDataSource remote;
   final AppConfigMapper _mapper;
+  final SharedPreferences? prefs;
+
+  static const cacheKey = 'app_config_raw_cache';
+
+  AppConfigBundle _bundleFrom(
+    Map<String, dynamic> raw,
+    String currentVersion,
+  ) => AppConfigBundle(
+    data: _mapper.toGlobalAppData(raw),
+    updatePolicy: _mapper.parseUpdatePolicy(
+      raw,
+      currentVersion: currentVersion,
+    ),
+    raw: raw,
+  );
+
+  @override
+  Future<AppConfigBundle?> loadCached({required String currentVersion}) async {
+    final text = prefs?.getString(cacheKey);
+    if (text == null || text.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic> || decoded.isEmpty) return null;
+      return _bundleFrom(decoded, currentVersion);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Future<Either<Failure, AppConfigBundle>> load({
@@ -28,14 +60,13 @@ class AppConfigRepositoryImpl implements AppConfigRepository {
     }
     try {
       final raw = await remote.fetchConfig();
-      final data = _mapper.toGlobalAppData(raw);
-      final policy = _mapper.parseUpdatePolicy(
-        raw,
-        currentVersion: currentVersion,
-      );
-      return Right(
-        AppConfigBundle(data: data, updatePolicy: policy, raw: raw),
-      );
+      final bundle = _bundleFrom(raw, currentVersion);
+      if (raw.isNotEmpty) {
+        try {
+          await prefs?.setString(cacheKey, jsonEncode(raw));
+        } catch (_) {}
+      }
+      return Right(bundle);
     } on Failure catch (f) {
       return Left(f);
     } catch (_) {

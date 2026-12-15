@@ -17,5 +17,11 @@ class AppConfigBundle {
 }
 
 abstract class AppConfigRepository {
-  Future<Either<Failure, AppConfigBundle>> load({required String currentVersion});
+  Future<Either<Failure, AppConfigBundle>> load({
+    required String currentVersion,
+  });
+
+  /// آخر إعدادات محفوظة محليًا لعرضها فورًا قبل انتهاء الطلب؛ null إن لم توجد.
+  Future<AppConfigBundle?> loadCached({required String currentVersion}) async =>
+      null;
 }

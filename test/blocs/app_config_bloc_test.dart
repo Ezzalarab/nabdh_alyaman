@@ -11,6 +11,11 @@ import 'package:nabdh_alyaman/presentation/blocs/app_config/app_config_bloc.dart
 
 class FakeAppConfigRepository implements AppConfigRepository {
   Either<Failure, AppConfigBundle>? next;
+  AppConfigBundle? cached;
+
+  @override
+  Future<AppConfigBundle?> loadCached({required String currentVersion}) async =>
+      cached;
 
   @override
   Future<Either<Failure, AppConfigBundle>> load({
@@ -37,9 +42,9 @@ void main() {
   });
 
   AppConfigBloc buildBloc() => AppConfigBloc(
-        loadAppConfig: useCase,
-        currentVersionProvider: () async => '1.0.0',
-      );
+    loadAppConfig: useCase,
+    currentVersionProvider: () async => '1.0.0',
+  );
 
   final loadedData = GlobalAppData(
     appName: 'اختبار',
@@ -130,5 +135,20 @@ void main() {
     verify: (bloc) {
       expect(bloc.state, isA<AppUpdateRequired>());
     },
+  );
+
+  blocTest<AppConfigBloc, AppConfigState>(
+    'saved config shows first and survives a failed refresh',
+    build: buildBloc,
+    setUp: () {
+      repository.cached = AppConfigBundle(
+        data: loadedData,
+        updatePolicy: AppUpdatePolicy.empty,
+        raw: const {'a': 1},
+      );
+      repository.next = Left(OffLineFailure());
+    },
+    act: (bloc) => bloc.add(AppConfigLoadRequested()),
+    expect: () => [isA<AppConfigLoaded>()],
   );
 }

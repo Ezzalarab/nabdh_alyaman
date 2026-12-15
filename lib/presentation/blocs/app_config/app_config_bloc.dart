@@ -23,10 +23,9 @@ class AppConfigBloc extends Bloc<AppConfigEvent, AppConfigState> {
   AppConfigBloc({
     required LoadAppConfigUseCase loadAppConfig,
     Future<String> Function()? currentVersionProvider,
-  })  : _loadAppConfig = loadAppConfig,
-        _currentVersionProvider =
-            currentVersionProvider ?? _readPlatformVersion,
-        super(AppConfigInitial()) {
+  }) : _loadAppConfig = loadAppConfig,
+       _currentVersionProvider = currentVersionProvider ?? _readPlatformVersion,
+       super(AppConfigInitial()) {
     on<AppConfigLoadRequested>(_onLoad);
     on<AppVersionCheckRequested>(_onVersionCheck);
   }
@@ -44,12 +43,30 @@ class AppConfigBloc extends Bloc<AppConfigEvent, AppConfigState> {
     AppConfigLoadRequested event,
     Emitter<AppConfigState> emit,
   ) async {
-    emit(AppConfigLoading());
     final resolved = await _resolveCurrentVersion();
     _lastVersionUsedFallback = resolved.usedFallback;
+    // Stale-while-revalidate: show the saved config instantly, refresh after.
+    final saved = _cachedData == null
+        ? await _loadAppConfig.cached(currentVersion: resolved.version)
+        : null;
+    if (saved != null) {
+      _cachedData = saved.data;
+      _cachedPolicy = saved.updatePolicy;
+      emit(
+        AppConfigLoaded(
+          data: saved.data,
+          updatePolicy: saved.updatePolicy,
+          usedFallback: _lastVersionUsedFallback,
+        ),
+      );
+    } else if (_cachedData == null) {
+      emit(AppConfigLoading());
+    }
+    final hadData = _cachedData != null;
     final result = await _loadAppConfig(currentVersion: resolved.version);
     result.fold(
       (_) {
+        if (hadData) return; // keep showing the saved config
         _cachedData = LocalData.initialAppData;
         _cachedPolicy = AppUpdatePolicy.empty;
         emit(AppConfigFailure(data: data));
