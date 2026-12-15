@@ -49,7 +49,7 @@ void main() {
     test('daily limit differs for guest and signed-in user', () {
       expect(
         phoneHiddenMessage('DAILY_LIMIT', signedIn: false),
-        'وصلت للحد اليومي لعرض الأرقام، سجّل الدخول أو حاول غدًا',
+        'وصلت للحد المسموح للزوار، سجّل الدخول لمتابعة عرض الأرقام',
       );
       expect(
         phoneHiddenMessage('DAILY_LIMIT', signedIn: true),
@@ -58,11 +58,18 @@ void main() {
     });
 
     test('restricted and unknown reasons have Arabic text', () {
-      expect(phoneHiddenMessage('RESTRICTED', signedIn: true), contains('مقيَّد'));
-      expect(phoneHiddenMessage('SOMETHING_NEW', signedIn: true),
-          'رقم هاتف هذا المتبرع غير متاح');
-      expect(phoneHiddenMessage(null, signedIn: false),
-          'رقم هاتف هذا المتبرع غير متاح');
+      expect(
+        phoneHiddenMessage('RESTRICTED', signedIn: true),
+        contains('مقيَّد'),
+      );
+      expect(
+        phoneHiddenMessage('SOMETHING_NEW', signedIn: true),
+        'رقم هاتف هذا المتبرع غير متاح',
+      );
+      expect(
+        phoneHiddenMessage(null, signedIn: false),
+        'رقم هاتف هذا المتبرع غير متاح',
+      );
     });
   });
 
@@ -92,6 +99,15 @@ void main() {
       expect(find.byKey(const Key('phone_hidden_message')), findsOneWidget);
       expect(find.byIcon(Icons.phone), findsNothing);
       expect(find.byKey(const Key('report_donor_button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('phone_hidden_login_button')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no login button for other hidden reasons', (t) async {
+      await t.pumpWidget(host(phone: '', reason: 'RESTRICTED'));
+      expect(find.byKey(const Key('phone_hidden_login_button')), findsNothing);
     });
 
     testWidgets('visible phone shows call buttons', (t) async {

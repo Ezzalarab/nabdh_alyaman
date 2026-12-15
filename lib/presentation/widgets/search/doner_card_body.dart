@@ -91,16 +91,34 @@ class DonerCardBody extends StatelessWidget {
           else
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.phone_disabled, color: Colors.grey),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      phoneHiddenMessage(phoneHiddenReason, signedIn: signedIn),
-                      key: const Key('phone_hidden_message'),
-                    ),
+                  Row(
+                    children: [
+                      const Icon(Icons.phone_disabled, color: Colors.grey),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          phoneHiddenMessage(
+                            phoneHiddenReason,
+                            signedIn: signedIn,
+                          ),
+                          key: const Key('phone_hidden_message'),
+                        ),
+                      ),
+                    ],
                   ),
+                  if (!signedIn && phoneHiddenReason == 'DAILY_LIMIT')
+                    TextButton(
+                      key: const Key('phone_hidden_login_button'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SignInPage(),
+                        ),
+                      ),
+                      child: const Text('تسجيل الدخول'),
+                    ),
                 ],
               ),
             ),
