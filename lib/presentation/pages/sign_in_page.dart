@@ -55,6 +55,10 @@ class _SignInPageState extends State<SignInPage> {
   void initState() {
     super.initState();
     _identify = di.gi<IdentifyCubit>();
+    // The loading overlay reads this cubit, so rebuild when it changes.
+    _identify.stream.listen((_) {
+      if (mounted) setState(() {});
+    });
     final initial = widget.initialIdentifier?.trim();
     if (initial != null && initial.isNotEmpty) {
       identifierController.text = initial;

@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/config/app_config.dart';
@@ -69,15 +68,7 @@ Future<void> initApp() async {
   gi.registerSingleton<AppConfig>(const AppConfig());
   gi.registerLazySingleton<SessionLifecycle>(() => SessionLifecycle());
 
-  gi.registerLazySingleton(
-    () => InternetConnectionChecker.createInstance(
-      checkTimeout: const Duration(seconds: 15),
-    ),
-  );
-
-  gi.registerLazySingleton<NetworkInfo>(
-    () => NetworkInfoChecker(connectionChecker: gi()),
-  );
+  gi.registerLazySingleton<NetworkInfo>(NetworkInfoChecker.new);
 
   gi.registerLazySingleton<FlutterSecureStorage>(
     () => const FlutterSecureStorage(),
