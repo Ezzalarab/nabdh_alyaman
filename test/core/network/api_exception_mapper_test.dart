@@ -8,13 +8,19 @@ DioException _err(int status, [Object? body]) {
   return DioException(
     requestOptions: o,
     type: DioExceptionType.badResponse,
-    response: Response<dynamic>(requestOptions: o, statusCode: status, data: body),
+    response: Response<dynamic>(
+      requestOptions: o,
+      statusCode: status,
+      data: body,
+    ),
   );
 }
 
 void main() {
   test('404 maps to NotFoundFailure with an Arabic default (A14)', () {
-    final f = mapDioExceptionToFailure(_err(404, {'message': 'Donor not found'}));
+    final f = mapDioExceptionToFailure(
+      _err(404, {'message': 'Donor not found'}),
+    );
     expect(f, isA<NotFoundFailure>());
     expect(getFailureMessage(f), 'البيانات المطلوبة غير موجودة أو تم حذفها');
   });
@@ -39,11 +45,13 @@ void main() {
   });
 
   test('403 ACCOUNT_CLAIMABLE keeps code and claim hint', () {
-    final f = mapDioExceptionToFailure(_err(403, {
-      'message': 'لدينا بياناتك كمتبرع.',
-      'code': 'ACCOUNT_CLAIMABLE',
-      'claim': 'register',
-    }));
+    final f = mapDioExceptionToFailure(
+      _err(403, {
+        'message': 'لدينا بياناتك كمتبرع.',
+        'code': 'ACCOUNT_CLAIMABLE',
+        'claim': 'register',
+      }),
+    );
     expect(
       f,
       isA<ForbiddenFailure>()
@@ -53,11 +61,13 @@ void main() {
   });
 
   test('409 ACCOUNT_CLAIMABLE / ACCOUNT_CONFLICT keep their code', () {
-    final a = mapDioExceptionToFailure(_err(409, {
-      'message': 'm',
-      'code': 'ACCOUNT_CLAIMABLE',
-      'claim': 'forgot_password',
-    }));
+    final a = mapDioExceptionToFailure(
+      _err(409, {
+        'message': 'm',
+        'code': 'ACCOUNT_CLAIMABLE',
+        'claim': 'forgot_password',
+      }),
+    );
     expect(
       a,
       isA<ConflictFailure>()
@@ -65,6 +75,13 @@ void main() {
           .having((x) => x.claim, 'claim', 'forgot_password'),
     );
     final b = mapDioExceptionToFailure(_err(409, {'code': 'ACCOUNT_CONFLICT'}));
-    expect(b, isA<ConflictFailure>().having((x) => x.apiCode, 'code', 'ACCOUNT_CONFLICT'));
+    expect(
+      b,
+      isA<ConflictFailure>().having(
+        (x) => x.apiCode,
+        'code',
+        'ACCOUNT_CONFLICT',
+      ),
+    );
   });
 }

@@ -36,17 +36,13 @@ class AppUpdateDialog {
     );
   }
 
-  Future<void> showAwesome(
-    BuildContext context,
-    AppUpdatePolicy policy,
-  ) async {
+  Future<void> showAwesome(BuildContext context, AppUpdatePolicy policy) async {
     if (!policy.shouldPrompt || !context.mounted) return;
     await AwesomeDialog(
       context: context,
       dismissOnBackKeyPress: !policy.isBlocking,
       dismissOnTouchOutside: !policy.isBlocking,
-      dialogType:
-          policy.isBlocking ? DialogType.error : DialogType.warning,
+      dialogType: policy.isBlocking ? DialogType.error : DialogType.warning,
       headerAnimationLoop: false,
       showCloseIcon: !policy.isBlocking,
       animType: AnimType.bottomSlide,

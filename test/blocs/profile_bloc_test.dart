@@ -38,8 +38,7 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, Unit>> sendDataProfileSectionOne({
     required ProfileLocalData profileLocalData,
-  }) async =>
-      const Right(unit);
+  }) async => const Right(unit);
 
   @override
   Future<Either<Failure, Unit>> sendBasicDataProfileSectionOne({
@@ -114,9 +113,7 @@ void main() {
   blocTest<ProfileBloc, ProfileState>(
     'ProfileImageUploadRequested sets image file id',
     build: () => ProfileBloc(profileUseCase: useCase),
-    act: (bloc) => bloc.add(
-      ProfileImageUploadRequested(File('/tmp/x.jpg')),
-    ),
+    act: (bloc) => bloc.add(ProfileImageUploadRequested(File('/tmp/x.jpg'))),
     verify: (bloc) {
       expect(bloc.state, isA<ProfileSuccess>());
       expect(repo.donor.image, '42');

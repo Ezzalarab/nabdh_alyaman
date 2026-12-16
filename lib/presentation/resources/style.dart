@@ -15,8 +15,6 @@ Color eFieldFillColor =
     Colors.white; // const Color.fromARGB(255, 245, 202, 211);
 
 const TextStyle bodyTextStyle = TextStyle();
-const TextStyle eHintStyle = TextStyle(
-  color: eTextColor,
-);
+const TextStyle eHintStyle = TextStyle(color: eTextColor);
 
 const double fieldsRaduis = 10.0;

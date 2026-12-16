@@ -25,7 +25,10 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
       return Left(OffLineFailure());
     }
     try {
-      final page = await remote.fetchNotifications(cursor: cursor, limit: limit);
+      final page = await remote.fetchNotifications(
+        cursor: cursor,
+        limit: limit,
+      );
       return Right(page);
     } on Failure catch (f) {
       return Left(f);

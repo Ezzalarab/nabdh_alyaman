@@ -7,15 +7,14 @@ import '../repositories/notifications_repository.dart';
 
 class NotificationsUseCase {
   NotificationsUseCase({required NotificationsRepository repository})
-      : _repository = repository;
+    : _repository = repository;
 
   final NotificationsRepository _repository;
 
   Future<Either<Failure, NotificationPageResult>> load({
     String? cursor,
     int? limit,
-  }) =>
-      _repository.load(cursor: cursor, limit: limit);
+  }) => _repository.load(cursor: cursor, limit: limit);
 
   Future<Either<Failure, Unit>> markRead(int id) => _repository.markRead(id);
 

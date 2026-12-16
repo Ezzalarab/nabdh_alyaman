@@ -27,7 +27,11 @@ class CarouselArrow extends StatelessWidget {
           ),
           child: SizedBox(
             height: 200,
-            child: Icon(icon, size: 40, color: eSecondColor.withValues(alpha: 0.4)),
+            child: Icon(
+              icon,
+              size: 40,
+              color: eSecondColor.withValues(alpha: 0.4),
+            ),
           ),
           onPressed: () {
             _controller.nextPage();

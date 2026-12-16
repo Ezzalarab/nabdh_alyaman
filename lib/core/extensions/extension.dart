@@ -1,7 +1,8 @@
 extension ExtString on String {
   bool get isValidName {
-    final nameRegExp =
-        RegExp(r"^\s*([A-Za-z]{1,}([\.,] |[-']| ))+[A-Za-z]+\.?\s*$");
+    final nameRegExp = RegExp(
+      r"^\s*([A-Za-z]{1,}([\.,] |[-']| ))+[A-Za-z]+\.?\s*$",
+    );
     return nameRegExp.hasMatch(this);
   }
 
@@ -17,8 +18,9 @@ extension ExtString on String {
   }
 
   bool get isValidEmail {
-    final phoneRegExp =
-        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+    final phoneRegExp = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+    );
     return phoneRegExp.hasMatch(this);
   }
 }

@@ -11,10 +11,7 @@ class SignUpCenter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorManager.primaryBg,
-      appBar: AppBar(
-        title: const Text('مركز طبي'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('مركز طبي'), centerTitle: true),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Center(

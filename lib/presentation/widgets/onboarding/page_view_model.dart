@@ -12,37 +12,33 @@ PageViewModel myPageViewModel(PageViewModelData pageViewModelData) {
     bodyWidget: SingleChildScrollView(
       child: Column(
         children: [
-          Center(
-            child: MyLottie(lottie: pageViewModelData.lottei),
-          ),
-          const SizedBox(
-            height: 20,
-          ),
+          Center(child: MyLottie(lottie: pageViewModelData.lottei)),
+          const SizedBox(height: 20),
           Text(
             pageViewModelData.title,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           Align(
             alignment: Alignment.center,
             child: Text(
               pageViewModelData.description,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontFamily: FontConstants.fontFamily, fontSize: 22),
+                fontFamily: FontConstants.fontFamily,
+                fontSize: 22,
+              ),
             ),
-          )
+          ),
         ],
       ),
     ),
     // titleWidget: Text('Title of 1st Page'),
     title: '',
     decoration: const PageDecoration(
-        // contentMargin: EdgeInsets.all(10),
-        // imagePadding: EdgeInsets.only(top: 40),
-        // titlePadding: EdgeInsets.symmetric(vertical: 20),
-        ),
+      // contentMargin: EdgeInsets.all(10),
+      // imagePadding: EdgeInsets.only(top: 40),
+      // titlePadding: EdgeInsets.symmetric(vertical: 20),
+    ),
   );
 }

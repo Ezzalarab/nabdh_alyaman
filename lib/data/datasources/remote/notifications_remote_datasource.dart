@@ -64,11 +64,13 @@ class NotificationsRemoteDataSourceImpl
       body: json['body']?.toString() ?? json['message']?.toString() ?? '',
       createdAt:
           json['createdAt']?.toString() ?? json['created_at']?.toString() ?? '',
-      isRead: json['isRead'] == true ||
+      isRead:
+          json['isRead'] == true ||
           json['read'] == true ||
           json['is_read']?.toString() == 'true',
       type: dataMap?['type']?.toString() ?? json['type']?.toString(),
-      requestId: dataMap?['requestId']?.toString() ??
+      requestId:
+          dataMap?['requestId']?.toString() ??
           dataMap?['request_id']?.toString(),
     );
   }

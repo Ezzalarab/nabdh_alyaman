@@ -47,6 +47,5 @@ class PreferencesLocalDataSourceImpl implements PreferencesLocalDataSource {
   Future<void> setEmailCompletionPromptDismissed(
     String userId,
     bool value,
-  ) async =>
-      _prefs.setBool(_emailCompletionDismissKey(userId), value);
+  ) async => _prefs.setBool(_emailCompletionDismissKey(userId), value);
 }

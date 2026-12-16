@@ -12,15 +12,10 @@ class BloodRequestScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => di.gi<BloodRequestBloc>(),
-      child: child,
-    );
+    return BlocProvider(create: (_) => di.gi<BloodRequestBloc>(), child: child);
   }
 }
 
 MaterialPageRoute<T> bloodRequestRoute<T extends Object?>(Widget page) {
-  return MaterialPageRoute<T>(
-    builder: (_) => BloodRequestScope(child: page),
-  );
+  return MaterialPageRoute<T>(builder: (_) => BloodRequestScope(child: page));
 }

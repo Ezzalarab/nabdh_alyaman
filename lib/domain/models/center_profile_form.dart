@@ -140,10 +140,7 @@ class ProfileCenterData {
   /// Moves the user's unsaved stock edits (values that differ from
   /// [oldBaseline]) onto [fresh], the stock the server holds now. Used after a
   /// partly failed save so that saving again does not repeat what succeeded.
-  ProfileCenterData rebasedOn(
-    BloodCenter fresh,
-    Map<String, int> oldBaseline,
-  ) {
+  ProfileCenterData rebasedOn(BloodCenter fresh, Map<String, int> oldBaseline) {
     final result = ProfileCenterData.fromBloodCenter(fresh);
     for (final type in bloodTypes) {
       final edited = getProfileCenterDataBlodTyeb(type, this) ?? 0;

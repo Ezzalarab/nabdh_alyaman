@@ -44,19 +44,18 @@ class EventsCards extends StatelessWidget {
                 child: Text(
                   eventsTitle,
                   style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                        height: 1.5,
-                        fontSize: 20,
-                        color: ColorManager.primary,
-                      ),
+                    height: 1.5,
+                    fontSize: 20,
+                    color: ColorManager.primary,
+                  ),
                 ),
               ),
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: eventsCardsData.length,
-              itemBuilder: (context, index) => EventCard(
-                eventData: eventsCardsData[index],
-              ),
+              itemBuilder: (context, index) =>
+                  EventCard(eventData: eventsCardsData[index]),
             ),
           ],
         );

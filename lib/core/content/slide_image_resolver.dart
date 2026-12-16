@@ -4,7 +4,7 @@ import '../../presentation/resources/assets_manager.dart';
 /// Resolves carousel slide entries from app-config to display paths/URLs.
 class SlideImageResolver {
   const SlideImageResolver({FileUrlResolver? fileUrlResolver})
-      : _fileUrlResolver = fileUrlResolver ?? const FileUrlResolver();
+    : _fileUrlResolver = fileUrlResolver ?? const FileUrlResolver();
 
   final FileUrlResolver _fileUrlResolver;
 

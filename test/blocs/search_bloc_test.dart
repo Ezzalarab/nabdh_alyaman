@@ -18,8 +18,7 @@ class FakeSearchRepo implements SearchRepo {
     required String bloodType,
     required int stateId,
     List<int> districtIds = const [],
-  }) async =>
-      donorsResult ?? const Right([]);
+  }) async => donorsResult ?? const Right([]);
 
   Either<Failure, bool>? reportResult;
 
@@ -28,15 +27,13 @@ class FakeSearchRepo implements SearchRepo {
     required String donorId,
     required String reason,
     String? details,
-  }) async =>
-      reportResult ?? const Right(false);
+  }) async => reportResult ?? const Right(false);
 
   @override
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,
     List<int> districtIds = const [],
-  }) async =>
-      centersResult ?? const Right([]);
+  }) async => centersResult ?? const Right([]);
 }
 
 void main() {
@@ -100,9 +97,7 @@ void main() {
     'SearchRequested without filters emits failure',
     build: () => bloc,
     act: (b) => b.add(const SearchRequested()),
-    expect: () => [
-      isA<SearchFailure>(),
-    ],
+    expect: () => [isA<SearchFailure>()],
   );
 
   blocTest<SearchBloc, SearchState>(
@@ -113,16 +108,9 @@ void main() {
       repo.centersResult = Right([center]);
     },
     act: (b) => b.add(
-      const SearchRequested(
-        bloodType: 'O+',
-        stateId: 1,
-        districtIds: [1],
-      ),
+      const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]),
     ),
-    expect: () => [
-      isA<SearchLoading>(),
-      isA<SearchSuccess>(),
-    ],
+    expect: () => [isA<SearchLoading>(), isA<SearchSuccess>()],
   );
 
   blocTest<SearchBloc, SearchState>(
@@ -147,7 +135,9 @@ void main() {
     'a reply for replaced filters is ignored (A11)',
     build: () => bloc,
     act: (b) => b
-      ..add(const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]))
+      ..add(
+        const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]),
+      )
       ..add(const SearchFiltersChanged(bloodType: 'A+', stateId: 1)),
     wait: const Duration(milliseconds: 20),
     expect: () => [isA<SearchLoading>(), isA<SearchInitial>()],
@@ -166,8 +156,6 @@ void main() {
       districtIds: [1],
     ),
     act: (b) => b.add(const SearchTabChanged(1)),
-    expect: () => [
-      predicate<SearchSuccess>((s) => s.selectedTabIndex == 1),
-    ],
+    expect: () => [predicate<SearchSuccess>((s) => s.selectedTabIndex == 1)],
   );
 }

@@ -8,7 +8,7 @@ import '../../repositories/center_repository.dart';
 
 class CenterUseCase {
   CenterUseCase({required CenterRepository centerRepository})
-      : _centerRepository = centerRepository;
+    : _centerRepository = centerRepository;
 
   final CenterRepository _centerRepository;
 
@@ -17,29 +17,25 @@ class CenterUseCase {
 
   Future<Either<Failure, BloodCenter>> updateProfile({
     required ProfileCenterData data,
-  }) =>
-      _centerRepository.updateProfile(data: data);
+  }) => _centerRepository.updateProfile(data: data);
 
   Future<Either<Failure, Unit>> applyStockDeltas({
     required ProfileCenterData current,
     required Map<String, int> baseline,
     String? reason,
-  }) =>
-      _centerRepository.applyStockDeltas(
-        current: current,
-        baseline: baseline,
-        reason: reason,
-      );
+  }) => _centerRepository.applyStockDeltas(
+    current: current,
+    baseline: baseline,
+    reason: reason,
+  );
 
   Future<Either<Failure, CenterDonationResult>> recordDonation({
     required int donorId,
     String? notes,
-  }) =>
-      _centerRepository.recordDonation(donorId: donorId, notes: notes);
+  }) => _centerRepository.recordDonation(donorId: donorId, notes: notes);
 
   Future<Either<Failure, CenterStockHistoryPage>> loadStockHistory({
     String? cursor,
     int? limit,
-  }) =>
-      _centerRepository.getStockHistory(cursor: cursor, limit: limit);
+  }) => _centerRepository.getStockHistory(cursor: cursor, limit: limit);
 }

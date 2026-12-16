@@ -156,10 +156,7 @@ class _ReportBloodRequestSheetState extends State<ReportBloodRequestSheet> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(
-                _error!,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
+              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
             ],
             const SizedBox(height: 12),
             FilledButton(

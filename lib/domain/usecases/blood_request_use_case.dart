@@ -6,27 +6,25 @@ import '../repositories/blood_request_repository.dart';
 
 class BloodRequestUseCase {
   BloodRequestUseCase({required BloodRequestRepository repository})
-      : _repository = repository;
+    : _repository = repository;
 
   final BloodRequestRepository _repository;
 
   Future<Either<Failure, BloodRequest>> create(
     BloodRequestCreateParams params,
-  ) =>
-      _repository.create(params);
+  ) => _repository.create(params);
 
   Future<Either<Failure, BloodRequestPageResult>> loadList({
     String? bloodType,
     int? stateId,
     String? cursor,
     int? limit,
-  }) =>
-      _repository.loadList(
-        bloodType: bloodType,
-        stateId: stateId,
-        cursor: cursor,
-        limit: limit,
-      );
+  }) => _repository.loadList(
+    bloodType: bloodType,
+    stateId: stateId,
+    cursor: cursor,
+    limit: limit,
+  );
 
   Future<Either<Failure, BloodRequest>> loadDetail(String id) =>
       _repository.loadDetail(id);
@@ -34,13 +32,11 @@ class BloodRequestUseCase {
   Future<Either<Failure, BloodRequest>> updateStatus({
     required String id,
     required String status,
-  }) =>
-      _repository.updateStatus(id: id, status: status);
+  }) => _repository.updateStatus(id: id, status: status);
 
   Future<Either<Failure, bool>> report({
     required String id,
     required String reason,
     String? details,
-  }) =>
-      _repository.report(id: id, reason: reason, details: details);
+  }) => _repository.report(id: id, reason: reason, details: details);
 }

@@ -45,26 +45,28 @@ Future<void> _openAndPick(WidgetTester tester, String reasonLabel) async {
 }
 
 void main() {
-  testWidgets('send is disabled until a reason is picked; closes false on success',
-      (tester) async {
-    final repo = FakeSearchRepo()..reportResult = const Right(false);
-    bool? closed;
-    _tall(tester);
-    await tester.pumpWidget(
-      _host(ReportDonorUC(searchRepository: repo), (r) => closed = r),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    final send = find.widgetWithText(FilledButton, 'إرسال البلاغ');
-    expect(tester.widget<FilledButton>(send).onPressed, isNull);
+  testWidgets(
+    'send is disabled until a reason is picked; closes false on success',
+    (tester) async {
+      final repo = FakeSearchRepo()..reportResult = const Right(false);
+      bool? closed;
+      _tall(tester);
+      await tester.pumpWidget(
+        _host(ReportDonorUC(searchRepository: repo), (r) => closed = r),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final send = find.widgetWithText(FilledButton, 'إرسال البلاغ');
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
 
-    await tester.tap(find.text('رقم الهاتف خاطئ'));
-    await tester.pump();
-    expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
-    await tester.tap(send);
-    await tester.pumpAndSettle();
-    expect(closed, isFalse);
-  });
+      await tester.tap(find.text('رقم الهاتف خاطئ'));
+      await tester.pump();
+      expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(closed, isFalse);
+    },
+  );
 
   testWidgets('already reported closes with true', (tester) async {
     final repo = FakeSearchRepo()..reportResult = const Right(true);
@@ -84,8 +86,9 @@ void main() {
     (UnauthorizedFailure(), 'يجب تسجيل الدخول للإبلاغ عن متبرع'),
     (OffLineFailure(), 'لا يوجد إنترنت'),
   ]) {
-    testWidgets('shows Arabic error for ${c.$1.runtimeType} and stays open',
-        (tester) async {
+    testWidgets('shows Arabic error for ${c.$1.runtimeType} and stays open', (
+      tester,
+    ) async {
       final repo = FakeSearchRepo()..reportResult = Left(c.$1);
       await tester.pumpWidget(
         _host(ReportDonorUC(searchRepository: repo), (_) {}),

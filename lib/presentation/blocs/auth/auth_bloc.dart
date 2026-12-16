@@ -17,10 +17,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required AuthRepo authRepo,
     required SessionLifecycle sessionLifecycle,
     required PreferencesLocalDataSource preferences,
-  })  : _authRepo = authRepo,
-        _sessionLifecycle = sessionLifecycle,
-        _preferences = preferences,
-        super(AuthInitial()) {
+  }) : _authRepo = authRepo,
+       _sessionLifecycle = sessionLifecycle,
+       _preferences = preferences,
+       super(AuthInitial()) {
     on<AuthCheckRequested>(_onCheck);
     on<AuthLoginSubmitted>(_onLogin);
     on<AuthRegisterDonorSubmitted>(_onRegister);
@@ -83,49 +83,43 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthUnauthenticated());
       return;
     }
-    final res = await _authRepo.login(
-      identifier: id,
-      password: event.password,
-    );
-    await res.fold(
-      (failure) async {
-        if (failure is ForbiddenFailure && failure.isAccountClaimable) {
-          emit(
-            AuthClaimRequired(
-              identifier: id,
-              message: arabicServerMessage(failure.message),
-              claim: failure.claim,
-            ),
-          );
-          emit(AuthUnauthenticated());
-          return;
-        }
-        if (failure is ForbiddenFailure &&
-            failure.apiCode == 'NEEDS_FIREBASE_PASSWORD') {
-          emit(
-            AuthFailure(
-              failure.message ??
-                  'يُرجى تعيين كلمة مرور جديدة عبر «نسيت كلمة المرور»',
-              needsForgotPasswordRedirect: true,
-            ),
-          );
-          emit(AuthUnauthenticated());
-          return;
-        }
-        if (failure is ForbiddenFailure && failure.apiCode == 'BLOCKED') {
-          emit(
-            AuthFailure(
-              failure.message ?? 'تم حظر حسابك. يُرجى التواصل مع الدعم.',
-            ),
-          );
-          emit(AuthUnauthenticated());
-          return;
-        }
-        emit(AuthFailure(_mapFailureMessage(failure)));
+    final res = await _authRepo.login(identifier: id, password: event.password);
+    await res.fold((failure) async {
+      if (failure is ForbiddenFailure && failure.isAccountClaimable) {
+        emit(
+          AuthClaimRequired(
+            identifier: id,
+            message: arabicServerMessage(failure.message),
+            claim: failure.claim,
+          ),
+        );
         emit(AuthUnauthenticated());
-      },
-      (session) async => _emitAfterAuth(emit, session),
-    );
+        return;
+      }
+      if (failure is ForbiddenFailure &&
+          failure.apiCode == 'NEEDS_FIREBASE_PASSWORD') {
+        emit(
+          AuthFailure(
+            failure.message ??
+                'يُرجى تعيين كلمة مرور جديدة عبر «نسيت كلمة المرور»',
+            needsForgotPasswordRedirect: true,
+          ),
+        );
+        emit(AuthUnauthenticated());
+        return;
+      }
+      if (failure is ForbiddenFailure && failure.apiCode == 'BLOCKED') {
+        emit(
+          AuthFailure(
+            failure.message ?? 'تم حظر حسابك. يُرجى التواصل مع الدعم.',
+          ),
+        );
+        emit(AuthUnauthenticated());
+        return;
+      }
+      emit(AuthFailure(_mapFailureMessage(failure)));
+      emit(AuthUnauthenticated());
+    }, (session) async => _emitAfterAuth(emit, session));
   }
 
   Future<void> _onRegister(
@@ -134,24 +128,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
     final res = await _authRepo.registerDonor(event.params);
-    await res.fold(
-      (failure) async {
-        if (failure is ConflictFailure && failure.isAccountClaimable) {
-          emit(
-            AuthClaimRequired(
-              identifier: event.params.phone,
-              message: arabicServerMessage(failure.message),
-              claim: failure.claim,
-            ),
-          );
-          emit(AuthUnauthenticated());
-          return;
-        }
-        emit(AuthFailure(_mapRegisterFailureMessage(failure)));
+    await res.fold((failure) async {
+      if (failure is ConflictFailure && failure.isAccountClaimable) {
+        emit(
+          AuthClaimRequired(
+            identifier: event.params.phone,
+            message: arabicServerMessage(failure.message),
+            claim: failure.claim,
+          ),
+        );
         emit(AuthUnauthenticated());
-      },
-      (session) async => _emitAfterAuth(emit, session),
-    );
+        return;
+      }
+      emit(AuthFailure(_mapRegisterFailureMessage(failure)));
+      emit(AuthUnauthenticated());
+    }, (session) async => _emitAfterAuth(emit, session));
   }
 
   Future<void> _onLogout(
@@ -170,23 +161,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final previous = state;
     emit(AuthLoading());
     final res = await _authRepo.deleteAccount();
-    await res.fold(
-      (failure) async {
-        emit(AuthDeleteAccountFailure(
+    await res.fold((failure) async {
+      emit(
+        AuthDeleteAccountFailure(
           failure is UnauthorizedFailure
               ? 'انتهت الجلسة، سجّل الدخول ثم حاول مرة أخرى'
               : _mapFailureMessage(failure),
-        ));
-        // الحساب ما زال قائمًا: نعيد حالة الدخول كما كانت.
-        if (previous is AuthAuthenticated) {
-          emit(AuthAuthenticated(previous.session));
-        } else {
-          final session = await _authRepo.readPersistedSessionMeta();
-          emit(session != null ? AuthAuthenticated(session) : AuthUnauthenticated());
-        }
-      },
-      (_) async => emit(AuthAccountDeleted()),
-    );
+        ),
+      );
+      // الحساب ما زال قائمًا: نعيد حالة الدخول كما كانت.
+      if (previous is AuthAuthenticated) {
+        emit(AuthAuthenticated(previous.session));
+      } else {
+        final session = await _authRepo.readPersistedSessionMeta();
+        emit(
+          session != null ? AuthAuthenticated(session) : AuthUnauthenticated(),
+        );
+      }
+    }, (_) async => emit(AuthAccountDeleted()));
   }
 
   Future<void> _onForgot(
@@ -244,13 +236,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
     final res = await _authRepo.completeProfileEmail(email: event.email);
-    await res.fold(
-      (failure) async {
-        emit(AuthFailure(_mapFailureMessage(failure)));
-        emit(AuthNeedsEmailCompletion(event.session));
-      },
-      (session) async => emit(AuthAuthenticated(session)),
-    );
+    await res.fold((failure) async {
+      emit(AuthFailure(_mapFailureMessage(failure)));
+      emit(AuthNeedsEmailCompletion(event.session));
+    }, (session) async => emit(AuthAuthenticated(session)));
   }
 
   Future<void> _onCompleteEmailSkipped(
@@ -303,24 +292,30 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// when they are already Arabic, otherwise use the Arabic fallback.
   static String _arabicOr(String? message, String fallback) =>
       message != null && RegExp(r'[\u0600-\u06FF]').hasMatch(message)
-          ? message
-          : fallback;
+      ? message
+      : fallback;
 
   static String _mapFailureMessage(Failure f) => switch (f) {
-        UnauthorizedFailure(:final message) =>
-          _arabicOr(message, 'رقم الهاتف أو البريد أو كلمة المرور غير صحيحة'),
-        ForbiddenFailure(:final apiCode, :final message) =>
-          apiCode == 'BLOCKED'
-              ? _arabicOr(message, 'تم حظر حسابك. يُرجى التواصل مع الدعم.')
-              : _arabicOr(message, 'تم رفض الطلب'),
-        ValidationFailure(:final message) =>
-          _arabicOr(message, 'تأكد من صحة البيانات المدخلة'),
-        ThrottledFailure(:final message) =>
-          _arabicOr(message, 'تم تجاوز الحد المسموح، حاول لاحقًا'),
-        ServerFailure() => 'خطأ في الخادم، حاول لاحقًا',
-        OffLineFailure() => 'لا يوجد إنترنت',
-        _ => getFailureMessage(f),
-      };
+    UnauthorizedFailure(:final message) => _arabicOr(
+      message,
+      'رقم الهاتف أو البريد أو كلمة المرور غير صحيحة',
+    ),
+    ForbiddenFailure(:final apiCode, :final message) =>
+      apiCode == 'BLOCKED'
+          ? _arabicOr(message, 'تم حظر حسابك. يُرجى التواصل مع الدعم.')
+          : _arabicOr(message, 'تم رفض الطلب'),
+    ValidationFailure(:final message) => _arabicOr(
+      message,
+      'تأكد من صحة البيانات المدخلة',
+    ),
+    ThrottledFailure(:final message) => _arabicOr(
+      message,
+      'تم تجاوز الحد المسموح، حاول لاحقًا',
+    ),
+    ServerFailure() => 'خطأ في الخادم، حاول لاحقًا',
+    OffLineFailure() => 'لا يوجد إنترنت',
+    _ => getFailureMessage(f),
+  };
 
   static String _mapRegisterFailureMessage(Failure f) {
     if (f is ValidationFailure) {

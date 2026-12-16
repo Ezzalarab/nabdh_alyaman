@@ -23,10 +23,7 @@ class MyOutlinedIconButton extends StatelessWidget {
         shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
-            side: BorderSide(
-              width: borderWidth,
-              color: borderColor,
-            ),
+            side: BorderSide(width: borderWidth, color: borderColor),
           ),
         ),
         padding: WidgetStateProperty.all<EdgeInsets>(

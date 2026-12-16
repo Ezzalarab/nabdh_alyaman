@@ -7,9 +7,7 @@ abstract class NetworkInfo {
 
 class NetworkInfoChecker implements NetworkInfo {
   final InternetConnectionChecker connectionChecker;
-  NetworkInfoChecker({
-    required this.connectionChecker,
-  });
+  NetworkInfoChecker({required this.connectionChecker});
   @override
   Future<bool> get isConnected => connectionChecker.hasConnection;
 }

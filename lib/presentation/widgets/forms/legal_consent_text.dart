@@ -9,17 +9,15 @@ class LegalConsentText extends StatelessWidget {
   const LegalConsentText({super.key});
 
   Widget _link(String label, String url) => TextButton(
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        onPressed: () => launchUrl(
-          Uri.parse(url),
-          mode: LaunchMode.externalApplication,
-        ),
-        child: Text(label, style: const TextStyle(color: ColorManager.link)),
-      );
+    style: TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      minimumSize: Size.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    onPressed: () =>
+        launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+    child: Text(label, style: const TextStyle(color: ColorManager.link)),
+  );
 
   @override
   Widget build(BuildContext context) {

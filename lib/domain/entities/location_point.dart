@@ -2,8 +2,5 @@
 class LocationPoint {
   final double lat;
   final double lon;
-  LocationPoint({
-    required this.lat,
-    required this.lon,
-  });
+  LocationPoint({required this.lat, required this.lon});
 }

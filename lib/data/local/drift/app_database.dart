@@ -31,7 +31,7 @@ class CacheMeta extends Table {
 @DriftDatabase(tables: [CachedStates, CachedDistricts, CacheMeta])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: 'nabdh_locations'));
+    : super(executor ?? driftDatabase(name: 'nabdh_locations'));
 
   @override
   int get schemaVersion => 1;

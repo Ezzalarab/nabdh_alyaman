@@ -16,8 +16,7 @@ class FakeBloodRequestRepository implements BloodRequestRepository {
   @override
   Future<Either<Failure, BloodRequest>> create(
     BloodRequestCreateParams params,
-  ) async =>
-      createResult ?? Left(UnknownFailure());
+  ) async => createResult ?? Left(UnknownFailure());
 
   @override
   Future<Either<Failure, BloodRequestPageResult>> loadList({
@@ -25,8 +24,7 @@ class FakeBloodRequestRepository implements BloodRequestRepository {
     int? stateId,
     String? cursor,
     int? limit,
-  }) async =>
-      listResult ?? const Right(BloodRequestPageResult(items: []));
+  }) async => listResult ?? const Right(BloodRequestPageResult(items: []));
 
   @override
   Future<Either<Failure, BloodRequest>> loadDetail(String id) async =>
@@ -36,8 +34,7 @@ class FakeBloodRequestRepository implements BloodRequestRepository {
   Future<Either<Failure, BloodRequest>> updateStatus({
     required String id,
     required String status,
-  }) async =>
-      updateResult ?? Left(UnknownFailure());
+  }) async => updateResult ?? Left(UnknownFailure());
 
   Either<Failure, bool>? reportResult;
 
@@ -46,8 +43,7 @@ class FakeBloodRequestRepository implements BloodRequestRepository {
     required String id,
     required String reason,
     String? details,
-  }) async =>
-      reportResult ?? Left(UnknownFailure());
+  }) async => reportResult ?? Left(UnknownFailure());
 }
 
 void main() {
@@ -91,10 +87,7 @@ void main() {
       repository.createResult = const Right(sample);
     },
     act: (bloc) => bloc.add(const BloodRequestCreateSubmitted(createParams)),
-    expect: () => [
-      isA<BloodRequestLoading>(),
-      isA<BloodRequestSuccess>(),
-    ],
+    expect: () => [isA<BloodRequestLoading>(), isA<BloodRequestSuccess>()],
   );
 
   blocTest<BloodRequestBloc, BloodRequestState>(
@@ -121,10 +114,7 @@ void main() {
       repository.detailResult = const Right(sample);
     },
     act: (bloc) => bloc.add(const BloodRequestDetailLoadRequested(id: '42')),
-    expect: () => [
-      isA<BloodRequestLoading>(),
-      isA<BloodRequestDetailLoaded>(),
-    ],
+    expect: () => [isA<BloodRequestLoading>(), isA<BloodRequestDetailLoaded>()],
   );
 
   blocTest<BloodRequestBloc, BloodRequestState>(
@@ -148,9 +138,6 @@ void main() {
     act: (bloc) => bloc.add(
       const BloodRequestStatusUpdateSubmitted(id: '42', status: 'FULFILLED'),
     ),
-    expect: () => [
-      isA<BloodRequestLoading>(),
-      isA<BloodRequestDetailLoaded>(),
-    ],
+    expect: () => [isA<BloodRequestLoading>(), isA<BloodRequestDetailLoaded>()],
   );
 }

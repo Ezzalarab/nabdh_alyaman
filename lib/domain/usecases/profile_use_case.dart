@@ -10,9 +10,7 @@ import '../../presentation/widgets/setting/profile_body.dart';
 
 class ProfileUseCase {
   final ProfileRepository profileRepository;
-  ProfileUseCase({
-    required this.profileRepository,
-  });
+  ProfileUseCase({required this.profileRepository});
 
   Future<Either<Failure, Donor>> call() {
     return profileRepository.getDataToProfilePage();

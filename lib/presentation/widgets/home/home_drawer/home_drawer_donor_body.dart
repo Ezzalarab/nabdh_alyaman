@@ -35,9 +35,7 @@ class HomeDrawerDonorBody extends StatelessWidget {
                 Navigator.of(context).pop();
                 Navigator.push<void>(
                   context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SettingPage(),
-                  ),
+                  MaterialPageRoute<void>(builder: (_) => const SettingPage()),
                 );
               } else {
                 Utils.showSnackBar(
@@ -46,9 +44,7 @@ class HomeDrawerDonorBody extends StatelessWidget {
                 );
                 Navigator.push<void>(
                   context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SignInPage(),
-                  ),
+                  MaterialPageRoute<void>(builder: (_) => const SignInPage()),
                 );
               }
             },
@@ -59,8 +55,11 @@ class HomeDrawerDonorBody extends StatelessWidget {
             icon: Icons.share,
             onTap: () async {
               final appUrl = Urls.googleStoreAppLink;
-              const messagePrefix = 'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
-              await SharePlus.instance.share(ShareParams(text: '$messagePrefix\n\n$appUrl'));
+              const messagePrefix =
+                  'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
+              await SharePlus.instance.share(
+                ShareParams(text: '$messagePrefix\n\n$appUrl'),
+              );
             },
           ),
           HomeDrawerMenuItem(

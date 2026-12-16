@@ -231,7 +231,9 @@ class _NotificationTile extends StatelessWidget {
           ),
         ],
       ),
-      tileColor: item.isRead ? null : ColorManager.primary.withValues(alpha: 0.05),
+      tileColor: item.isRead
+          ? null
+          : ColorManager.primary.withValues(alpha: 0.05),
       title: Text(
         item.title.isNotEmpty ? item.title : 'إشعار',
         style: TextStyle(

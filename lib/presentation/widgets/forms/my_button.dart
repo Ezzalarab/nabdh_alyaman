@@ -44,24 +44,18 @@ class MyButton extends StatelessWidget {
         minWidth: minWidth,
         height: height,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(radius))),
+          borderRadius: BorderRadius.all(Radius.circular(radius)),
+        ),
         child: Padding(
           padding: contentPadding,
           child: icon == null
-              ? Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: titleStyle,
-                )
+              ? Text(title, textAlign: TextAlign.center, style: titleStyle)
               : Flex(
                   direction: Axis.horizontal,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     isPrefexIcon
-                        ? FittedBox(
-                            fit: BoxFit.contain,
-                            child: icon!,
-                          )
+                        ? FittedBox(fit: BoxFit.contain, child: icon!)
                         : const SizedBox(),
                     Flexible(
                       child: Text(
@@ -72,10 +66,7 @@ class MyButton extends StatelessWidget {
                     ),
                     isPrefexIcon
                         ? const SizedBox()
-                        : FittedBox(
-                            fit: BoxFit.contain,
-                            child: icon!,
-                          ),
+                        : FittedBox(fit: BoxFit.contain, child: icon!),
                   ],
                 ),
         ),

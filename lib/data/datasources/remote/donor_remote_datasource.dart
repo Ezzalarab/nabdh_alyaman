@@ -40,10 +40,7 @@ class DonorRemoteDataSourceImpl implements DonorRemoteDataSource {
   @override
   Future<DonorProfileDto> patchMe(Map<String, dynamic> body) async {
     try {
-      final res = await _api.patch<dynamic>(
-        ApiEndpoints.donorsMe,
-        data: body,
-      );
+      final res = await _api.patch<dynamic>(ApiEndpoints.donorsMe, data: body);
       if (res.statusCode != 200 || res.data == null) {
         throw WrongDataFailure();
       }

@@ -414,7 +414,10 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
                 Center(
                   child: SvgPicture.asset(
                     widget.svgPictureAsset!,
-                    colorFilter: ColorFilter.mode(_circleColor(index), BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(
+                      _circleColor(index),
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
                 Positioned(

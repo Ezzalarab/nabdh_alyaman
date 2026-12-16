@@ -36,10 +36,7 @@ void main() {
       );
     },
     act: (bloc) => bloc.add(NotificationsLoadRequested()),
-    expect: () => [
-      isA<NotificationsLoading>(),
-      isA<NotificationsLoaded>(),
-    ],
+    expect: () => [isA<NotificationsLoading>(), isA<NotificationsLoaded>()],
     verify: (bloc) {
       final state = bloc.state as NotificationsLoaded;
       expect(state.items.length, 1);

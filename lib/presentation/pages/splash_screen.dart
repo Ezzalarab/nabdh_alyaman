@@ -50,9 +50,9 @@ class _SplashScreenState extends State<SplashScreen> {
     _navigated = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => next),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute<void>(builder: (_) => next));
     });
   }
 
@@ -89,8 +89,9 @@ class _SplashScreenState extends State<SplashScreen> {
 @visibleForTesting
 Widget? splashNavigationTarget(AuthState state) {
   return switch (state) {
-    AuthNeedsEmailCompletion(:final session) =>
-      CompleteEmailPage(session: session),
+    AuthNeedsEmailCompletion(:final session) => CompleteEmailPage(
+      session: session,
+    ),
     AuthAuthenticated() || AuthUnauthenticated() => const HomePage(),
     _ => null,
   };

@@ -43,12 +43,12 @@ class _FakeAdapter implements HttpClientAdapter {
 }
 
 ResponseBody _json(int status, Object body) => ResponseBody.fromString(
-      jsonEncode(body),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+  jsonEncode(body),
+  status,
+  headers: {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  },
+);
 
 String? _bearer(RequestOptions o) => o.headers['Authorization'] as String?;
 
@@ -127,8 +127,11 @@ void main() {
     await expectLater(
       dio.get<dynamic>('/me'),
       throwsA(
-        isA<DioException>()
-            .having((e) => e.response?.statusCode, 'status', 500),
+        isA<DioException>().having(
+          (e) => e.response?.statusCode,
+          'status',
+          500,
+        ),
       ),
     );
     expect(session.accessToken, 'new-access');
@@ -159,9 +162,8 @@ void main() {
   });
 
   test('server 500 on refresh keeps the session', () async {
-    adapter.handler = (o) => o.path == '/auth/refresh'
-        ? _json(503, {})
-        : _json(401, {});
+    adapter.handler = (o) =>
+        o.path == '/auth/refresh' ? _json(503, {}) : _json(401, {});
 
     await expectLater(dio.get<dynamic>('/me'), throwsA(isA<DioException>()));
     expect(session.clearCalls, 0);
@@ -185,8 +187,11 @@ void main() {
     await expectLater(
       dio.get<dynamic>('/me'),
       throwsA(
-        isA<DioException>()
-            .having((e) => e.response?.statusCode, 'status', 401),
+        isA<DioException>().having(
+          (e) => e.response?.statusCode,
+          'status',
+          401,
+        ),
       ),
     );
     expect(adapter.countPath('/auth/refresh'), 1);
@@ -252,23 +257,25 @@ void main() {
     expect(adapter.countPath('/auth/refresh'), 1);
   });
 
-  test('refresh response without user keeps tokens and succeeds (A5)',
-      () async {
-    adapter.handler = (o) {
-      if (o.path == '/auth/refresh') {
-        return _json(201, {'accessToken': 'new-access'});
-      }
-      return _bearer(o) == 'Bearer new-access'
-          ? _json(200, {})
-          : _json(401, {});
-    };
+  test(
+    'refresh response without user keeps tokens and succeeds (A5)',
+    () async {
+      adapter.handler = (o) {
+        if (o.path == '/auth/refresh') {
+          return _json(201, {'accessToken': 'new-access'});
+        }
+        return _bearer(o) == 'Bearer new-access'
+            ? _json(200, {})
+            : _json(401, {});
+      };
 
-    final res = await dio.get<dynamic>('/me');
+      final res = await dio.get<dynamic>('/me');
 
-    expect(res.statusCode, 200);
-    expect(session.accessToken, 'new-access');
-    expect(session.userId, '7');
-  });
+      expect(res.statusCode, 200);
+      expect(session.accessToken, 'new-access');
+      expect(session.userId, '7');
+    },
+  );
 
   test('broken secure storage does not hang requests (A4)', () async {
     session.throwOnRead = true;
