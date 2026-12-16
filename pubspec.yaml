@@ -30,7 +30,6 @@ dependencies:
   geolocator: ^14.0.2
   get_it: ^9.2.1
   image_picker: ^1.2.0
-  internet_connection_checker: ^3.0.1
   introduction_screen: ^4.0.0
   lottie: ^3.3.1
   modal_progress_hud_nsn: ^0.5.1
@@ -60,6 +59,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.29.0
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
 flutter:
