@@ -83,14 +83,29 @@ class AppConfigMapper {
     if (storeUrl.isEmpty) storeUrl = Urls.googleStoreAppLink;
     if (message.isEmpty) message = 'يتوفر إصدار جديد من التطبيق';
 
-    final enabled =
-        showDialog == '1' ||
-        showDialog.toLowerCase() == 'true' ||
-        (map['min_app_version'] != null &&
-            map['min_app_version'].toString().isNotEmpty);
+    final minSet = _string(map, 'min_app_version').isNotEmpty;
+    final enabled = showDialog == '1' || showDialog.toLowerCase() == 'true';
+    final forced =
+        showDialog.toLowerCase() == 'true' &&
+        _string(map, 'min_app_version').isNotEmpty;
 
-    final shouldPrompt =
-        enabled && target.isNotEmpty && _isVersionLower(currentVersion, target);
+    var shouldPrompt =
+        (enabled || minSet) &&
+        target.isNotEmpty &&
+        _isVersionLower(currentVersion, target);
+    // `force_update_enabled=true` with `min_app_version` blocks old versions.
+    if (forced && shouldPrompt) blocking = true;
+
+    // Soft notice: a newer release exists (`latest_app_version`) but the
+    // installed version is still allowed; the user may dismiss it.
+    final latest = _string(map, 'latest_app_version');
+    if (!shouldPrompt &&
+        latest.isNotEmpty &&
+        _isVersionLower(currentVersion, latest)) {
+      shouldPrompt = true;
+      target = latest;
+      blocking = false;
+    }
 
     return AppUpdatePolicy(
       shouldPrompt: shouldPrompt,
@@ -156,6 +171,7 @@ class AppConfigMapper {
             date: map[EventsCardDataFields.date]?.toString() ?? '',
             place: map[EventsCardDataFields.place]?.toString() ?? '',
             link: map[EventsCardDataFields.link]?.toString() ?? '',
+            phone: map[EventsCardDataFields.phone]?.toString() ?? '',
           );
         })
         .toList(growable: false);
