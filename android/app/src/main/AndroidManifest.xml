@@ -6,8 +6,7 @@
    <application
         android:label="نبض اليمن"
         android:name="${applicationName}"
-        android:icon="@mipmap/launcher_icon"
-        android:extractNativeLibs="false">
+        android:icon="@mipmap/launcher_icon">
 
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_nabdh" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="sos" />

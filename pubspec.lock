@@ -49,14 +49,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
-  awesome_dialog:
-    dependency: "direct main"
-    description:
-      name: awesome_dialog
-      sha256: "4c5821a0a637ceee022084e78c1b8237dd4b8bfca4dd24ac2484662a56707338"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.3.0"
   bloc:
     dependency: transitive
     description:
@@ -1349,22 +1341,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.0"
-  rive:
-    dependency: transitive
-    description:
-      name: rive
-      sha256: "3533244f855469047500c6d40c1232adf61e3ee35a6e706a6e8e5c6e2328c7df"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.14.7"
-  rive_native:
-    dependency: transitive
-    description:
-      name: rive_native
-      sha256: "27ffdb21e0c2cc3b5d37bcfa6b198830954784adb82b798383d35b0c2603a74e"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.7"
   rxdart:
     dependency: transitive
     description:

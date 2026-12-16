@@ -8,7 +8,6 @@ environment:
   sdk: ^3.8.1
 
 dependencies:
-  awesome_dialog: ^3.2.1
   cached_network_image: ^3.4.1
   carousel_slider: ^5.1.1
   dartz: ^0.10.1
