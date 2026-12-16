@@ -66,7 +66,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   String? _identifierValidator(String? value) {
-    final str = value?.trim() ?? '';
+    // Arabic keyboards type ٧٧٧…; the server and the checks expect 0-9.
+    final str = toAsciiDigits(value?.trim() ?? '');
     if (str.isEmpty) return AppStrings.signInEmailValidatorError;
     final isPhone =
         str.isValidPhone ||

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/error/failures.dart';
+import '../../core/digits.dart';
 import '../../core/extensions/extension.dart';
 import '../../core/utils.dart';
 import '../../di.dart' as di;
@@ -75,7 +76,8 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   String? identifierValidator(String? value) {
-    final str = value?.trim() ?? '';
+    // Arabic keyboards type ٧٧٧…; the server and the checks expect 0-9.
+    final str = toAsciiDigits(value?.trim() ?? '');
     if (str.isEmpty) return AppStrings.signInEmailValidatorError;
     final isPhone =
         str.isValidPhone ||
@@ -159,7 +161,7 @@ class _SignInPageState extends State<SignInPage> {
         (_formState.currentState?.validate() ?? false)) {
       context.read<AuthBloc>().add(
         AuthLoginSubmitted(
-          identifier: identifierController.text.trim(),
+          identifier: toAsciiDigits(identifierController.text.trim()),
           password: passwordController.text,
         ),
       );
