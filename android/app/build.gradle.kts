@@ -46,6 +46,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // Compress native libraries inside sideloaded APKs (much smaller file).
+    // App bundles keep them uncompressed: Play already compresses downloads.
+    packaging {
+        jniLibs {
+            useLegacyPackaging =
+                gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
+        }
+    }
+
     buildTypes {
         getByName("release") {
             // استخدم توقيع release (وليس debug)

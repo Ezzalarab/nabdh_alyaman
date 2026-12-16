@@ -1,4 +1,3 @@
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -120,18 +119,12 @@ class EmailVerificationSection extends StatelessWidget {
   void _showOtpDialog(BuildContext context) {
     final key = GlobalKey<FormState>();
     final controller = TextEditingController();
-    // autoDismiss: false so an invalid code keeps the dialog open and shows
-    // the validation message instead of closing silently.
-    late final AwesomeDialog dialog;
-    dialog = AwesomeDialog(
+    // An invalid code keeps the dialog open and shows the validation message.
+    showDialog<void>(
       context: context,
-      dialogType: DialogType.noHeader,
-      autoDismiss: false,
-      btnOkText: 'تأكيد',
-      btnCancelText: 'إلغاء',
-      body: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Form(
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        content: Form(
           key: key,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -155,16 +148,23 @@ class EmailVerificationSection extends StatelessWidget {
             ],
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (key.currentState?.validate() != true) return;
+              Navigator.pop(dialogContext);
+              context.read<AuthBloc>().add(
+                AuthVerifyEmailSubmitted(toAsciiDigits(controller.text.trim())),
+              );
+            },
+            child: const Text('تأكيد'),
+          ),
+        ],
       ),
-      btnOkOnPress: () {
-        if (key.currentState?.validate() != true) return;
-        dialog.dismiss();
-        context.read<AuthBloc>().add(
-          AuthVerifyEmailSubmitted(toAsciiDigits(controller.text.trim())),
-        );
-      },
-      btnCancelOnPress: () => dialog.dismiss(),
     );
-    dialog.show();
   }
 }

@@ -1,4 +1,3 @@
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -218,15 +217,26 @@ class _SignInPageState extends State<SignInPage> {
                 _openClaim(state.identifier);
               } else if (state is AuthFailure) {
                 if (state.needsForgotPasswordRedirect) {
-                  AwesomeDialog(
+                  showDialog<void>(
                     context: context,
-                    dialogType: DialogType.warning,
-                    title: 'تعيين كلمة مرور جديدة',
-                    desc: state.message,
-                    btnOkText: 'نسيت كلمة المرور',
-                    btnCancelOnPress: () {},
-                    btnOkOnPress: _openForgotPassword,
-                  ).show();
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('تعيين كلمة مرور جديدة'),
+                      content: Text(state.message),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text('إلغاء'),
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(dialogContext);
+                            _openForgotPassword();
+                          },
+                          child: const Text('نسيت كلمة المرور'),
+                        ),
+                      ],
+                    ),
+                  );
                 } else {
                   Utils.showSnackBar(
                     context: context,

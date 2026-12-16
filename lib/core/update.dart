@@ -1,4 +1,3 @@
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -34,38 +33,6 @@ class AppUpdateDialog {
         ),
       ),
     );
-  }
-
-  Future<void> showAwesome(BuildContext context, AppUpdatePolicy policy) async {
-    if (!policy.shouldPrompt || !context.mounted) return;
-    await AwesomeDialog(
-      context: context,
-      dismissOnBackKeyPress: !policy.isBlocking,
-      dismissOnTouchOutside: !policy.isBlocking,
-      dialogType: policy.isBlocking ? DialogType.error : DialogType.warning,
-      headerAnimationLoop: false,
-      showCloseIcon: !policy.isBlocking,
-      animType: AnimType.bottomSlide,
-      body: Column(
-        children: [
-          const SizedBox(height: 20),
-          const Center(child: Text('يتوفر إصدار جديد')),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Center(child: Text(policy.message)),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: MediaQuery.of(context).size.width,
-            child: ElevatedButton(
-              onPressed: () => _launchStore(policy.storeUrl),
-              child: const Text('تحديث'),
-            ),
-          ),
-        ],
-      ),
-    ).show();
   }
 
   Future<void> _launchStore(String link) async {

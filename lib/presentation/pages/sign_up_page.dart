@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
-import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -121,51 +120,40 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   Future<void> _gpsDialog() async {
-    await AwesomeDialog(
+    await showDialog<void>(
       context: context,
-      dialogType: DialogType.noHeader,
-      body: SizedBox(
-        width: 300,
-        child: Column(
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(20),
-              child: Text(
-                'يُستحسن السماح بالوصول إلى موقعك التقريبي ليتمكّن المحتاجون القريبون من الوصول إليك.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                MyButton(
-                  title: 'سماح',
-                  color: ColorManager.success,
-                  minWidth: 100,
-                  onPressed: () async {
-                    Navigator.of(context).pop();
-                    try {
-                      await checkGps();
-                    } catch (_) {
-                      Fluttertoast.showToast(
-                        msg: 'تعذّر تحديد موقعك، يمكنك المتابعة بدونه',
-                      );
-                    }
-                  },
-                ),
-                MyButton(
-                  title: 'رفض',
-                  color: ColorManager.error,
-                  minWidth: 100,
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ],
+      builder: (dialogContext) => AlertDialog(
+        content: const Text(
+          'يُستحسن السماح بالوصول إلى موقعك التقريبي ليتمكّن المحتاجون القريبون من الوصول إليك.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          MyButton(
+            title: 'سماح',
+            color: ColorManager.success,
+            minWidth: 100,
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              try {
+                await checkGps();
+              } catch (_) {
+                Fluttertoast.showToast(
+                  msg: 'تعذّر تحديد موقعك، يمكنك المتابعة بدونه',
+                );
+              }
+            },
+          ),
+          MyButton(
+            title: 'رفض',
+            color: ColorManager.error,
+            minWidth: 100,
+            onPressed: () => Navigator.pop(dialogContext),
+          ),
+        ],
       ),
-    ).show();
+    );
   }
 
   Future<void> checkGps() async {
@@ -548,10 +536,10 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               DropdownButtonFormField<String>(
-      borderRadius: kDropdownRadius,
-      elevation: 3,
-      menuMaxHeight: 320,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                borderRadius: kDropdownRadius,
+                elevation: 3,
+                menuMaxHeight: 320,
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 // ignore: deprecated_member_use
                 value: genderCode,
                 hint: const Text('الجنس'),
@@ -585,10 +573,10 @@ class _SignUpPageState extends State<SignUpPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               DropdownButtonFormField<int>(
-      borderRadius: kDropdownRadius,
-      elevation: 3,
-      menuMaxHeight: 320,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                borderRadius: kDropdownRadius,
+                elevation: 3,
+                menuMaxHeight: 320,
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 // ignore: deprecated_member_use
                 value: _stateId,
                 hint: const Text('المحافظة'),
@@ -606,10 +594,10 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               DropdownButtonFormField<int>(
-      borderRadius: kDropdownRadius,
-      elevation: 3,
-      menuMaxHeight: 320,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                borderRadius: kDropdownRadius,
+                elevation: 3,
+                menuMaxHeight: 320,
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 // ignore: deprecated_member_use
                 value: _districtId,
                 hint: const Text('المديرية'),
