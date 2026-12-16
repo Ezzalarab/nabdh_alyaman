@@ -2,6 +2,8 @@
 
 الملف: `nabdh_alyaman_backend/src/legal/legal-pages.ts` (الصفحات `/api/privacy` و`/api/terms` و`/api/delete-account`).
 
+**الترتيب:** تُنفَّذ بعد P3a وP3b وP6b حتى لا تصف السياسة ما لم يُنفَّذ.
+
 ## الحد الأدنى المطلوب في المتجرين
 | يجب ذكره | لا يُشترط |
 |---|---|
