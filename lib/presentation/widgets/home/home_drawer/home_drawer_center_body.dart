@@ -30,67 +30,53 @@ class HomeDrawerCenterBody extends StatelessWidget {
           HomeDrawerMenuItem(
             title: AppStrings.homeDrawerUpdateBloodBank,
             icon: Icons.sync,
-            onTap: () => _openWhenAuthed(
-              context,
-              () {
-                context.read<CenterBloc>().add(CenterProfileLoadRequested());
-                Navigator.push<void>(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ProfileCenterPage(),
-                  ),
-                );
-              },
-            ),
+            onTap: () => _openWhenAuthed(context, () {
+              context.read<CenterBloc>().add(CenterProfileLoadRequested());
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const ProfileCenterPage(),
+                ),
+              );
+            }),
           ),
           HomeDrawerMenuItem(
             title: AppStrings.homeDrawerEditProfileCenter,
             icon: Icons.sync,
-            onTap: () => _openWhenAuthed(
-              context,
-              () {
-                context.read<CenterBloc>().add(CenterProfileLoadRequested());
-                Navigator.push<void>(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const EditMainCenterDataPage(),
-                  ),
-                );
-              },
-            ),
+            onTap: () => _openWhenAuthed(context, () {
+              context.read<CenterBloc>().add(CenterProfileLoadRequested());
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const EditMainCenterDataPage(),
+                ),
+              );
+            }),
           ),
           HomeDrawerMenuItem(
             title: 'تسجيل تبرع',
             icon: Icons.bloodtype_outlined,
-            onTap: () => _openWhenAuthed(
-              context,
-              () {
-                Navigator.push<void>(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CenterDonationPage(),
-                  ),
-                );
-              },
-            ),
+            onTap: () => _openWhenAuthed(context, () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const CenterDonationPage(),
+                ),
+              );
+            }),
           ),
           HomeDrawerMenuItem(
             title: 'سجل المخزون',
             icon: Icons.history,
-            onTap: () => _openWhenAuthed(
-              context,
-              () {
-                context
-                    .read<CenterBloc>()
-                    .add(CenterStockHistoryLoadRequested());
-                Navigator.push<void>(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CenterStockHistoryPage(),
-                  ),
-                );
-              },
-            ),
+            onTap: () => _openWhenAuthed(context, () {
+              context.read<CenterBloc>().add(CenterStockHistoryLoadRequested());
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const CenterStockHistoryPage(),
+                ),
+              );
+            }),
           ),
           const Divider(color: Colors.black54),
           HomeDrawerMenuItem(
@@ -100,7 +86,9 @@ class HomeDrawerCenterBody extends StatelessWidget {
               final appUrl = Urls.googleStoreAppLink;
               const messagePrefix =
                   'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
-              await SharePlus.instance.share(ShareParams(text: '$messagePrefix\n\n$appUrl'));
+              await SharePlus.instance.share(
+                ShareParams(text: '$messagePrefix\n\n$appUrl'),
+              );
             },
           ),
           HomeDrawerMenuItem(

@@ -6,10 +6,7 @@ import '../../../resources/color_manageer.dart';
 import '../../common/loading_widget.dart';
 
 class CarouselItem extends StatelessWidget {
-  const CarouselItem({
-    required this.item,
-    super.key,
-  });
+  const CarouselItem({required this.item, super.key});
 
   final String item;
 

@@ -55,9 +55,9 @@ class LocationsLocalDataSourceImpl implements LocationsLocalDataSource {
     final stateIds = rows.map((r) => r.stateId).toSet();
     await _db.transaction(() async {
       for (final sid in stateIds) {
-        await (_db.delete(_db.cachedDistricts)
-              ..where((t) => t.stateId.equals(sid)))
-            .go();
+        await (_db.delete(
+          _db.cachedDistricts,
+        )..where((t) => t.stateId.equals(sid))).go();
       }
       await _db.batch((batch) {
         batch.insertAll(
@@ -106,16 +106,21 @@ class LocationsLocalDataSourceImpl implements LocationsLocalDataSource {
 
   @override
   Future<DateTime?> cacheFetchedAt(String key) async {
-    final row = await (_db.select(_db.cacheMeta)
-          ..where((t) => t.key.equals(key)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.cacheMeta,
+    )..where((t) => t.key.equals(key))).getSingleOrNull();
     if (row == null) return null;
-    return DateTime.fromMillisecondsSinceEpoch(row.fetchedAtMillis, isUtc: true);
+    return DateTime.fromMillisecondsSinceEpoch(
+      row.fetchedAtMillis,
+      isUtc: true,
+    );
   }
 
   @override
   Future<void> setCacheFetchedAt(String key, DateTime at) async {
-    await _db.into(_db.cacheMeta).insertOnConflictUpdate(
+    await _db
+        .into(_db.cacheMeta)
+        .insertOnConflictUpdate(
           CacheMetaCompanion.insert(
             key: key,
             fetchedAtMillis: at.toUtc().millisecondsSinceEpoch,

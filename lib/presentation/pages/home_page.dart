@@ -10,6 +10,8 @@ import '../../core/update.dart';
 import '../../core/urls.dart';
 import '../../di.dart' as di;
 import '../blocs/app_config/app_config_bloc.dart';
+import '../cubit/unread_count_cubit.dart';
+import '../widgets/notifications/push_permission_gate.dart';
 import '../resources/color_manageer.dart';
 import '../resources/values_manager.dart';
 import '../widgets/home/events_cards.dart';
@@ -17,7 +19,7 @@ import '../widgets/home/home_carousel/home_carousel.dart';
 import '../widgets/home/home_drawer/home_drawer.dart';
 import '../widgets/home/home_info.dart';
 import '../widgets/home/home_welcome.dart';
-import 'introduction_page.dart';
+import '../widgets/home/onboarding_card.dart';
 import 'notfication_page.dart';
 import 'search_page.dart';
 import 'sign_in_page.dart';
@@ -37,8 +39,7 @@ class _HomePageState extends State<HomePage> {
 
   final NotificationRouter _notificationRouter = NotificationRouter();
 
-  bool _onboardingChecked = false;
-  bool _showIntro = true;
+  bool _showIntro = false;
 
   @override
   void initState() {
@@ -53,7 +54,6 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     setState(() {
       _showIntro = !done;
-      _onboardingChecked = true;
     });
   }
 
@@ -68,91 +68,104 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_onboardingChecked) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
     return BlocListener<AppConfigBloc, AppConfigState>(
       listener: (context, state) {
         if (state is AppUpdateRequired) {
           _updateDialog.showIfNeeded(context, state.policy);
         }
       },
-      child: _showIntro
-          ? const IntroductionPage()
-          : Scaffold(
-              backgroundColor: ColorManager.primaryBg,
-              appBar: AppBar(
-                centerTitle: true,
-                elevation: AppSize.s0,
-                backgroundColor: ColorManager.primaryBg,
-                surfaceTintColor: Colors.transparent,
-                systemOverlayStyle: const SystemUiOverlayStyle(
-                  statusBarColor: ColorManager.primaryBg,
-                ),
-                leadingWidth: 90,
-                actions: [
-                  BlocBuilder<AuthBloc, AuthState>(
-                    builder: (context, auth) {
-                      final authed = auth is AuthAuthenticated;
-                      return IconButton(
-                        onPressed: () {
-                          if (!authed) {
-                            Navigator.push<void>(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => const SignInPage(),
-                              ),
-                            );
-                            return;
-                          }
-                          Navigator.push<void>(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => const NotificationPage(),
-                            ),
-                          );
-                        },
-                        icon: Icon(Icons.notifications_outlined),
-                      );
+      child: PushPermissionGate(
+        child: Scaffold(
+          backgroundColor: ColorManager.primaryBg,
+          appBar: AppBar(
+            centerTitle: true,
+            elevation: AppSize.s0,
+            backgroundColor: ColorManager.primaryBg,
+            surfaceTintColor: Colors.transparent,
+            systemOverlayStyle: const SystemUiOverlayStyle(
+              statusBarColor: ColorManager.primaryBg,
+            ),
+            leadingWidth: 90,
+            actions: [
+              BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, auth) {
+                  final authed = auth is AuthAuthenticated;
+                  return IconButton(
+                    onPressed: () {
+                      if (!authed) {
+                        Navigator.push<void>(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SignInPage(),
+                          ),
+                        );
+                        return;
+                      }
+                      final unread = context.read<UnreadCountCubit>();
+                      Navigator.push<void>(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NotificationPage(),
+                        ),
+                      ).then((_) => unread.refresh());
                     },
-                  ),
-                  IconButton(
-                    onPressed: () async {
-                      const appUrl = Urls.googleStoreAppLink;
-                      const message =
-                          'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n\n$appUrl';
-                      await SharePlus.instance.share(ShareParams(text: message));
-                    },
-                    icon: const Icon(Icons.share),
-                  ),
-                  const SizedBox(width: 20),
-                ],
-              ),
-              body: const SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HomeWelcome(),
-                    HomeCarousel(),
-                    SizedBox(height: AppSize.s10),
-                    HomeInfo(),
-                    EventsCards(),
-                    SizedBox(height: 96),
-                  ],
-                ),
-              ),
-              drawer: const HomeDrower(),
-              floatingActionButton: FloatingActionButton(
-                backgroundColor: ColorManager.primary,
-                onPressed: () {
-                  Navigator.push<void>(
-                    context,
-                    MaterialPageRoute<void>(builder: (_) => const SearchPage()),
+                    icon: BlocBuilder<UnreadCountCubit, int>(
+                      builder: (context, count) => Badge(
+                        isLabelVisible: authed && count > 0,
+                        label: Text(count > 99 ? '99+' : '$count'),
+                        child: const Icon(Icons.notifications_outlined),
+                      ),
+                    ),
                   );
                 },
-                child: const Icon(Icons.search_rounded),
               ),
+              IconButton(
+                onPressed: () async {
+                  const appUrl = Urls.googleStoreAppLink;
+                  const message =
+                      'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n\n$appUrl';
+                  await SharePlus.instance.share(ShareParams(text: message));
+                },
+                icon: const Icon(Icons.share),
+              ),
+              const SizedBox(width: 20),
+            ],
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const HomeWelcome(),
+                if (_showIntro)
+                  OnboardingCard(
+                    onClose: () {
+                      di.gi<PreferencesLocalDataSource>().setOnboardingDone(
+                        true,
+                      );
+                      setState(() => _showIntro = false);
+                    },
+                  ),
+                const HomeCarousel(),
+                const SizedBox(height: AppSize.s10),
+                const HomeInfo(),
+                const EventsCards(),
+                const SizedBox(height: 96),
+              ],
             ),
+          ),
+          drawer: const HomeDrower(),
+          floatingActionButton: FloatingActionButton(
+            backgroundColor: ColorManager.primary,
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const SearchPage()),
+              );
+            },
+            child: const Icon(Icons.search_rounded),
+          ),
+        ),
+      ),
     );
   }
 }

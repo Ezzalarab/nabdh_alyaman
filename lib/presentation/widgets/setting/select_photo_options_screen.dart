@@ -5,10 +5,7 @@ import 'select_photo.dart';
 
 class SelectPhotoOptionsScreen extends StatelessWidget {
   final Function(ImageSource source) onTap;
-  const SelectPhotoOptionsScreen({
-    super.key,
-    required this.onTap,
-  });
+  const SelectPhotoOptionsScreen({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -31,33 +28,24 @@ class SelectPhotoOptionsScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(
-            height: 20,
-          ),
-          Column(children: [
-            SelectPhoto(
-              onTap: () => onTap(ImageSource.gallery),
-              icon: Icons.image,
-              textLabel: 'معرض الصور',
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            const Center(
-              child: Text(
-                'أو',
-                style: TextStyle(fontSize: 18),
+          const SizedBox(height: 20),
+          Column(
+            children: [
+              SelectPhoto(
+                onTap: () => onTap(ImageSource.gallery),
+                icon: Icons.image,
+                textLabel: 'معرض الصور',
               ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            SelectPhoto(
-              onTap: () => onTap(ImageSource.camera),
-              icon: Icons.camera_alt_outlined,
-              textLabel: 'الكاميرا',
-            ),
-          ])
+              const SizedBox(height: 10),
+              const Center(child: Text('أو', style: TextStyle(fontSize: 18))),
+              const SizedBox(height: 10),
+              SelectPhoto(
+                onTap: () => onTap(ImageSource.camera),
+                icon: Icons.camera_alt_outlined,
+                textLabel: 'الكاميرا',
+              ),
+            ],
+          ),
         ],
       ),
     );

@@ -10,9 +10,7 @@ class LoadingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SizedBox(
       height: 150,
-      child: Center(
-        child: MyLottie(lottie: JsonAssets.bloodDrop),
-      ),
+      child: Center(child: MyLottie(lottie: JsonAssets.bloodDrop)),
     );
   }
 }

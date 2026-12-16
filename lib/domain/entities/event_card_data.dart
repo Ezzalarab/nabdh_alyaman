@@ -8,6 +8,7 @@ class EventCardData {
   final String date;
   final String place;
   final String link;
+  final String phone;
 
   EventCardData({
     required this.id,
@@ -17,6 +18,7 @@ class EventCardData {
     required this.date,
     required this.place,
     required this.link,
+    this.phone = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -28,6 +30,7 @@ class EventCardData {
       EventsCardDataFields.date: date,
       EventsCardDataFields.place: place,
       EventsCardDataFields.link: link,
+      EventsCardDataFields.phone: phone,
     };
   }
 
@@ -40,6 +43,7 @@ class EventCardData {
       date: map[EventsCardDataFields.date]?.toString() ?? "",
       place: map[EventsCardDataFields.place]?.toString() ?? "",
       link: map[EventsCardDataFields.link]?.toString() ?? "",
+      phone: map[EventsCardDataFields.phone]?.toString() ?? "",
     );
   }
 
@@ -57,4 +61,5 @@ class EventsCardDataFields {
   static const String date = "date";
   static const String place = "place";
   static const String link = "link";
+  static const String phone = "phone";
 }

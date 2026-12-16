@@ -26,10 +26,7 @@ final class CenterStockSaveSubmitted extends CenterEvent {
 }
 
 final class CenterDonationRecordSubmitted extends CenterEvent {
-  CenterDonationRecordSubmitted({
-    required this.donorId,
-    this.notes,
-  });
+  CenterDonationRecordSubmitted({required this.donorId, this.notes});
 
   final int donorId;
   final String? notes;

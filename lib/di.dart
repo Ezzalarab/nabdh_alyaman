@@ -57,6 +57,7 @@ import 'presentation/blocs/auth/auth_bloc.dart';
 import 'presentation/blocs/center/center_bloc.dart';
 import 'presentation/blocs/blood_request/blood_request_bloc.dart';
 import 'presentation/blocs/notifications/notifications_bloc.dart';
+import 'presentation/cubit/unread_count_cubit.dart';
 import 'presentation/blocs/profile/profile_bloc.dart';
 import 'presentation/blocs/search/search_bloc.dart';
 
@@ -184,6 +185,7 @@ Future<void> initApp() async {
   );
   gi.registerLazySingleton(() => NotificationsUseCase(repository: gi()));
   gi.registerLazySingleton(() => NotificationsBloc(notificationsUseCase: gi()));
+  gi.registerLazySingleton(() => UnreadCountCubit(useCase: gi()));
 
   gi.registerLazySingleton<BloodRequestRepository>(
     () => BloodRequestRepositoryImpl(networkInfo: gi(), remote: gi()),

@@ -148,7 +148,8 @@ class ProfileReopsitoryImpl implements ProfileRepository {
 
   Future<File> _compressImage(File file) async {
     final dir = await getTemporaryDirectory();
-    final target = '${dir.path}/profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final target =
+        '${dir.path}/profile_${DateTime.now().millisecondsSinceEpoch}.jpg';
     final result = await FlutterImageCompress.compressAndGetFile(
       file.absolute.path,
       target,

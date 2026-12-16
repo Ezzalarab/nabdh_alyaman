@@ -13,8 +13,8 @@ part 'profile_state.dart';
 /// Donor profile via REST `GET/PATCH /donors/me`.
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc({required ProfileUseCase profileUseCase})
-      : _profileUseCase = profileUseCase,
-        super(ProfileInitial()) {
+    : _profileUseCase = profileUseCase,
+      super(ProfileInitial()) {
     on<ProfileLoadRequested>(_onLoad);
     on<ProfileSectionOneUpdateSubmitted>(_onSectionOne);
     on<ProfileBasicDataUpdateSubmitted>(_onBasicData);
@@ -73,8 +73,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ) async {
     final session = _session;
     emit(ProfileLoading());
-    final result =
-        await _profileUseCase.uploadDonorProfileImage(file: event.file);
+    final result = await _profileUseCase.uploadDonorProfileImage(
+      file: event.file,
+    );
     if (session != _session) return;
     await result.fold(
       (failure) async {

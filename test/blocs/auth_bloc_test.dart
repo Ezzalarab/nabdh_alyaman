@@ -23,10 +23,10 @@ void main() {
   });
 
   AuthBloc buildBloc() => AuthBloc(
-        authRepo: authRepo,
-        sessionLifecycle: sessionLifecycle,
-        preferences: preferences,
-      );
+    authRepo: authRepo,
+    sessionLifecycle: sessionLifecycle,
+    preferences: preferences,
+  );
 
   const session = AuthenticatedSession(
     userId: '1',
@@ -39,10 +39,7 @@ void main() {
     build: buildBloc,
     act: (bloc) => bloc.add(AuthCheckRequested()),
     wait: const Duration(milliseconds: 100),
-    expect: () => [
-      AuthLoading(),
-      AuthAuthenticated(session),
-    ],
+    expect: () => [AuthLoading(), AuthAuthenticated(session)],
     setUp: () {
       authRepo.persistedSession = session;
     },
@@ -53,10 +50,7 @@ void main() {
     build: buildBloc,
     act: (bloc) => bloc.add(AuthCheckRequested()),
     wait: const Duration(milliseconds: 100),
-    expect: () => [
-      AuthLoading(),
-      AuthUnauthenticated(),
-    ],
+    expect: () => [AuthLoading(), AuthUnauthenticated()],
   );
 
   blocTest<AuthBloc, AuthState>(
@@ -64,10 +58,7 @@ void main() {
     build: buildBloc,
     act: (bloc) => bloc.add(AuthCheckRequested()),
     wait: const Duration(milliseconds: 100),
-    expect: () => [
-      AuthLoading(),
-      isA<AuthNeedsEmailCompletion>(),
-    ],
+    expect: () => [AuthLoading(), isA<AuthNeedsEmailCompletion>()],
     setUp: () {
       authRepo.persistedSession = session.copyWith(emailMissing: true);
     },
@@ -81,19 +72,12 @@ void main() {
     ),
     expect: () => [
       AuthLoading(),
-      isA<AuthFailure>().having(
-        (s) => s.message,
-        'message',
-        contains('حظر'),
-      ),
+      isA<AuthFailure>().having((s) => s.message, 'message', contains('حظر')),
       AuthUnauthenticated(),
     ],
     setUp: () {
       authRepo.loginResult = Left(
-        ForbiddenFailure(
-          apiCode: 'BLOCKED',
-          message: 'تم حظر حسابك',
-        ),
+        ForbiddenFailure(apiCode: 'BLOCKED', message: 'تم حظر حسابك'),
       );
     },
   );
@@ -118,11 +102,7 @@ void main() {
     ),
     expect: () => [
       AuthLoading(),
-      isA<AuthFailure>().having(
-        (s) => s.message,
-        'message',
-        contains('مسجّل'),
-      ),
+      isA<AuthFailure>().having((s) => s.message, 'message', contains('مسجّل')),
       AuthUnauthenticated(),
     ],
     setUp: () {
@@ -155,13 +135,8 @@ void main() {
   blocTest<AuthBloc, AuthState>(
     'forgot password accepts email identifier',
     build: buildBloc,
-    act: (bloc) => bloc.add(
-      AuthForgotPasswordSubmitted('user@example.com'),
-    ),
-    expect: () => [
-      AuthLoading(),
-      AuthForgotOtpSentNotice(),
-    ],
+    act: (bloc) => bloc.add(AuthForgotPasswordSubmitted('user@example.com')),
+    expect: () => [AuthLoading(), AuthForgotOtpSentNotice()],
   );
 
   blocTest<AuthBloc, AuthState>(
@@ -181,8 +156,11 @@ void main() {
     wait: const Duration(milliseconds: 100),
     expect: () => [
       AuthLoading(),
-      isA<AuthUnauthenticated>()
-          .having((s) => s is AuthSessionEnded, 'is session ended', false),
+      isA<AuthUnauthenticated>().having(
+        (s) => s is AuthSessionEnded,
+        'is session ended',
+        false,
+      ),
     ],
   );
 

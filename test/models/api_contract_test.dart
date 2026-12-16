@@ -36,13 +36,10 @@ void main() {
   });
 
   test('refresh response without refreshToken keeps the stored one', () {
-    final r = parseAuthTokensResult(
-      {
-        'accessToken': 'new-access',
-        'user': {'id': 1, 'role': 'DONOR', 'phone': '967700000000'},
-      },
-      fallbackRefreshToken: 'old-refresh',
-    );
+    final r = parseAuthTokensResult({
+      'accessToken': 'new-access',
+      'user': {'id': 1, 'role': 'DONOR', 'phone': '967700000000'},
+    }, fallbackRefreshToken: 'old-refresh');
     expect(r.accessToken, 'new-access');
     expect(r.refreshToken, 'old-refresh');
   });

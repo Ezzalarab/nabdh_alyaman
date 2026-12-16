@@ -70,9 +70,9 @@ class _HomeCarouselState extends State<HomeCarousel> {
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      color: Theme.of(context)
-                          .primaryColor
-                          .withValues(alpha: _current == entry.key ? 0.8 : 0.3 ),
+                      color: Theme.of(context).primaryColor.withValues(
+                        alpha: _current == entry.key ? 0.8 : 0.3,
+                      ),
                     ),
                   ),
                 );

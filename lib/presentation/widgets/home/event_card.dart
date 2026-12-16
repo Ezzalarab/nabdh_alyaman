@@ -20,8 +20,11 @@ class EventCard extends StatelessWidget {
     return InkWell(
       onTap: () async {
         final link = eventData.link.trim();
-        if (link.isEmpty) return;
-        final url = Uri.parse(link);
+        final phone = eventData.phone.replaceAll(RegExp(r'[^0-9]'), '');
+        final url = link.isNotEmpty
+            ? Uri.tryParse(link)
+            : (phone.isNotEmpty ? Uri.parse('https://wa.me/$phone') : null);
+        if (url == null) return;
         await launchUrl(url, mode: LaunchMode.externalApplication);
       },
       child: Card(
@@ -108,10 +111,9 @@ class EventCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           eventData.date,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium!
-                              .copyWith(height: 1.4),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium!.copyWith(height: 1.4),
                         ),
                       ),
                     ],
@@ -124,10 +126,9 @@ class EventCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           eventData.place,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium!
-                              .copyWith(height: 1.4),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium!.copyWith(height: 1.4),
                         ),
                       ),
                     ],

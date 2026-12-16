@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../presentation/pages/blood_request/blood_request_detail_page.dart';
+import '../../presentation/pages/notfication_page.dart';
 
 /// Request id of a blood-request push, or null for any other payload.
 String? bloodRequestIdOf(Map<String, dynamic> data) {
@@ -12,20 +13,19 @@ String? bloodRequestIdOf(Map<String, dynamic> data) {
 /// Routes FCM `data` payloads to in-app destinations.
 class NotificationRouter {
   void handleData(BuildContext context, Map<String, dynamic> data) {
-    final type = data['type']?.toString();
-    if (type == 'BLOOD_REQUEST') {
-      final requestId = bloodRequestIdOf(data);
-      if (requestId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('طلب دم جديد')),
-        );
-        return;
-      }
+    final type = data['type']?.toString() ?? '';
+    final requestId = bloodRequestIdOf(data);
+    if (requestId != null) {
       Navigator.push<void>(
         context,
         MaterialPageRoute<void>(
           builder: (_) => BloodRequestDetailPage(requestId: requestId),
         ),
+      );
+    } else if (type == 'BLOOD_REQUEST' || type.startsWith('ADMIN_')) {
+      Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const NotificationPage()),
       );
     }
   }

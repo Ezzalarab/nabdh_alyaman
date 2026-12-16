@@ -12,6 +12,7 @@ class AuthenticatedSession extends Equatable {
   });
 
   final String userId;
+
   /// `DONOR` or `CENTER` from API `role`.
   final String role;
   final String? phone;
@@ -38,6 +39,12 @@ class AuthenticatedSession extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [userId, role, phone, email, emailMissing, emailVerified];
+  List<Object?> get props => [
+    userId,
+    role,
+    phone,
+    email,
+    emailMissing,
+    emailVerified,
+  ];
 }

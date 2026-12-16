@@ -87,7 +87,8 @@ String? arabicServerMessage(String? message) {
 
 String getFailureMessage(Failure failur) {
   if (failur is UnauthorizedFailure) {
-    return arabicServerMessage(failur.message) ?? 'انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى';
+    return arabicServerMessage(failur.message) ??
+        'انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى';
   }
   if (failur is ForbiddenFailure) {
     return arabicServerMessage(failur.message) ?? 'تم رفض الطلب';

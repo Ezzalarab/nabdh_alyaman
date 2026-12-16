@@ -11,6 +11,9 @@ class HomeStatisticItem {
   final String title;
   final double percentage;
   final Color color;
-  HomeStatisticItem(
-      {required this.title, required this.percentage, required this.color});
+  HomeStatisticItem({
+    required this.title,
+    required this.percentage,
+    required this.color,
+  });
 }

@@ -18,7 +18,24 @@ class FcmService {
         await _authRepo.registerDeviceIfPossible();
       }
     });
+  }
+
+  /// Whether the system dialog may still be shown to this user.
+  Future<bool> needsPermission() async {
+    try {
+      return !await Permission.notification.status.isGranted;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Shows the system permission dialog, then registers the device (iOS has no
+  /// token before the permission).
+  Future<void> requestPermission() async {
     await _requestPermissionIfNeeded();
+    if (await _authRepo.hasPersistedSession()) {
+      await _authRepo.registerDeviceIfPossible();
+    }
   }
 
   /// Subscribed once, by the app-level notification listener.

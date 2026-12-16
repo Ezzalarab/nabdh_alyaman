@@ -62,8 +62,10 @@ class _AboutPageState extends State<AboutPage> {
                 ),
                 const SizedBox(height: AppSize.s20),
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 15,
+                  ),
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Text(
@@ -79,10 +81,9 @@ class _AboutPageState extends State<AboutPage> {
                     alignment: Alignment.centerRight,
                     child: Text(
                       about,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyLarge!
-                          .copyWith(height: 1.5),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge!.copyWith(height: 1.5),
                     ),
                   ),
                 ),

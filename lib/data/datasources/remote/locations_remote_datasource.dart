@@ -21,7 +21,8 @@ class LocationsRemoteDataSourceImpl implements LocationsRemoteDataSource {
       return data.cast<Map<String, dynamic>>();
     }
     if (data is Map<String, dynamic>) {
-      final raw = data['items'] ??
+      final raw =
+          data['items'] ??
           data['data'] ??
           data['locations'] ??
           data['states'] ??
@@ -51,12 +52,11 @@ class LocationsRemoteDataSourceImpl implements LocationsRemoteDataSource {
       final list = _extractList(res.data);
       final out = <CachedLocationState>[];
       for (final m in list) {
-        final id =
-            _asInt(m['stateId']) ?? _asInt(m['id']);
+        final id = _asInt(m['stateId']) ?? _asInt(m['id']);
         final name =
             _asString(m['nameAr']) ??
-                _asString(m['name']) ??
-                _asString(m['title']);
+            _asString(m['name']) ??
+            _asString(m['title']);
         if (id != null && name != null) {
           out.add(CachedLocationState(stateId: id, nameAr: name));
         }
@@ -70,25 +70,21 @@ class LocationsRemoteDataSourceImpl implements LocationsRemoteDataSource {
   @override
   Future<List<CachedLocationDistrict>> fetchDistricts(int stateId) async {
     try {
-      final res =
-          await _api.get<dynamic>(ApiEndpoints.locationsDistricts(stateId));
+      final res = await _api.get<dynamic>(
+        ApiEndpoints.locationsDistricts(stateId),
+      );
       final list = _extractList(res.data);
       final out = <CachedLocationDistrict>[];
       for (final m in list) {
-        final did =
-            _asInt(m['districtId']) ?? _asInt(m['id']);
+        final did = _asInt(m['districtId']) ?? _asInt(m['id']);
         final sid = _asInt(m['stateId']) ?? stateId;
         final name =
             _asString(m['nameAr']) ??
-                _asString(m['name']) ??
-                _asString(m['title']);
+            _asString(m['name']) ??
+            _asString(m['title']);
         if (did != null && name != null) {
           out.add(
-            CachedLocationDistrict(
-              districtId: did,
-              stateId: sid,
-              nameAr: name,
-            ),
+            CachedLocationDistrict(districtId: did, stateId: sid, nameAr: name),
           );
         }
       }

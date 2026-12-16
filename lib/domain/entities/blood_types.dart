@@ -1,45 +1,20 @@
 class BloodTypes {
-  static const bloodTypes = [
-    'A+',
-    'A-',
-    'B+',
-    'B-',
-    'O+',
-    'O-',
-    'AB+',
-    'AB-',
-  ];
+  static const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 
   static List<String> canReceiveFrom({required String bloodType}) {
     List<String> compatibleBLoodTypes = [];
     switch (bloodType) {
       case 'A+':
-        compatibleBLoodTypes = [
-          'A+',
-          'A-',
-          'O+',
-          'O-',
-        ];
+        compatibleBLoodTypes = ['A+', 'A-', 'O+', 'O-'];
         break;
       case 'A-':
-        compatibleBLoodTypes = [
-          'A-',
-          'O-',
-        ];
+        compatibleBLoodTypes = ['A-', 'O-'];
         break;
       case 'B+':
-        compatibleBLoodTypes = [
-          'B+',
-          'B-',
-          'O+',
-          'O-',
-        ];
+        compatibleBLoodTypes = ['B+', 'B-', 'O+', 'O-'];
         break;
       case 'B-':
-        compatibleBLoodTypes = [
-          'B-',
-          'O-',
-        ];
+        compatibleBLoodTypes = ['B-', 'O-'];
         break;
       case 'AB+':
         compatibleBLoodTypes = [
@@ -54,28 +29,16 @@ class BloodTypes {
         ];
         break;
       case 'AB-':
-        compatibleBLoodTypes = [
-          'AB-',
-          'A-',
-          'B-',
-          'O-',
-        ];
+        compatibleBLoodTypes = ['AB-', 'A-', 'B-', 'O-'];
         break;
       case 'O+':
-        compatibleBLoodTypes = [
-          'O+',
-          'O-',
-        ];
+        compatibleBLoodTypes = ['O+', 'O-'];
         break;
       case 'O-':
-        compatibleBLoodTypes = [
-          'O-',
-        ];
+        compatibleBLoodTypes = ['O-'];
         break;
       default:
-        compatibleBLoodTypes = [
-          'O-',
-        ];
+        compatibleBLoodTypes = ['O-'];
         break;
     }
     return compatibleBLoodTypes;

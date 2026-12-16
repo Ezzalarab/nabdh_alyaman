@@ -62,10 +62,7 @@ class AuthPasswordResetSubmitted extends AuthEvent {
 }
 
 class AuthCompleteEmailSubmitted extends AuthEvent {
-  AuthCompleteEmailSubmitted({
-    required this.email,
-    required this.session,
-  });
+  AuthCompleteEmailSubmitted({required this.email, required this.session});
   final String email;
   final AuthenticatedSession session;
 

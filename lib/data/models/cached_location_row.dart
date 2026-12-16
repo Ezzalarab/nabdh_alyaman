@@ -27,10 +27,10 @@ class CachedLocationDistrict {
   final String nameAr;
 
   Map<String, dynamic> toJson() => {
-        'districtId': districtId,
-        'stateId': stateId,
-        'nameAr': nameAr,
-      };
+    'districtId': districtId,
+    'stateId': stateId,
+    'nameAr': nameAr,
+  };
 
   static CachedLocationDistrict fromJson(Map<String, dynamic> j) =>
       CachedLocationDistrict(

@@ -22,10 +22,7 @@ abstract class CenterRemoteDataSource {
     String? notes,
   });
 
-  Future<CenterStockHistoryPage> getStockHistory({
-    String? cursor,
-    int? limit,
-  });
+  Future<CenterStockHistoryPage> getStockHistory({String? cursor, int? limit});
 }
 
 class CenterRemoteDataSourceImpl implements CenterRemoteDataSource {
@@ -73,10 +70,7 @@ class CenterRemoteDataSourceImpl implements CenterRemoteDataSource {
   @override
   Future<CenterProfileDto> patchMe(Map<String, dynamic> body) async {
     try {
-      final res = await _api.patch<dynamic>(
-        ApiEndpoints.centersMe,
-        data: body,
-      );
+      final res = await _api.patch<dynamic>(ApiEndpoints.centersMe, data: body);
       if (res.statusCode != 200 || res.data == null) {
         throw WrongDataFailure();
       }
@@ -98,7 +92,8 @@ class CenterRemoteDataSourceImpl implements CenterRemoteDataSource {
         data: {
           'bloodType': bloodType,
           'change': change,
-          if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+          if (reason != null && reason.trim().isNotEmpty)
+            'reason': reason.trim(),
         },
       );
       if (res.statusCode != 200 || res.data == null) {
@@ -158,18 +153,18 @@ class CenterRemoteDataSourceImpl implements CenterRemoteDataSource {
       }
       final data = res.data;
       if (data is Map<String, dynamic>) {
-        final items = _extractList(data)
-            .map(CenterStockHistoryEntry.fromJson)
-            .toList(growable: false);
+        final items = _extractList(
+          data,
+        ).map(CenterStockHistoryEntry.fromJson).toList(growable: false);
         return CenterStockHistoryPage(
           items: items,
           nextCursor: data['nextCursor']?.toString(),
           hasNextPage: data['hasNextPage'] == true,
         );
       }
-      final list = _extractList(data)
-          .map(CenterStockHistoryEntry.fromJson)
-          .toList(growable: false);
+      final list = _extractList(
+        data,
+      ).map(CenterStockHistoryEntry.fromJson).toList(growable: false);
       return CenterStockHistoryPage(items: list);
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);

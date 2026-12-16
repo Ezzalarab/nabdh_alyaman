@@ -10,9 +10,7 @@ import 'home_drawer_menu_item.dart';
 import 'legal_drawer_items.dart';
 
 class HomeDrawerBody extends StatelessWidget {
-  const HomeDrawerBody({
-    super.key,
-  });
+  const HomeDrawerBody({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +26,7 @@ class HomeDrawerBody extends StatelessWidget {
               Navigator.of(context).pop();
               Navigator.push<void>(
                 context,
-                MaterialPageRoute<void>(
-                  builder: (_) => const SignInPage(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const SignInPage()),
               );
             },
           ),
@@ -41,9 +37,7 @@ class HomeDrawerBody extends StatelessWidget {
               Navigator.of(context).pop();
               Navigator.push<void>(
                 context,
-                MaterialPageRoute<void>(
-                  builder: (_) => const SignUpPage(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const SignUpPage()),
               );
             },
           ),
@@ -52,7 +46,12 @@ class HomeDrawerBody extends StatelessWidget {
             icon: Icons.share,
             onTap: () async {
               final url = Urls.googleStoreAppLink;
-              await SharePlus.instance.share(ShareParams(text: 'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n$url'));
+              await SharePlus.instance.share(
+                ShareParams(
+                  text:
+                      'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n$url',
+                ),
+              );
             },
           ),
           HomeDrawerMenuItem(
@@ -62,9 +61,7 @@ class HomeDrawerBody extends StatelessWidget {
               Navigator.of(context).pop();
               Navigator.push<void>(
                 context,
-                MaterialPageRoute<void>(
-                  builder: (_) => const AboutPage(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const AboutPage()),
               );
             },
           ),

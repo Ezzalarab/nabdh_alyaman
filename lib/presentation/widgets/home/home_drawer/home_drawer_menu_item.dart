@@ -16,10 +16,7 @@ class HomeDrawerMenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon),
-      title: Text(
-        title,
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
+      title: Text(title, style: Theme.of(context).textTheme.headlineMedium),
       onTap: onTap,
     );
   }

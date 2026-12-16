@@ -122,9 +122,7 @@ class AuthRefreshInterceptor extends Interceptor {
       // Timeout, 5xx, 404 … on the retried call: report it, keep the session.
       handler.next(e);
     } catch (e) {
-      handler.next(
-        DioException(requestOptions: options, error: e),
-      );
+      handler.next(DioException(requestOptions: options, error: e));
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../../core/notifications/visible_screen.dart';
 import '../../../core/digits.dart';
 import '../../../domain/entities/blood_request.dart';
 import '../../../domain/entities/blood_types.dart';
@@ -52,7 +53,14 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
   bool _locating = false;
 
   @override
+  void initState() {
+    super.initState();
+    VisibleScreen.enterCreate();
+  }
+
+  @override
   void dispose() {
+    VisibleScreen.leaveCreate();
     _hospitalController.dispose();
     _patientController.dispose();
     _unitsController.dispose();

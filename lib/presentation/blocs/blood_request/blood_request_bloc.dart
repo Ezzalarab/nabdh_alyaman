@@ -10,8 +10,8 @@ part 'blood_request_state.dart';
 
 class BloodRequestBloc extends Bloc<BloodRequestEvent, BloodRequestState> {
   BloodRequestBloc({required BloodRequestUseCase useCase})
-      : _useCase = useCase,
-        super(const BloodRequestInitial()) {
+    : _useCase = useCase,
+      super(const BloodRequestInitial()) {
     on<BloodRequestCreateSubmitted>(_onCreate);
     on<BloodRequestListLoadRequested>(_onListLoad);
     on<BloodRequestDetailLoadRequested>(_onDetailLoad);
@@ -27,12 +27,9 @@ class BloodRequestBloc extends Bloc<BloodRequestEvent, BloodRequestState> {
     emit(const BloodRequestLoading());
     final result = await _useCase.create(event.params);
     result.fold(
-      (failure) => emit(
-        BloodRequestFailure(_messageForCreateFailure(failure)),
-      ),
-      (request) => emit(
-        BloodRequestSuccess(request: request, createdId: request.id),
-      ),
+      (failure) => emit(BloodRequestFailure(_messageForCreateFailure(failure))),
+      (request) =>
+          emit(BloodRequestSuccess(request: request, createdId: request.id)),
     );
   }
 

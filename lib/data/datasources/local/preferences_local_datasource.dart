@@ -7,6 +7,11 @@ abstract class PreferencesLocalDataSource {
 
   Future<void> setOnboardingDone(bool value);
 
+  /// One-time hints; [key] is one of the [StorageKeys].
+  Future<bool> isFlagSet(String key);
+
+  Future<void> setFlag(String key);
+
   Future<bool> isEmailCompletionPromptDismissed(String userId);
 
   Future<void> setEmailCompletionPromptDismissed(String userId, bool value);

@@ -55,10 +55,7 @@ class BloodRequestCreateParams {
 }
 
 class BloodRequestPageResult {
-  const BloodRequestPageResult({
-    required this.items,
-    this.nextCursor,
-  });
+  const BloodRequestPageResult({required this.items, this.nextCursor});
 
   final List<BloodRequest> items;
   final String? nextCursor;

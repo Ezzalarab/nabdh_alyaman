@@ -7,10 +7,7 @@ import '../../domain/entities/blood_request.dart';
 import '../../domain/repositories/blood_request_repository.dart';
 
 class BloodRequestRepositoryImpl implements BloodRequestRepository {
-  BloodRequestRepositoryImpl({
-    required this.networkInfo,
-    required this.remote,
-  });
+  BloodRequestRepositoryImpl({required this.networkInfo, required this.remote});
 
   final NetworkInfo networkInfo;
   final BloodRequestRemoteDataSource remote;
@@ -100,8 +97,11 @@ class BloodRequestRepositoryImpl implements BloodRequestRepository {
       return Left(OffLineFailure());
     }
     try {
-      final already =
-          await remote.report(id: id, reason: reason, details: details);
+      final already = await remote.report(
+        id: id,
+        reason: reason,
+        details: details,
+      );
       return Right(already);
     } on Failure catch (f) {
       return Left(f);

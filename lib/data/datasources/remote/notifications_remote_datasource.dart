@@ -5,6 +5,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception_mapper.dart';
 import '../../../domain/entities/app_notification.dart';
+import '../../../domain/entities/notification_preferences.dart';
 
 abstract class NotificationsRemoteDataSource {
   Future<NotificationPageResult> fetchNotifications({
@@ -15,6 +16,14 @@ abstract class NotificationsRemoteDataSource {
   Future<void> markRead(int id);
 
   Future<void> markAllRead();
+
+  Future<int> unreadCount();
+
+  Future<NotificationPreferences> fetchPreferences();
+
+  Future<NotificationPreferences> updatePreferences(
+    Map<String, Object?> changes,
+  );
 }
 
 class NotificationsRemoteDataSourceImpl
@@ -55,11 +64,13 @@ class NotificationsRemoteDataSourceImpl
       body: json['body']?.toString() ?? json['message']?.toString() ?? '',
       createdAt:
           json['createdAt']?.toString() ?? json['created_at']?.toString() ?? '',
-      isRead: json['isRead'] == true ||
+      isRead:
+          json['isRead'] == true ||
           json['read'] == true ||
           json['is_read']?.toString() == 'true',
       type: dataMap?['type']?.toString() ?? json['type']?.toString(),
-      requestId: dataMap?['requestId']?.toString() ??
+      requestId:
+          dataMap?['requestId']?.toString() ??
           dataMap?['request_id']?.toString(),
     );
   }
@@ -102,6 +113,47 @@ class NotificationsRemoteDataSourceImpl
   Future<void> markAllRead() async {
     try {
       await _api.patch<dynamic>(ApiEndpoints.notificationsReadAll);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<int> unreadCount() async {
+    final data = await _map(
+      () => _api.get<dynamic>(ApiEndpoints.notificationsUnreadCount),
+    );
+    return (data['count'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<NotificationPreferences> fetchPreferences() async =>
+      NotificationPreferences.fromJson(
+        await _map(
+          () => _api.get<dynamic>(ApiEndpoints.notificationPreferences),
+        ),
+      );
+
+  @override
+  Future<NotificationPreferences> updatePreferences(
+    Map<String, Object?> changes,
+  ) async => NotificationPreferences.fromJson(
+    await _map(
+      () => _api.patch<dynamic>(
+        ApiEndpoints.notificationPreferences,
+        data: changes,
+      ),
+    ),
+  );
+
+  Future<Map<String, dynamic>> _map(
+    Future<Response<dynamic>> Function() call,
+  ) async {
+    try {
+      final res = await call();
+      final data = res.data;
+      if (res.statusCode != 200 || data is! Map) throw WrongDataFailure();
+      return Map<String, dynamic>.from(data);
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

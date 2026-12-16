@@ -19,6 +19,7 @@ import 'presentation/blocs/center/center_bloc.dart';
 import 'presentation/blocs/notifications/notifications_bloc.dart';
 import 'presentation/blocs/profile/profile_bloc.dart';
 import 'presentation/blocs/search/search_bloc.dart';
+import 'presentation/cubit/unread_count_cubit.dart';
 import 'presentation/pages/center/center_donation_page.dart';
 import 'presentation/pages/center/center_stock_history_page.dart';
 import 'presentation/pages/about_page.dart';
@@ -58,13 +59,15 @@ void main() async {
   await di.initApp();
 
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  // Permission prompt and push setup must not hold the splash screen.
+  // Push setup must not hold the splash screen. The permission is asked for
+  // after sign-in, with an explanation (PushPermissionGate).
   unawaited(di.gi<FcmService>().initialize());
 
   await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-    alert: true,
+    // The in-app banner replaces the system one while the app is open.
+    alert: false,
     badge: true,
-    sound: true,
+    sound: false,
   );
 
   runApp(
@@ -76,6 +79,7 @@ void main() async {
         BlocProvider(create: (_) => di.gi<CenterBloc>()),
         BlocProvider(create: (_) => di.gi<ProfileBloc>()),
         BlocProvider(create: (_) => di.gi<NotificationsBloc>()),
+        BlocProvider(create: (_) => di.gi<UnreadCountCubit>()),
       ],
       child: const MyApp(),
     ),

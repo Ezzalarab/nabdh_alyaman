@@ -29,16 +29,16 @@ class DonorRegistrationParams extends Equatable {
 
   @override
   List<Object?> get props => [
-        fullName,
-        phone,
-        email,
-        password,
-        bloodType,
-        gender,
-        stateId,
-        districtId,
-        locationId,
-        lat,
-        lon,
-      ];
+    fullName,
+    phone,
+    email,
+    password,
+    bloodType,
+    gender,
+    stateId,
+    districtId,
+    locationId,
+    lat,
+    lon,
+  ];
 }

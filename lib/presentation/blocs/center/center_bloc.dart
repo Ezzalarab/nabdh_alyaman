@@ -99,15 +99,18 @@ class CenterBloc extends Bloc<CenterEvent, CenterState> {
     if (_stockBaselineStale) {
       final reloaded = await _centerUseCase.loadProfile();
       if (session != _session) return;
-      final failed = reloaded.fold((failure) {
-        emit(CenterFailure(message: getFailureMessage(failure)));
-        return true;
-      }, (center) {
-        current = current.rebasedOn(center, baseline);
-        baseline = _baselineFromCenter(center);
-        _stockBaselineStale = false;
-        return false;
-      });
+      final failed = reloaded.fold(
+        (failure) {
+          emit(CenterFailure(message: getFailureMessage(failure)));
+          return true;
+        },
+        (center) {
+          current = current.rebasedOn(center, baseline);
+          baseline = _baselineFromCenter(center);
+          _stockBaselineStale = false;
+          return false;
+        },
+      );
       if (failed) return;
     }
 

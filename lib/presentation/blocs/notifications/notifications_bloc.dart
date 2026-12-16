@@ -122,6 +122,8 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     NotificationReceived event,
     Emitter<NotificationsState> emit,
   ) {
-    add(NotificationsLoadRequested());
+    // The server list is the truth; refresh it only if it is on screen already,
+    // otherwise the page loads it when opened.
+    if (state is NotificationsLoaded) add(NotificationsLoadRequested());
   }
 }

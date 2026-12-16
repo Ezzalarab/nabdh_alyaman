@@ -19,10 +19,7 @@ class AppNotification {
 }
 
 class NotificationPageResult {
-  const NotificationPageResult({
-    required this.items,
-    this.nextCursor,
-  });
+  const NotificationPageResult({required this.items, this.nextCursor});
 
   final List<AppNotification> items;
   final String? nextCursor;

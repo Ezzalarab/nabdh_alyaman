@@ -185,10 +185,8 @@ void main() {
   blocTest<CenterBloc, CenterState>(
     'CenterStockSaveSubmitted applies deltas',
     build: () => CenterBloc(centerUseCase: useCase),
-    seed: () => CenterProfileLoaded(
-      center: repo.center,
-      stockBaseline: {'A+': 5},
-    ),
+    seed: () =>
+        CenterProfileLoaded(center: repo.center, stockBaseline: {'A+': 5}),
     act: (bloc) {
       final form = ProfileCenterData.fromBloodCenter(repo.center);
       form.aPlus = 7;
@@ -206,9 +204,8 @@ void main() {
   blocTest<CenterBloc, CenterState>(
     'CenterDonationRecordSubmitted emits success message',
     build: () => CenterBloc(centerUseCase: useCase),
-    act: (bloc) => bloc.add(
-      CenterDonationRecordSubmitted(donorId: 42, notes: 'ok'),
-    ),
+    act: (bloc) =>
+        bloc.add(CenterDonationRecordSubmitted(donorId: 42, notes: 'ok')),
     verify: (bloc) {
       expect(repo.lastDonorId, 42);
       expect(bloc.state, isA<CenterSuccess>());

@@ -54,7 +54,8 @@ class AppStrings {
   static const String signUpStateCityValidator =
       "يجب اختيار المحافظة والمديرية";
   static const String signUpNeighborhoodHint = "المنطقة";
-  static const String signUpNeighborhoodValidator = "يُرجى كتابة قريتك أو حارتك";
+  static const String signUpNeighborhoodValidator =
+      "يُرجى كتابة قريتك أو حارتك";
   static const String signUpFourthStepTitle = "تأكيد";
   static const String signUpConfirmNameLabel = "اسم المتبرع";
   static const String signUpConfirmPhoneLabel = "رقم الهاتف";
@@ -90,7 +91,8 @@ class AppStrings {
   static const String profileEditMainDataPageTitle = "تعديل البيانات الأساسية";
   static const String profileBloodTypeHint = "فصيلة دمك";
   static const String profileBloodTypeTitle = "الفصيلة";
-  static const String profileValidatorCheckBloodType = "يُرجى اختيار فصيلة الدم";
+  static const String profileValidatorCheckBloodType =
+      "يُرجى اختيار فصيلة الدم";
   static const String profileAdressTitle = "العنوان";
   static const String profileCheckChooseOption =
       "تأكّد من ضبط كل الخيارات بشكل صحيح";

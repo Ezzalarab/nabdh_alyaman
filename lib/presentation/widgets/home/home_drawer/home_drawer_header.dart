@@ -7,16 +7,12 @@ import '../../../resources/strings_manager.dart';
 import '../../../resources/values_manager.dart';
 
 class HomeDrawerHeader extends StatelessWidget {
-  const HomeDrawerHeader({
-    super.key,
-  });
+  const HomeDrawerHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
     return DrawerHeader(
-      decoration: const BoxDecoration(
-        color: ColorManager.primary,
-      ),
+      decoration: const BoxDecoration(color: ColorManager.primary),
       child: InkWell(
         onTap: () async {},
         child: Center(
@@ -34,19 +30,21 @@ class HomeDrawerHeader extends StatelessWidget {
                   color: ColorManager.primary,
                 ),
                 child: Center(
-                    child: Image.asset(
-                  ImageAssets.appLogo,
-                  color: ColorManager.white,
-                )),
+                  child: Image.asset(
+                    ImageAssets.appLogo,
+                    color: ColorManager.white,
+                  ),
+                ),
               ),
               const Padding(
                 padding: EdgeInsets.all(20.0),
                 child: Text(
                   AppStrings.homeDrawerHeaderAppName,
                   style: TextStyle(
-                      color: ColorManager.white,
-                      fontFamily: FontConstants.fontFamily,
-                      fontSize: 20),
+                    color: ColorManager.white,
+                    fontFamily: FontConstants.fontFamily,
+                    fontSize: 20,
+                  ),
                 ),
               ),
             ],

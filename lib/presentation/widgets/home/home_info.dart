@@ -44,10 +44,10 @@ class HomeInfo extends StatelessWidget {
                 child: Text(
                   infoTitle,
                   style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                        height: 1.5,
-                        fontSize: 20,
-                        color: ColorManager.primary,
-                      ),
+                    height: 1.5,
+                    fontSize: 20,
+                    color: ColorManager.primary,
+                  ),
                 ),
               ),
             Padding(
@@ -62,10 +62,9 @@ class HomeInfo extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: Text(
                       '-  ${homeInfoList[index]}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium!
-                          .copyWith(height: 1.4),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium!.copyWith(height: 1.4),
                     ),
                   ),
                 ),

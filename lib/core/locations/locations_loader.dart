@@ -8,8 +8,8 @@ class LocationsLoader {
   LocationsLoader({
     required LocationsLocalDataSource local,
     required LocationsRemoteDataSource remote,
-  })  : _local = local,
-        _remote = remote;
+  }) : _local = local,
+       _remote = remote;
 
   final LocationsLocalDataSource _local;
   final LocationsRemoteDataSource _remote;

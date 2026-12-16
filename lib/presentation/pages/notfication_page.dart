@@ -8,6 +8,9 @@ import '../../core/utils.dart';
 import '../resources/color_manageer.dart';
 import '../widgets/common/error_retry_view.dart';
 import '../widgets/common/loading_widget.dart';
+import '../widgets/notifications/notification_date.dart';
+import '../widgets/notifications/notification_tips.dart';
+import 'notification_settings_page.dart';
 
 class NotificationPage extends StatefulWidget {
   const NotificationPage({super.key});
@@ -54,6 +57,14 @@ class _NotificationPageState extends State<NotificationPage> {
         .timeout(const Duration(seconds: 30), onTimeout: () => bloc.state);
   }
 
+  /// null = all, true = distress calls, false = app messages.
+  bool? _sosOnly;
+
+  void _openSettings() => Navigator.push<void>(
+    context,
+    MaterialPageRoute<void>(builder: (_) => const NotificationSettingsPage()),
+  );
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -66,11 +77,17 @@ class _NotificationPageState extends State<NotificationPage> {
       appBar: AppBar(
         title: const Text('الإشعارات'),
         actions: [
-          TextButton(
+          IconButton(
+            tooltip: 'تحديد الكل كمقروء',
             onPressed: () => context.read<NotificationsBloc>().add(
               NotificationsMarkAllReadRequested(),
             ),
-            child: const Text('تحديد الكل كمقروء'),
+            icon: const Icon(Icons.done_all),
+          ),
+          IconButton(
+            tooltip: 'إعدادات الإشعارات',
+            onPressed: _openSettings,
+            icon: const Icon(Icons.tune),
           ),
         ],
       ),
@@ -110,44 +127,78 @@ class _NotificationPageState extends State<NotificationPage> {
                 ),
               );
             }
-            return RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                controller: _scrollController,
-                itemCount: state.items.length + (state.loadingMore ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index >= state.items.length) {
-                    return const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: LoadingWidget()),
-                    );
-                  }
-                  final item = state.items[index];
-                  return _NotificationTile(
-                    item: item,
-                    onTap: () {
-                      if (item.id > 0) {
-                        context.read<NotificationsBloc>().add(
-                          NotificationMarkReadRequested(item.id),
+            final items = [
+              for (final n in state.items)
+                if (_sosOnly == null || (n.type == 'BLOOD_REQUEST') == _sosOnly)
+                  n,
+            ];
+            return Column(
+              children: [
+                NotificationTips(
+                  hasSos: state.items.any((n) => n.type == 'BLOOD_REQUEST'),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (value, label) in const [
+                        (null, 'الكل'),
+                        (true, 'الاستغاثة'),
+                        (false, 'التطبيق'),
+                      ])
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _sosOnly == value,
+                          onSelected: (_) => setState(() => _sosOnly = value),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      controller: _scrollController,
+                      itemCount: items.length + (state.loadingMore ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index >= items.length) {
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(child: LoadingWidget()),
+                          );
+                        }
+                        final item = items[index];
+                        return _NotificationTile(
+                          item: item,
+                          onMute: _openSettings,
+                          onTap: () {
+                            if (item.id > 0 && !item.isRead) {
+                              context.read<NotificationsBloc>().add(
+                                NotificationMarkReadRequested(item.id),
+                              );
+                            }
+                            final requestId = item.requestId;
+                            if (item.type == 'BLOOD_REQUEST' &&
+                                requestId != null &&
+                                requestId.isNotEmpty) {
+                              Navigator.push<void>(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => BloodRequestDetailPage(
+                                    requestId: requestId,
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         );
-                      }
-                      final requestId = item.requestId;
-                      if (item.type == 'BLOOD_REQUEST' &&
-                          requestId != null &&
-                          requestId.isNotEmpty) {
-                        Navigator.push<void>(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                BloodRequestDetailPage(requestId: requestId),
-                          ),
-                        );
-                      }
-                    },
-                  );
-                },
-              ),
+                      },
+                    ),
+                  ),
+                ),
+              ],
             );
           }
           return const SizedBox.shrink();
@@ -158,16 +209,31 @@ class _NotificationPageState extends State<NotificationPage> {
 }
 
 class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({required this.item, required this.onTap});
+  const _NotificationTile({
+    required this.item,
+    required this.onTap,
+    required this.onMute,
+  });
 
   final AppNotification item;
   final VoidCallback onTap;
+  final VoidCallback onMute;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      tileColor: item.isRead ? null : ColorManager.primary.withValues(alpha: 0.05),
+      trailing: PopupMenuButton<void>(
+        itemBuilder: (_) => [
+          PopupMenuItem<void>(
+            onTap: onMute,
+            child: const Text('لا أريد هذا النوع'),
+          ),
+        ],
+      ),
+      tileColor: item.isRead
+          ? null
+          : ColorManager.primary.withValues(alpha: 0.05),
       title: Text(
         item.title.isNotEmpty ? item.title : 'إشعار',
         style: TextStyle(
@@ -179,7 +245,10 @@ class _NotificationTile extends StatelessWidget {
         children: [
           if (item.body.isNotEmpty) Text(item.body),
           if (item.createdAt.isNotEmpty)
-            Text(item.createdAt, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              formatNotificationDate(item.createdAt),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
         ],
       ),
       leading: Icon(

@@ -16,7 +16,7 @@ const donorReportReasons = <String, String>{
 
 class ReportDonorUC {
   ReportDonorUC({required SearchRepo searchRepository})
-      : _repository = searchRepository;
+    : _repository = searchRepository;
 
   final SearchRepo _repository;
 
@@ -25,10 +25,9 @@ class ReportDonorUC {
     required String donorId,
     required String reason,
     String? details,
-  }) =>
-      _repository.reportDonor(
-        donorId: donorId,
-        reason: reason,
-        details: details,
-      );
+  }) => _repository.reportDonor(
+    donorId: donorId,
+    reason: reason,
+    details: details,
+  );
 }

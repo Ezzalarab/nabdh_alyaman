@@ -18,32 +18,22 @@ class SelectPhoto extends StatelessWidget {
     return ElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
-        elevation: 10, backgroundColor: Colors.grey.shade200,
+        elevation: 10,
+        backgroundColor: Colors.grey.shade200,
         shape: const StadiumBorder(),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 6,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           // crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              icon,
-              color: Colors.black,
-            ),
-            const SizedBox(
-              width: 14,
-            ),
+            Icon(icon, color: Colors.black),
+            const SizedBox(width: 14),
             Text(
               textLabel,
-              style: const TextStyle(
-                fontSize: 18,
-                color: Colors.black,
-              ),
-            )
+              style: const TextStyle(fontSize: 18, color: Colors.black),
+            ),
           ],
         ),
       ),

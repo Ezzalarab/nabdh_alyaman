@@ -23,11 +23,9 @@ class MySwitchListTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 0.0),
       child: SwitchListTile(
         title: Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              title,
-              style: style,
-            )),
+          alignment: Alignment.centerRight,
+          child: Text(title, style: style),
+        ),
         subtitle: Text(
           subTitle!,
           style: Theme.of(context).textTheme.titleMedium!,

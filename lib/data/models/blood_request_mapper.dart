@@ -16,7 +16,8 @@ BloodRequest bloodRequestFromApiJson(Map<String, dynamic> json) {
     patientName: json['patientName']?.toString(),
     expiresAt: json['expiresAt']?.toString() ?? json['expires_at']?.toString(),
     createdAt: json['createdAt']?.toString() ?? json['created_at']?.toString(),
-    requesterId: json['requesterId']?.toString() ??
+    requesterId:
+        json['requesterId']?.toString() ??
         json['userId']?.toString() ??
         json['ownerId']?.toString() ??
         json['createdBy']?.toString(),

@@ -2,6 +2,13 @@ import 'package:nabdh_alyaman/data/datasources/local/preferences_local_datasourc
 
 class FakePreferences implements PreferencesLocalDataSource {
   final Map<String, bool> _emailDismissed = {};
+  final Set<String> flags = {};
+
+  @override
+  Future<bool> isFlagSet(String key) async => flags.contains(key);
+
+  @override
+  Future<void> setFlag(String key) async => flags.add(key);
 
   @override
   Future<String> getOrCreateDeviceId() async => 'test-device-id';

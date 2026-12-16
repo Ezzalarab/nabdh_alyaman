@@ -98,8 +98,9 @@ class BloodRequestRemoteDataSourceImpl implements BloodRequestRemoteDataSource {
       );
       if (res.statusCode != 200) throw WrongDataFailure();
       final data = res.data;
-      final items =
-          extractBloodRequestItems(data).map(bloodRequestFromApiJson).toList();
+      final items = extractBloodRequestItems(
+        data,
+      ).map(bloodRequestFromApiJson).toList();
       return BloodRequestPageResult(
         items: items,
         nextCursor: bloodRequestNextCursor(data),
