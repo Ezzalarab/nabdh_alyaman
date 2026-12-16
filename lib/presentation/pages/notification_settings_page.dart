@@ -9,6 +9,7 @@ import '../cubit/notification_settings_cubit.dart';
 import '../resources/color_manageer.dart';
 import '../widgets/common/error_retry_view.dart';
 import '../widgets/common/loading_widget.dart';
+import '../widgets/notifications/notification_date.dart';
 
 class NotificationSettingsPage extends StatelessWidget {
   const NotificationSettingsPage({super.key});
@@ -195,7 +196,7 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView>
           subtitle: Text(
             snoozed == null
                 ? 'غير مكتومة'
-                : 'مكتومة حتى ${_formatDateTime(snoozed)}',
+                : 'مكتومة حتى ${formatNotificationDate(snoozed.toIso8601String())}',
           ),
           trailing: snoozed == null
               ? null
@@ -224,10 +225,5 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView>
         const SizedBox(height: 24),
       ],
     ];
-  }
-
-  static String _formatDateTime(DateTime d) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
   }
 }

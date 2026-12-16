@@ -8,6 +8,7 @@ import '../../core/utils.dart';
 import '../resources/color_manageer.dart';
 import '../widgets/common/error_retry_view.dart';
 import '../widgets/common/loading_widget.dart';
+import '../widgets/notifications/notification_date.dart';
 import '../widgets/notifications/notification_tips.dart';
 import 'notification_settings_page.dart';
 
@@ -242,7 +243,10 @@ class _NotificationTile extends StatelessWidget {
         children: [
           if (item.body.isNotEmpty) Text(item.body),
           if (item.createdAt.isNotEmpty)
-            Text(item.createdAt, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              formatNotificationDate(item.createdAt),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
         ],
       ),
       leading: Icon(
