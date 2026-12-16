@@ -30,6 +30,12 @@ class PreferencesLocalDataSourceImpl implements PreferencesLocalDataSource {
   Future<void> setOnboardingDone(bool value) =>
       _prefs.setBool(StorageKeys.onboardingDone, value);
 
+  @override
+  Future<bool> isFlagSet(String key) async => _prefs.getBool(key) ?? false;
+
+  @override
+  Future<void> setFlag(String key) async => _prefs.setBool(key, true);
+
   String _emailCompletionDismissKey(String userId) =>
       'email_completion_prompt_dismissed_$userId';
 

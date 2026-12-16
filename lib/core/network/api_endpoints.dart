@@ -61,6 +61,10 @@ class ApiEndpoints {
 
   static const notificationsReadAll = '/notifications/read-all';
 
+  static const notificationsUnreadCount = '/notifications/unread-count';
+
+  static const notificationPreferences = '/notifications/preferences';
+
   static const bloodRequests = '/blood-requests';
 
   static const bloodRequestsMy = '/blood-requests/my';

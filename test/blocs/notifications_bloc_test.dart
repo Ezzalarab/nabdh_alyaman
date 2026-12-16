@@ -1,28 +1,10 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nabdh_alyaman/core/error/failures.dart';
 import 'package:nabdh_alyaman/domain/entities/app_notification.dart';
-import 'package:nabdh_alyaman/domain/repositories/notifications_repository.dart';
 import 'package:nabdh_alyaman/domain/usecases/notifications_use_case.dart';
 import 'package:nabdh_alyaman/presentation/blocs/notifications/notifications_bloc.dart';
 
-class FakeNotificationsRepository implements NotificationsRepository {
-  NotificationPageResult page = const NotificationPageResult(items: []);
-
-  @override
-  Future<Either<Failure, NotificationPageResult>> load({
-    String? cursor,
-    int? limit,
-  }) async =>
-      Right(page);
-
-  @override
-  Future<Either<Failure, Unit>> markRead(int id) async => const Right(unit);
-
-  @override
-  Future<Either<Failure, Unit>> markAllRead() async => const Right(unit);
-}
+import '../helpers/fake_notifications_repo.dart';
 
 void main() {
   late FakeNotificationsRepository repository;

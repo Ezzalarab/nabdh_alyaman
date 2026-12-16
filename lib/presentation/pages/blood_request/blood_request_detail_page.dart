@@ -1,4 +1,5 @@
 import '../../../core/extensions/extension.dart';
+import '../../../core/notifications/visible_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -49,7 +50,14 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
   @override
   void initState() {
     super.initState();
+    VisibleScreen.enterRequest(widget.requestId);
     _load();
+  }
+
+  @override
+  void dispose() {
+    VisibleScreen.leaveRequest(widget.requestId);
+    super.dispose();
   }
 
   void _load() {
@@ -151,6 +159,19 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (!request.isOpen)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: ColorManager.grey1,
+                        borderRadius: BorderRadius.circular(AppRadius.r10),
+                      ),
+                      child: const Text(
+                        'تم إغلاق هذا الطلب، شكراً لاهتمامك',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,

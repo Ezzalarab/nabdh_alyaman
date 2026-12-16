@@ -10,6 +10,8 @@ import '../../core/update.dart';
 import '../../core/urls.dart';
 import '../../di.dart' as di;
 import '../blocs/app_config/app_config_bloc.dart';
+import '../cubit/unread_count_cubit.dart';
+import '../widgets/notifications/push_permission_gate.dart';
 import '../resources/color_manageer.dart';
 import '../resources/values_manager.dart';
 import '../widgets/home/events_cards.dart';
@@ -79,7 +81,7 @@ class _HomePageState extends State<HomePage> {
       },
       child: _showIntro
           ? const IntroductionPage()
-          : Scaffold(
+          : PushPermissionGate(child: Scaffold(
               backgroundColor: ColorManager.primaryBg,
               appBar: AppBar(
                 centerTitle: true,
@@ -105,14 +107,21 @@ class _HomePageState extends State<HomePage> {
                             );
                             return;
                           }
+                          final unread = context.read<UnreadCountCubit>();
                           Navigator.push<void>(
                             context,
                             MaterialPageRoute<void>(
                               builder: (_) => const NotificationPage(),
                             ),
-                          );
+                          ).then((_) => unread.refresh());
                         },
-                        icon: Icon(Icons.notifications_outlined),
+                        icon: BlocBuilder<UnreadCountCubit, int>(
+                          builder: (context, count) => Badge(
+                            isLabelVisible: authed && count > 0,
+                            label: Text(count > 99 ? '99+' : '$count'),
+                            child: const Icon(Icons.notifications_outlined),
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -152,7 +161,7 @@ class _HomePageState extends State<HomePage> {
                 },
                 child: const Icon(Icons.search_rounded),
               ),
-            ),
+            )),
     );
   }
 }

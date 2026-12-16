@@ -21,6 +21,7 @@ import '../widgets/setting/email_verification_section.dart';
 import '../widgets/setting/profile_body.dart';
 import '../widgets/setting/select_photo_options_screen.dart';
 import 'delete_account_page.dart';
+import 'notification_settings_page.dart';
 
 class SettingPage extends StatefulWidget {
   static const String routeName = "setting";
@@ -149,6 +150,16 @@ class _SettingPageState extends State<SettingPage> {
                   else
                     const LoadingWidget(),
                   const Divider(height: 32),
+                  ListTile(
+                    leading: const Icon(Icons.notifications_outlined),
+                    title: const Text('الإشعارات'),
+                    onTap: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NotificationSettingsPage(),
+                      ),
+                    ),
+                  ),
                   ListTile(
                     leading: const Icon(
                       Icons.person_remove_outlined,

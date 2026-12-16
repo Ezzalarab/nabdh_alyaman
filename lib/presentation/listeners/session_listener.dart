@@ -8,6 +8,7 @@ import '../blocs/center/center_bloc.dart';
 import '../blocs/notifications/notifications_bloc.dart';
 import '../blocs/profile/profile_bloc.dart';
 import '../blocs/search/search_bloc.dart';
+import '../cubit/unread_count_cubit.dart';
 import '../pages/home_page.dart';
 
 /// The single place that reacts to signing out: clears the app-wide blocs and,
@@ -29,6 +30,7 @@ class SessionListener extends StatelessWidget {
         context.read<ProfileBloc>().add(ProfileResetRequested());
         context.read<CenterBloc>().add(CenterResetRequested());
         context.read<NotificationsBloc>().add(NotificationsResetRequested());
+        context.read<UnreadCountCubit>().reset();
         context.read<SearchBloc>().add(const SearchResetRequested());
 
         final message = switch (state) {
