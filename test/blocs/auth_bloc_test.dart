@@ -229,4 +229,22 @@ void main() {
     wait: const Duration(milliseconds: 100),
     expect: () => [AuthAuthenticated(session)],
   );
+  blocTest<AuthBloc, AuthState>(
+    'sending an email code keeps the user signed in',
+    build: buildBloc,
+    seed: () => AuthAuthenticated(session),
+    act: (bloc) => bloc.add(AuthSendEmailVerificationRequested()),
+    wait: const Duration(milliseconds: 100),
+    verify: (bloc) => expect(bloc.state, AuthAuthenticated(session)),
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'a rejected email code keeps the user signed in',
+    build: buildBloc,
+    seed: () => AuthAuthenticated(session),
+    act: (bloc) => bloc.add(AuthVerifyEmailSubmitted('000000')),
+    wait: const Duration(milliseconds: 100),
+    verify: (bloc) => expect(bloc.state, AuthAuthenticated(session)),
+    setUp: () => authRepo.verifyEmailResult = Left(ValidationFailure()),
+  );
 }

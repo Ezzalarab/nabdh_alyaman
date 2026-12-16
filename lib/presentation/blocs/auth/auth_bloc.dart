@@ -253,15 +253,35 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthAuthenticated(event.session));
   }
 
+  // Email verification runs while signed in. Its states are one-off notices:
+  // put the signed-in state back afterwards, or the whole app (menu, SOS,
+  // donor phones) treats the user as signed out.
+  void _restoreSignedIn(
+    AuthState previous,
+    Emitter<AuthState> emit, [
+    Failure? failure,
+  ]) {
+    if (previous is AuthAuthenticated && failure is! UnauthorizedFailure) {
+      emit(AuthAuthenticated(previous.session));
+    }
+  }
+
   Future<void> _onSendEmailVerification(
     AuthSendEmailVerificationRequested event,
     Emitter<AuthState> emit,
   ) async {
+    final previous = state;
     emit(AuthLoading());
     final res = await _authRepo.sendEmailVerification();
-    await res.fold(
-      (failure) async => emit(AuthFailure(_mapFailureMessage(failure))),
-      (_) async => emit(AuthEmailVerificationSent()),
+    res.fold(
+      (failure) {
+        emit(AuthFailure(_mapFailureMessage(failure)));
+        _restoreSignedIn(previous, emit, failure);
+      },
+      (_) {
+        emit(AuthEmailVerificationSent());
+        _restoreSignedIn(previous, emit);
+      },
     );
   }
 
@@ -269,11 +289,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthVerifyEmailSubmitted event,
     Emitter<AuthState> emit,
   ) async {
+    final previous = state;
     emit(AuthLoading());
     final res = await _authRepo.verifyEmail(code: event.code);
-    await res.fold(
-      (failure) async => emit(AuthFailure(_mapFailureMessage(failure))),
-      (session) async {
+    res.fold(
+      (failure) {
+        emit(AuthFailure(_mapFailureMessage(failure)));
+        _restoreSignedIn(previous, emit, failure);
+      },
+      (session) {
         emit(AuthEmailVerifiedSuccess());
         emit(AuthAuthenticated(session));
       },
