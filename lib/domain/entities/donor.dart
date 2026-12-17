@@ -25,6 +25,9 @@ class Donor {
   String status;
   bool isExpanded;
 
+  /// When a donor who hid themselves comes back to the list on their own.
+  DateTime? autoShowAt;
+
   /// سبب إخفاء الرقم من الخادم (`DAILY_LIMIT` / `RESTRICTED`)؛ null إن لم يُخفَ بحماية.
   String? phoneHiddenReason;
 
@@ -51,6 +54,7 @@ class Donor {
     this.status = "ACTIVE",
     this.isExpanded = false,
     this.phoneHiddenReason,
+    this.autoShowAt,
   });
 
   Map<String, dynamic> toMap() {

@@ -16,13 +16,8 @@ class ProfileUseCase {
     return profileRepository.getDataToProfilePage();
   }
 
-  Future<Either<Failure, Unit>> callsendDataSectionOne({
-    required ProfileLocalData profileLocalData,
-  }) {
-    return profileRepository.sendDataProfileSectionOne(
-      profileLocalData: profileLocalData,
-    );
-  }
+  Future<Either<Failure, Donor>> updateSettings(Map<String, Object?> changes) =>
+      profileRepository.updateSettings(changes);
 
   Future<Either<Failure, Unit>> callsendBasicDataProfileSectionOne({
     required ProfileLocalData profileLocalData,

@@ -7,9 +7,10 @@ class ProfileLoadRequested extends ProfileEvent {}
 /// Drops the signed-out account's data.
 class ProfileResetRequested extends ProfileEvent {}
 
-class ProfileSectionOneUpdateSubmitted extends ProfileEvent {
-  ProfileSectionOneUpdateSubmitted(this.data);
-  final ProfileLocalData data;
+/// One or more visibility switches, by API field name.
+class ProfileSettingsChanged extends ProfileEvent {
+  ProfileSettingsChanged(this.changes);
+  final Map<String, Object?> changes;
 }
 
 class ProfileBasicDataUpdateSubmitted extends ProfileEvent {

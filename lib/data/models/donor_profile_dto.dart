@@ -23,6 +23,7 @@ class DonorProfileDto {
     this.lat = '',
     this.lon = '',
     this.imageFileId = '',
+    this.autoShowAt,
   });
 
   final String userId;
@@ -45,6 +46,7 @@ class DonorProfileDto {
   final String lat;
   final String lon;
   final String imageFileId;
+  final DateTime? autoShowAt;
 
   factory DonorProfileDto.fromJson(Map<String, dynamic> json) {
     final user = json['user'];
@@ -80,6 +82,9 @@ class DonorProfileDto {
       lat: json['lat']?.toString() ?? '',
       lon: json['lon']?.toString() ?? '',
       imageFileId: json['imageUrl']?.toString() ?? '',
+      autoShowAt: DateTime.tryParse(
+        json['autoShowAt']?.toString() ?? '',
+      )?.toLocal(),
     );
   }
 
@@ -106,6 +111,7 @@ class DonorProfileDto {
       isShown: isShown ? '1' : '0',
       isShownPhone: isPhoneShown ? '1' : '0',
       isGpsOn: isGpsOn ? '1' : '0',
+      autoShowAt: autoShowAt,
     );
   }
 

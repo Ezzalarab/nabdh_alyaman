@@ -9,9 +9,9 @@ import '../entities/donor.dart';
 abstract class ProfileRepository {
   Future<Either<Failure, Donor>> getDataToProfilePage();
 
-  Future<Either<Failure, Unit>> sendDataProfileSectionOne({
-    required ProfileLocalData profileLocalData,
-  });
+  /// Saves only the given switches (`isShown`, `isPhoneShown`, `isGpsOn`) and
+  /// returns the profile as the server now has it.
+  Future<Either<Failure, Donor>> updateSettings(Map<String, Object?> changes);
 
   Future<Either<Failure, Unit>> sendBasicDataProfileSectionOne({
     required ProfileLocalData profileLocalData,

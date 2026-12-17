@@ -23,7 +23,7 @@ class EmailVerificationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_shouldShow && !donor.emailVerified) {
+    if (!_shouldShow) {
       if (donor.emailMissing) {
         return _buildInfoCard(
           context,
@@ -33,15 +33,6 @@ class EmailVerificationSection extends StatelessWidget {
         );
       }
       return const SizedBox.shrink();
-    }
-
-    if (donor.emailVerified) {
-      return _buildInfoCard(
-        context,
-        icon: Icons.verified_outlined,
-        text: 'تم التحقق من بريدك الإلكتروني',
-        color: ColorManager.success,
-      );
     }
 
     return BlocListener<AuthBloc, AuthState>(
