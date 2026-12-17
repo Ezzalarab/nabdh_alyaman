@@ -74,15 +74,15 @@ class _NotificationTipsState extends State<NotificationTips> {
       return _Tip(
         text: 'وصلتك عدة استغاثات اليوم. هل تريد تقليل الإشعارات؟',
         actions: {
-          'العاجل فقط': () => _change({'sosMinUrgency': 'HIGH'}),
-          'كتم 24 ساعة': () => _change({'sosSnoozeHours': 24}),
+          'كتم يوم': () => _change({'sosSnoozeHours': 24}),
+          'كتم أسبوع': () => _change({'sosSnoozeHours': 168}),
           'الإعدادات': _openSettings,
         },
       );
     }
     if (_hint && widget.hasSos) {
       return _Tip(
-        text: 'يمكنك تحديد ما يصلك من الاستغاثات ومتى.',
+        text: 'يمكنك كتم الاستغاثات مؤقتاً أو إيقافها من الإعدادات.',
         actions: {'الإعدادات': _openSettings, 'حسناً': _dismissHint},
       );
     }
