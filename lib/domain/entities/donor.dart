@@ -14,6 +14,12 @@ class Donor {
   String state;
   String district;
   String neighborhood;
+
+  /// `MALE` / `FEMALE`, empty when never set.
+  String gender;
+
+  /// Free-text area the donor typed; shown on the donor card.
+  String areaText;
   String image;
   String brithDate;
   String isShown;
@@ -43,6 +49,8 @@ class Donor {
     required this.state,
     required this.district,
     required this.neighborhood,
+    this.gender = '',
+    this.areaText = '',
     this.lat = '',
     this.lon = '',
     this.token = '',

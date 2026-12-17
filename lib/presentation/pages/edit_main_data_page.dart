@@ -93,6 +93,8 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
               stateId: ProfileLocalData.parseId(donor.state),
               districtId: ProfileLocalData.parseId(donor.district),
               locationId: ProfileLocalData.parseId(donor.neighborhood),
+              gender: donor.gender.isEmpty ? null : donor.gender,
+              areaText: donor.areaText,
               neighborhood: ProfileLocalData.parseId(donor.neighborhood) == null
                   ? donor.neighborhood
                   : null,
@@ -206,6 +208,17 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                     ),
                   ),
                   const SizedBox(height: AppSize.s14),
+                  MyTextFormField(
+                    key: const Key('profile_area'),
+                    hint: 'المنطقة أو الحي (تظهر في بطاقتك)',
+                    initialValue: profileLocalData!.areaText,
+                    blurrBorderColor: ColorManager.lightGrey,
+                    focusBorderColor: ColorManager.lightSecondary,
+                    fillColor: ColorManager.white,
+                    icon: const Icon(Icons.place_outlined),
+                    onChange: (v) => profileLocalData!.areaText = v,
+                  ),
+                  const SizedBox(height: AppSize.s14),
                   const Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: AppPadding.p10,
@@ -227,6 +240,28 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                     ),
                     readOnly: true,
                     onTap: _pickBirthDate,
+                  ),
+                  const SizedBox(height: AppSize.s14),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppPadding.p10,
+                      vertical: AppPadding.p10,
+                    ),
+                    child: Text(
+                      'الجنس',
+                      style: TextStyle(color: ColorManager.black),
+                    ),
+                  ),
+                  DropdownButtonFormField<String>(
+                    key: const Key('profile_gender'),
+                    initialValue: profileLocalData!.gender,
+                    hint: const Text('اختر الجنس'),
+                    items: const [
+                      DropdownMenuItem(value: 'MALE', child: Text('ذكر')),
+                      DropdownMenuItem(value: 'FEMALE', child: Text('أنثى')),
+                    ],
+                    onChanged: (v) =>
+                        setState(() => profileLocalData!.gender = v),
                   ),
                   const SizedBox(height: AppSize.s30),
                   MyButton(

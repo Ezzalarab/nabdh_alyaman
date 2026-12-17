@@ -7,7 +7,8 @@ class DonorRegistrationParams extends Equatable {
     required this.email,
     required this.password,
     required this.bloodType,
-    required this.gender,
+    this.areaText = '',
+    this.gender,
     required this.stateId,
     required this.districtId,
     required this.locationId,
@@ -20,7 +21,8 @@ class DonorRegistrationParams extends Equatable {
   final String email;
   final String password;
   final String bloodType;
-  final String gender;
+  final String? gender;
+  final String areaText;
   final int stateId;
   final int districtId;
   final int locationId;
@@ -35,6 +37,7 @@ class DonorRegistrationParams extends Equatable {
     password,
     bloodType,
     gender,
+    areaText,
     stateId,
     districtId,
     locationId,

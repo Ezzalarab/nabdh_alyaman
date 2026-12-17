@@ -12,6 +12,7 @@ class DonorSearchResult {
     this.lon,
     this.districtLabel,
     this.districtId,
+    this.areaText = '',
     this.phoneHiddenReason,
   });
 
@@ -25,6 +26,7 @@ class DonorSearchResult {
   final double? lon;
   final String? districtLabel;
   final int? districtId;
+  final String areaText;
 
   /// `DAILY_LIMIT` | `RESTRICTED` — فقط حين يُخفى الرقم بسبب حماية الخادم.
   final String? phoneHiddenReason;
@@ -47,6 +49,7 @@ class DonorSearchResult {
       lon: readDouble(json['lon']),
       districtLabel: json['districtName']?.toString(),
       districtId: int.tryParse(json['districtId']?.toString() ?? ''),
+      areaText: json['areaText']?.toString().trim() ?? '',
       phoneHiddenReason: _readReason(json['phoneHiddenReason']),
     );
   }
@@ -58,9 +61,14 @@ class DonorSearchResult {
 
   /// [districtName] labels the card when several districts were searched.
   Donor toDonor({String? districtName}) {
+    final place = districtLabel ?? districtName ?? '';
+    final withArea = areaText.isEmpty
+        ? place
+        : (place.isEmpty ? areaText : '$place، $areaText');
     final neighborhood = distanceKm != null
         ? '${distanceKm!.toStringAsFixed(1)} كم'
-        : (districtLabel ?? districtName ?? '');
+              '${areaText.isEmpty ? '' : ' · $areaText'}'
+        : withArea;
     return Donor(
       id: userId,
       email: '',

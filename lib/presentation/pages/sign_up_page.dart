@@ -19,6 +19,7 @@ import '../../di.dart' as di;
 import '../../domain/entities/blood_types.dart';
 import '../../domain/entities/claim.dart';
 import '../../domain/entities/donor_registration_params.dart';
+import '../../domain/repositories/auth_repo.dart';
 import '../auth/auth_navigation.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/auth/auth_event.dart';
@@ -59,10 +60,11 @@ class _SignUpPageState extends State<SignUpPage> {
   final passwordController = TextEditingController();
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
+  final areaController = TextEditingController();
 
   String? bloodType;
-  String? genderCode;
   int _step = 0;
+  bool _busy = false;
   bool obscurePass = true;
   String lon = '', lat = '';
 
@@ -70,8 +72,6 @@ class _SignUpPageState extends State<SignUpPage> {
   List<CachedLocationDistrict> _districts = [];
   int? _stateId;
   int? _districtId;
-
-  static const _genders = [('MALE', 'ذكر'), ('FEMALE', 'أنثى')];
 
   late final IdentifyCubit _identify;
 
@@ -121,6 +121,24 @@ class _SignUpPageState extends State<SignUpPage> {
       if (id != _stateId) return;
       Fluttertoast.showToast(msg: 'تعذّر تحميل المديريات');
     }
+  }
+
+  /// Asks for the location only when it was never granted: a user who already
+  /// allowed it is not asked again, we just read it.
+  Future<void> _maybeAskLocation() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        await checkGps();
+        return;
+      }
+      if (permission == LocationPermission.deniedForever) return;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    await _gpsDialog();
   }
 
   Future<void> _gpsDialog() async {
@@ -187,8 +205,106 @@ class _SignUpPageState extends State<SignUpPage> {
       ? _secondForm.currentState
       : _thirdForm.currentState;
 
+  /// Pure check of a step's fields, so a step that is not on screen can be
+  /// verified too (the step bar lets the user jump ahead).
+  String? _stepError(int step) {
+    switch (step) {
+      case 0:
+        return _phoneValidator(phoneController.text) ??
+            _emailValidator(emailController.text) ??
+            _passValidator(passwordController.text);
+      case 1:
+        return _nameValidator(nameController.text) ??
+            _bloodValidator(bloodType);
+      default:
+        if (_stateId == null || _districtId == null) {
+          return AppStrings.signUpStateCityValidator;
+        }
+        return _areaValidator(areaController.text);
+    }
+  }
+
+  Map<String, dynamic> _stepFields(int step) => switch (step) {
+    0 => {
+      'phone': normalizeAuthIdentifier(phoneController.text),
+      'email': emailController.text.trim(),
+      'password': passwordController.text,
+    },
+    1 => {'fullName': nameController.text.trim(), 'bloodType': bloodType},
+    _ => {
+      'stateId': _stateId,
+      'districtId': _districtId,
+      'areaText': areaController.text.trim(),
+    },
+  };
+
+  static const _stepNames = ['account', 'profile', 'location'];
+
+  /// Asks the server to validate one step. Shows the server's message and
+  /// returns false when it rejects it; an older server counts as valid.
+  Future<bool> _serverCheck(int step) async {
+    final res = await di.gi<AuthRepo>().checkRegisterStep(
+      _stepNames[step],
+      _stepFields(step),
+    );
+    if (!mounted) return false;
+    return res.fold((failure) {
+      if (failure is ConflictFailure && failure.isAccountClaimable) {
+        return true; // handled by the identify step
+      }
+      if (failure is NetworkFailure ||
+          failure is OffLineFailure ||
+          failure is ServerFailure) {
+        Fluttertoast.showToast(msg: getFailureMessage(failure));
+        return false;
+      }
+      Utils.showFalureSnackBar(
+        context: context,
+        msg: getFailureMessage(failure),
+      );
+      return false;
+    }, (_) => true);
+  }
+
+  Future<bool> _checkAll(int upTo) async {
+    setState(() => _busy = true);
+    try {
+      for (var i = 0; i < upTo; i++) {
+        if (!await _serverCheck(i)) {
+          if (mounted) setState(() => _step = i);
+          return false;
+        }
+      }
+      return true;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> advance({int? to}) async {
     if (to != null) {
+      if (to <= _step) {
+        setState(() => _step = to);
+        return;
+      }
+      // Going forward through the step bar: every step passed must be valid.
+      for (var i = 0; i < to; i++) {
+        final err = _stepError(i);
+        if (err != null) {
+          setState(() => _step = i);
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => formForStep()?.validate(),
+          );
+          Fluttertoast.showToast(msg: err);
+          return;
+        }
+      }
+      if (_step != 0 && !await _checkAll(to)) return;
+      if (_step == 0) {
+        await _identifyThenAdvance(target: to);
+        return;
+      }
+      if (_step == 1 && to == 2) unawaited(_maybeAskLocation());
       setState(() => _step = to);
       return;
     }
@@ -197,10 +313,15 @@ class _SignUpPageState extends State<SignUpPage> {
     if (f == null || !f.validate()) return;
 
     if (_step == 2) {
-      if (_stateId == null || _districtId == null) {
-        Fluttertoast.showToast(msg: AppStrings.signUpStateCityValidator);
+      final err = _stepError(2);
+      if (err != null) {
+        Fluttertoast.showToast(msg: err);
         return;
       }
+      setState(() => _busy = true);
+      final ok = await _serverCheck(2);
+      if (mounted) setState(() => _busy = false);
+      if (!ok) return;
       await _finalize();
       return;
     }
@@ -211,11 +332,15 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
 
-    if (_step == 1) unawaited(_gpsDialog());
+    setState(() => _busy = true);
+    final ok = await _serverCheck(_step);
+    if (mounted) setState(() => _busy = false);
+    if (!ok || !mounted) return;
+    if (_step == 1) unawaited(_maybeAskLocation());
     setState(() => _step++);
   }
 
-  Future<void> _identifyThenAdvance() async {
+  Future<void> _identifyThenAdvance({int? target}) async {
     final id = normalizeAuthIdentifier(phoneController.text);
     if (id == null) return;
     await _identify.identify(phoneController.text);
@@ -252,8 +377,12 @@ class _SignUpPageState extends State<SignUpPage> {
       );
       return;
     }
-    // تسجيل جديد (أو خادم قديم بلا identify): نتابع.
-    if (mounted) setState(() => _step++);
+    // تسجيل جديد (أو خادم قديم بلا identify): نتحقق من الخطوة ثم نتابع.
+    setState(() => _busy = true);
+    final ok = await _serverCheck(0);
+    if (mounted) setState(() => _busy = false);
+    if (!ok) return;
+    if (mounted) setState(() => _step = target ?? _step + 1);
   }
 
   Future<void> _finalize() async {
@@ -262,32 +391,167 @@ class _SignUpPageState extends State<SignUpPage> {
       Fluttertoast.showToast(msg: 'رقم الهاتف غير صالح للتسجيل');
       return;
     }
-    if (bloodType == null ||
-        genderCode == null ||
-        _stateId == null ||
-        _districtId == null) {
-      Fluttertoast.showToast(msg: AppStrings.signUpStateCityValidator);
-      return;
+    for (var i = 0; i < 3; i++) {
+      final err = _stepError(i);
+      if (err != null) {
+        setState(() => _step = i);
+        Fluttertoast.showToast(msg: err);
+        return;
+      }
     }
     final emailTrim = emailController.text.trim();
     if (emailTrim.isEmpty || !EmailValidator.validate(emailTrim)) {
       Fluttertoast.showToast(msg: AppStrings.signUpEmailValidator);
       return;
     }
-    context.read<AuthBloc>().add(
-      AuthRegisterDonorSubmitted(
-        DonorRegistrationParams(
-          fullName: nameController.text.trim(),
-          phone: phoneNorm,
-          password: passwordController.text,
-          bloodType: bloodType!,
-          gender: genderCode!,
-          email: emailTrim,
-          stateId: _stateId!,
-          districtId: _districtId!,
-          locationId: _districtId!,
-          lat: lat.isEmpty ? null : double.tryParse(lat),
-          lon: lon.isEmpty ? null : double.tryParse(lon),
+    final params = DonorRegistrationParams(
+      fullName: nameController.text.trim(),
+      phone: phoneNorm,
+      password: passwordController.text,
+      bloodType: bloodType!,
+      areaText: areaController.text.trim(),
+      email: emailTrim,
+      stateId: _stateId!,
+      districtId: _districtId!,
+      locationId: _districtId!,
+      lat: lat.isEmpty ? null : double.tryParse(lat),
+      lon: lon.isEmpty ? null : double.tryParse(lon),
+    );
+    final repo = di.gi<AuthRepo>();
+    final bloc = context.read<AuthBloc>();
+
+    // The account is created only after the email code is confirmed.
+    setState(() => _busy = true);
+    final started = await repo.startRegistration(
+      phone: phoneNorm,
+      email: emailTrim,
+      password: params.password,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final needsCode = started.fold<bool?>((failure) {
+      if (failure is ConflictFailure && failure.isAccountClaimable) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ClaimAccountPage(initialIdentifier: phoneNorm),
+          ),
+        );
+        return null;
+      }
+      Utils.showFalureSnackBar(
+        context: context,
+        msg: getFailureMessage(failure),
+      );
+      return null;
+    }, (v) => v);
+    if (needsCode == null) return;
+    if (!needsCode) {
+      // Older server without the verification step.
+      bloc.add(AuthRegisterDonorSubmitted(params));
+      return;
+    }
+    final token = await _askForCode(
+      phone: phoneNorm,
+      email: emailTrim,
+      password: params.password,
+    );
+    if (token == null || !mounted) return;
+    bloc.add(AuthRegisterDonorSubmitted(params, registrationToken: token));
+  }
+
+  /// Dialog that takes the code emailed to the user; returns the
+  /// registration token once the server accepts it, or null if cancelled.
+  Future<String?> _askForCode({
+    required String phone,
+    required String email,
+    required String password,
+  }) {
+    final repo = di.gi<AuthRepo>();
+    final codeCtl = TextEditingController();
+    String? error;
+    var busy = false;
+    return showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('تأكيد البريد الإلكتروني'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'أرسلنا رمزًا إلى $email. أدخله لإنشاء حسابك.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('register_code_field'),
+                controller: codeCtl,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                maxLength: 8,
+                decoration: InputDecoration(
+                  hintText: 'الرمز',
+                  errorText: error,
+                  counterText: '',
+                ),
+              ),
+              TextButton(
+                onPressed: busy
+                    ? null
+                    : () async {
+                        final res = await repo.startRegistration(
+                          phone: phone,
+                          email: email,
+                          password: password,
+                        );
+                        setLocal(
+                          () =>
+                              error = res.fold(getFailureMessage, (_) => null),
+                        );
+                        if (res.isRight()) {
+                          Fluttertoast.showToast(msg: 'أُعيد إرسال الرمز');
+                        }
+                      },
+                child: const Text('إعادة إرسال الرمز'),
+              ),
+            ],
+          ),
+          actionsAlignment: MainAxisAlignment.spaceEvenly,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (codeCtl.text.trim().length < 4) {
+                        setLocal(() => error = 'أدخل الرمز كاملًا');
+                        return;
+                      }
+                      setLocal(() {
+                        busy = true;
+                        error = null;
+                      });
+                      final res = await repo.verifyRegistration(
+                        phone: phone,
+                        email: email,
+                        code: codeCtl.text,
+                      );
+                      if (!ctx.mounted) return;
+                      res.fold(
+                        (f) => setLocal(() {
+                          busy = false;
+                          error = getFailureMessage(f);
+                        }),
+                        (token) => Navigator.pop(ctx, token),
+                      );
+                    },
+              child: const Text('تأكيد وإنشاء الحساب'),
+            ),
+          ],
         ),
       ),
     );
@@ -299,6 +563,7 @@ class _SignUpPageState extends State<SignUpPage> {
     passwordController.dispose();
     nameController.dispose();
     phoneController.dispose();
+    areaController.dispose();
     _identify.close();
     super.dispose();
   }
@@ -336,7 +601,9 @@ class _SignUpPageState extends State<SignUpPage> {
         builder: (context, state) {
           return ModalProgressHUD(
             inAsyncCall:
-                state is AuthLoading || _identify.state is IdentifyLoading,
+                _busy ||
+                state is AuthLoading ||
+                _identify.state is IdentifyLoading,
             progressIndicator: const LoadingWidget(),
             child: my_stepper.Stepper(
               svgPictureAsset: ImageAssets.bloodDrop,
@@ -457,19 +724,32 @@ class _SignUpPageState extends State<SignUpPage> {
               MyTextFormField(
                 hint: 'البريد الإلكتروني',
                 controller: emailController,
-                validator: (v) {
-                  final trimmed = v?.trim() ?? '';
-                  if (trimmed.isEmpty) return 'أدخل البريد الإلكتروني';
-                  return EmailValidator.validate(trimmed)
-                      ? null
-                      : AppStrings.signUpEmailValidator;
-                },
+                validator: _emailValidator,
                 keyBoardType: TextInputType.emailAddress,
                 suffixIcon: true,
                 blurrBorderColor: ColorManager.lightGrey,
                 focusBorderColor: ColorManager.lightSecondary,
                 fillColor: ColorManager.white,
                 icon: const Icon(Icons.email),
+              ),
+              const SizedBox(height: signUpSpaceBetweenFields),
+              MyTextFormField(
+                hint: AppStrings.signUpPasswordHint,
+                controller: passwordController,
+                isPassword: obscurePass,
+                validator: _passValidator,
+                suffixIcon: true,
+                blurrBorderColor: ColorManager.lightGrey,
+                focusBorderColor: ColorManager.lightSecondary,
+                fillColor: ColorManager.white,
+                icon: IconButton(
+                  icon: Icon(
+                    obscurePass
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () => setState(() => obscurePass = !obscurePass),
+                ),
               ),
             ],
           ),
@@ -514,23 +794,6 @@ class _SignUpPageState extends State<SignUpPage> {
                 fillColor: ColorManager.white,
                 icon: const Icon(Icons.bloodtype_outlined),
                 onChange: (v) => setState(() => bloodType = v),
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-              DropdownButtonFormField<String>(
-                borderRadius: kDropdownRadius,
-                elevation: 3,
-                menuMaxHeight: 320,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                // ignore: deprecated_member_use
-                value: genderCode,
-                hint: const Text('الجنس'),
-                validator: (v) => v == null ? 'اختر الجنس' : null,
-                items: _genders
-                    .map(
-                      (g) => DropdownMenuItem(value: g.$1, child: Text(g.$2)),
-                    )
-                    .toList(),
-                onChanged: (v) => setState(() => genderCode = v),
               ),
             ],
           ),
@@ -597,22 +860,14 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               MyTextFormField(
-                hint: AppStrings.signUpPasswordHint,
-                controller: passwordController,
-                isPassword: obscurePass,
-                validator: _passValidator,
-                suffixIcon: true,
+                hint: 'المنطقة أو الحي (اختياري)',
+                controller: areaController,
+                validator: _areaValidator,
+                suffixIcon: false,
                 blurrBorderColor: ColorManager.lightGrey,
                 focusBorderColor: ColorManager.lightSecondary,
                 fillColor: ColorManager.white,
-                icon: IconButton(
-                  icon: Icon(
-                    obscurePass
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  onPressed: () => setState(() => obscurePass = !obscurePass),
-                ),
+                icon: const Icon(Icons.place_outlined),
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
             ],
@@ -624,6 +879,20 @@ class _SignUpPageState extends State<SignUpPage> {
 
   String? _phoneValidator(String? v) {
     return isYemenPhone(v) ? null : AppStrings.signUpPhoneValidator;
+  }
+
+  String? _emailValidator(String? v) {
+    final trimmed = v?.trim() ?? '';
+    if (trimmed.isEmpty) return 'أدخل البريد الإلكتروني';
+    return EmailValidator.validate(trimmed)
+        ? null
+        : AppStrings.signUpEmailValidator;
+  }
+
+  String? _areaValidator(String? v) {
+    final t = (v ?? '').trim();
+    if (t.length > 80) return 'المنطقة طويلة (80 حرفًا كحد أقصى)';
+    return null;
   }
 
   String? _passValidator(String? v) =>

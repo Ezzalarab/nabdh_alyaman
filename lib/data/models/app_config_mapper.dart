@@ -49,6 +49,7 @@ class AppConfigMapper {
       shareMessage: GlobalAppData.shareMessageOrDefault(
         map[GlobalAppDataFields.shareMessage],
       ),
+      centerSignupLink: _string(map, GlobalAppDataFields.centerSignupLink),
     );
   }
 

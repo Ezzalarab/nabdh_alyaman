@@ -65,7 +65,7 @@ class HomeWelcome extends StatelessWidget {
                   context,
                 ).textTheme.displayLarge!.copyWith(height: 1.4),
               ),
-              const SizedBox(height: AppSize.s20),
+              const SizedBox(height: AppSize.s30),
               HomeSearchEntry(onTap: openSearch),
               BlocBuilder<AuthBloc, AuthState>(
                 builder: (context, session) {
@@ -74,7 +74,7 @@ class HomeWelcome extends StatelessWidget {
                   }
 
                   return Container(
-                    margin: const EdgeInsets.only(top: AppSize.s8),
+                    margin: const EdgeInsets.only(top: AppSize.s14, bottom: AppSize.s20),
                     child: MyButton(
                       title: 'سجّل كمتبرع',
                       minWidth: double.infinity,

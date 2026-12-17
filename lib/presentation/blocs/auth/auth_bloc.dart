@@ -127,7 +127,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(AuthLoading());
-    final res = await _authRepo.registerDonor(event.params);
+    final res = await _authRepo.registerDonor(
+      event.params,
+      registrationToken: event.registrationToken,
+    );
     await res.fold((failure) async {
       if (failure is ConflictFailure && failure.isAccountClaimable) {
         emit(

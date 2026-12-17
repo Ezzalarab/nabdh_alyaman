@@ -198,6 +198,8 @@ class ProfileLocalData {
   String? name;
   String? bloodType;
   String? neighborhood;
+  String? gender;
+  String? areaText;
   int? stateId;
   int? districtId;
   int? locationId;
@@ -206,6 +208,8 @@ class ProfileLocalData {
     this.name,
     this.bloodType,
     this.neighborhood,
+    this.gender,
+    this.areaText,
     this.stateId,
     this.districtId,
     this.locationId,

@@ -20,11 +20,14 @@ class AuthLoginSubmitted extends AuthEvent {
 }
 
 class AuthRegisterDonorSubmitted extends AuthEvent {
-  AuthRegisterDonorSubmitted(this.params);
+  AuthRegisterDonorSubmitted(this.params, {this.registrationToken});
   final DonorRegistrationParams params;
 
+  /// From the email-code step; null registers directly (older server).
+  final String? registrationToken;
+
   @override
-  List<Object?> get props => [params];
+  List<Object?> get props => [params, registrationToken];
 }
 
 class AuthLogoutRequested extends AuthEvent {}

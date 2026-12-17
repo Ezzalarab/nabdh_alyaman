@@ -11,6 +11,8 @@ class DonorProfileDto {
     this.emailMissing = false,
     this.emailVerified = false,
     this.birthDate = '',
+    this.gender = '',
+    this.areaText = '',
     this.isShown = true,
     this.isPhoneShown = true,
     this.isGpsOn = true,
@@ -34,6 +36,8 @@ class DonorProfileDto {
   final bool emailVerified;
   final String bloodType;
   final String birthDate;
+  final String gender;
+  final String areaText;
   final bool isShown;
   final bool isPhoneShown;
   final bool isGpsOn;
@@ -69,6 +73,8 @@ class DonorProfileDto {
       emailVerified: _readBool(userMap?['emailVerified'], defaultValue: false),
       bloodType: readString('bloodType'),
       birthDate: _dateOnly(readString('birthDate')),
+      gender: readString('gender'),
+      areaText: readString('areaText'),
       isShown: _readBool(json['isShown'], defaultValue: true),
       isPhoneShown: _readBool(json['isPhoneShown'], defaultValue: true),
       isGpsOn: _readBool(json['isGpsOn'], defaultValue: true),
@@ -107,6 +113,8 @@ class DonorProfileDto {
       lat: lat,
       lon: lon,
       brithDate: birthDate,
+      gender: gender,
+      areaText: areaText,
       image: imageFileId,
       isShown: isShown ? '1' : '0',
       isShownPhone: isPhoneShown ? '1' : '0',

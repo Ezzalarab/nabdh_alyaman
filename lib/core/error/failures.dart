@@ -40,6 +40,13 @@ class ForbiddenFailure extends Failure {
   bool get isAccountClaimable => apiCode == 'ACCOUNT_CLAIMABLE';
 }
 
+/// Server rejected specific fields (`fields` in the body): field → Arabic text.
+class FieldErrorsFailure extends Failure {
+  FieldErrorsFailure({required this.fields, this.message});
+  final Map<String, String> fields;
+  final String? message;
+}
+
 /// 400 validation / bad request.
 class ValidationFailure extends Failure {
   ValidationFailure({this.message});
@@ -86,6 +93,9 @@ String? arabicServerMessage(String? message) {
 }
 
 String getFailureMessage(Failure failur) {
+  if (failur is FieldErrorsFailure) {
+    return failur.fields.values.first;
+  }
   if (failur is UnauthorizedFailure) {
     return arabicServerMessage(failur.message) ??
         'انتهت الجلسة، يُرجى تسجيل الدخول مرة أخرى';
