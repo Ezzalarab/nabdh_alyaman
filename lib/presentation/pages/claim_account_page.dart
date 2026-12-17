@@ -1,6 +1,7 @@
 import 'package:email_validator/email_validator.dart';
 import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:flutter/material.dart';
+import '../../core/phone.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
@@ -181,11 +182,7 @@ class _IdentifierStep extends StatelessWidget {
   static String? validate(String? v) {
     final s = toAsciiDigits(v?.trim() ?? '');
     if (s.isEmpty) return 'أدخل رقم هاتفك أو بريدك الإلكتروني';
-    final digits = s.replaceAll(RegExp(r'[^\d]'), '');
-    final isPhone =
-        digits.length == 9 && digits.startsWith('7') ||
-        digits.length == 10 && digits.startsWith('07') ||
-        digits.length == 12 && digits.startsWith('967');
+    final isPhone = isYemenPhone(s);
     if (EmailValidator.validate(s) || isPhone) return null;
     return 'تأكد من صحة رقم الهاتف أو البريد الإلكتروني';
   }

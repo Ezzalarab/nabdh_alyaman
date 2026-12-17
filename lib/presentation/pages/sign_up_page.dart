@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
+import '../../core/phone.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -10,7 +11,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/auth/auth_identifier.dart';
-import '../../core/digits.dart';
 import '../../core/error/failures.dart';
 import '../../core/utils.dart';
 import '../../core/locations/locations_loader.dart';
@@ -623,10 +623,7 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   String? _phoneValidator(String? v) {
-    const pattern = r'^\+?7[0|1|3|7|8][0-9]{7}$';
-    return RegExp(pattern).hasMatch(toAsciiDigits((v ?? '').trim()))
-        ? null
-        : AppStrings.signUpPhoneValidator;
+    return isYemenPhone(v) ? null : AppStrings.signUpPhoneValidator;
   }
 
   String? _passValidator(String? v) =>

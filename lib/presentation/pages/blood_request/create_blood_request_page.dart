@@ -52,7 +52,7 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
   final _patientController = TextEditingController();
 
   String? _bloodType;
-  String? _urgency;
+  String? _urgency = 'NORMAL';
   bool _sharePhone = true;
   bool _urgencyMissing = false;
   int? _stateId;

@@ -13,6 +13,7 @@ class BloodRequest {
     this.expiresAt,
     this.createdAt,
     this.requesterId,
+    this.notifiedCount,
   });
 
   final String id;
@@ -28,6 +29,9 @@ class BloodRequest {
   final String? expiresAt;
   final String? createdAt;
   final String? requesterId;
+
+  /// How many donors received the notification (only for the owner's list).
+  final int? notifiedCount;
 
   bool get isOpen => status.toUpperCase() == 'OPEN';
 }

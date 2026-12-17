@@ -12,7 +12,7 @@ void main() {
     expect(uri.path, '/967714296685');
     expect(
       uri.queryParameters['text'],
-      startsWith('تواصل مع مطوّر تطبيق نبض اليمن:'),
+      startsWith('السلام عليكم، لدي ملاحظة حول تطبيق نبض اليمن:'),
     );
   });
 

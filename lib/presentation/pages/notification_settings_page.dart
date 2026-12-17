@@ -77,25 +77,64 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
     );
   }
 
+  /// Which preset the remaining mute time is closest to (day, week, month).
+  int _bucket(DateTime until) {
+    final hours = until.difference(DateTime.now()).inHours;
+    if (hours <= 36) return 24;
+    if (hours <= 24 * 10) return 168;
+    return 720;
+  }
+
   List<Widget> _items(NotificationPreferences p) {
     final snoozed = p.sosSnoozedUntil;
+    final muted = snoozed != null && snoozed.isAfter(DateTime.now());
     return [
       const NotificationPermissionBanner(),
       // Muting comes first: the quickest way to stop the calls for a while.
-      ListTile(
-        title: const Text('كتم طلبات الاستغاثة مؤقتاً'),
-        subtitle: Text(
-          snoozed == null
-              ? 'غير مكتومة'
-              : 'مكتومة حتى ${formatNotificationDate(snoozed.toIso8601String())}',
+      const Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Text(
+          'كتم طلبات الاستغاثة مؤقتاً',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        trailing: snoozed == null
-            ? null
-            : TextButton(
+      ),
+      if (muted)
+        Container(
+          key: const Key('sos_muted_banner'),
+          margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.4),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.notifications_off_outlined,
+                color: Theme.of(context).primaryColor,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'مكتومة حتى ${formatNotificationDate(snoozed.toIso8601String())}',
+                ),
+              ),
+              TextButton(
+                key: const Key('sos_unmute_button'),
                 onPressed: () => _update({'sosSnoozeHours': 0}),
                 child: const Text('إلغاء الكتم'),
               ),
-      ),
+            ],
+          ),
+        )
+      else
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Text('غير مكتومة'),
+        ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Wrap(
@@ -106,9 +145,10 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
               (168, 'أسبوع'),
               (720, 'شهر'),
             ])
-              ActionChip(
+              ChoiceChip(
                 label: Text(label),
-                onPressed: () => _update({'sosSnoozeHours': hours}),
+                selected: muted && _bucket(snoozed) == hours,
+                onSelected: (_) => _update({'sosSnoozeHours': hours}),
               ),
           ],
         ),

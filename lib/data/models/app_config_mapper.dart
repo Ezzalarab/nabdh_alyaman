@@ -46,6 +46,9 @@ class AppConfigMapper {
       mapStyleUrl: GlobalAppData.mapStyleUrlOrDefault(
         map[GlobalAppDataFields.mapStyleUrl],
       ),
+      shareMessage: GlobalAppData.shareMessageOrDefault(
+        map[GlobalAppDataFields.shareMessage],
+      ),
     );
   }
 

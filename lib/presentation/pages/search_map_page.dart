@@ -11,54 +11,49 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../di.dart' as di;
-import '../../domain/entities/blood_request.dart';
 import '../../domain/entities/blood_types.dart';
 import '../../domain/entities/donor.dart';
 import '../../domain/entities/donor_point.dart';
 import '../../domain/entities/global_app_data.dart';
 import '../blocs/app_config/app_config_bloc.dart';
-import '../blocs/blood_request/blood_request_bloc.dart';
-import '../blocs/blood_request/blood_request_scope.dart';
 import '../resources/color_manageer.dart';
 import '../widgets/common/loading_widget.dart';
-import 'blood_request/blood_request_detail_page.dart';
 
 class SearchMapPage extends StatelessWidget {
   const SearchMapPage({
     super.key,
-    required this.stateDonors,
+    required this.donors,
+    required this.nearby,
     required this.selectedBloodType,
-    this.stateId,
   });
 
-  final List<Donor> stateDonors;
+  /// The same lists the results screen shows: the map draws exactly these.
+  final List<Donor> donors;
+  final List<Donor> nearby;
   final String selectedBloodType;
-  final int? stateId;
 
   static const String routeName = 'search_map';
 
   @override
   Widget build(BuildContext context) {
-    return BloodRequestScope(
-      child: _SearchMapView(
-        stateDonors: stateDonors,
-        selectedBloodType: selectedBloodType,
-        stateId: stateId,
-      ),
+    return _SearchMapView(
+      donors: donors,
+      nearby: nearby,
+      selectedBloodType: selectedBloodType,
     );
   }
 }
 
 class _SearchMapView extends StatefulWidget {
   const _SearchMapView({
-    required this.stateDonors,
+    required this.donors,
+    required this.nearby,
     required this.selectedBloodType,
-    this.stateId,
   });
 
-  final List<Donor> stateDonors;
+  final List<Donor> donors;
+  final List<Donor> nearby;
   final String selectedBloodType;
-  final int? stateId;
 
   @override
   State<_SearchMapView> createState() => _SearchMapViewState();
@@ -72,10 +67,20 @@ class _SearchMapViewState extends State<_SearchMapView> {
 
   /// Shown when neither the user nor any donor has a position.
   static const _yemen = LatLng(15.5, 46.5);
-  List<DonorPoint> _nearbyDonors = [];
-  List<BloodRequest> _nearbyRequests = [];
+  List<DonorPoint> _points = [];
+
+  /// Donors of the compatible types in the results (with or without a
+  /// position): the map's counter is measured against this.
+  int _totalDonors = 0;
   bool _loading = true;
   String? _error;
+  int _styleIndex = 0;
+
+  static const _styles = [
+    ('تفصيلي', 'https://tiles.openfreemap.org/styles/liberty'),
+    ('مبسّط', 'https://tiles.openfreemap.org/styles/bright'),
+    ('فاتح', 'https://tiles.openfreemap.org/styles/positron'),
+  ];
 
   @override
   void initState() {
@@ -84,32 +89,17 @@ class _SearchMapViewState extends State<_SearchMapView> {
   }
 
   Future<void> _loadMap() async {
-    final bloodRequestBloc = context.read<BloodRequestBloc>();
     try {
       final position = await _readPosition();
-      final donorsCentre = _donorsCentre();
-      final centre = position != null
-          ? LatLng(position.latitude, position.longitude)
-          : donorsCentre ?? _yemen;
-      final zoom = position != null
-          ? 12.0
-          : donorsCentre != null
-          ? 9.0
-          : 5.5;
-      final me = DonorPoint(
-        lat: centre.latitude,
-        lon: centre.longitude,
-        name: 'أنا',
-        bloodType: '',
-        phone: '',
-        token: '',
-      );
       final compatible = BloodTypes.canReceiveFrom(
         bloodType: widget.selectedBloodType,
       );
+      final all = [
+        ...widget.donors,
+        ...widget.nearby,
+      ].where((d) => compatible.contains(d.bloodType)).toList(growable: false);
       final points = <DonorPoint>[];
-      for (final donor in widget.stateDonors) {
-        if (!compatible.contains(donor.bloodType)) continue;
+      for (final donor in all) {
         final lat = double.tryParse(donor.lat);
         final lon = double.tryParse(donor.lon);
         if (lat == null || lon == null || lat == 0 || lon == 0) continue;
@@ -124,42 +114,22 @@ class _SearchMapViewState extends State<_SearchMapView> {
           ),
         );
       }
-      // Without the user's position "nearby" means nothing: show the whole
-      // governorate.
-      final nearbyDonors = position == null
-          ? points
-          : _filterDonorPoints(base: me, points: points, distanceKm: 20);
-
-      List<BloodRequest> nearbyRequests = [];
-      bloodRequestBloc.add(
-        BloodRequestListLoadRequested(
-          bloodType: widget.selectedBloodType,
-          stateId: widget.stateId,
-          limit: 50,
-        ),
-      );
-      await bloodRequestBloc.stream.firstWhere(
-        (s) => s is BloodRequestListLoaded || s is BloodRequestFailure,
-      );
-      final listState = bloodRequestBloc.state;
-      if (listState is BloodRequestListLoaded) {
-        nearbyRequests = listState.items
-            .where((r) => r.isOpen && r.lat != 0 && r.lon != 0)
-            .where(
-              (r) =>
-                  position == null ||
-                  _distanceKm(me.lat, me.lon, r.lat, r.lon) < 20,
-            )
-            .toList(growable: false);
-      }
-
+      final donorsCentre = _donorsCentre(points);
+      final centre = position != null
+          ? LatLng(position.latitude, position.longitude)
+          : donorsCentre ?? _yemen;
+      final zoom = position != null
+          ? 11.0
+          : donorsCentre != null
+          ? 9.0
+          : 5.5;
       if (!mounted) return;
       setState(() {
         _centre = centre;
         _hasPosition = position != null;
         _zoom = zoom;
-        _nearbyDonors = nearbyDonors;
-        _nearbyRequests = nearbyRequests;
+        _points = points;
+        _totalDonors = all.length;
         _loading = false;
       });
     } catch (e) {
@@ -194,54 +164,23 @@ class _SearchMapViewState extends State<_SearchMapView> {
     }
   }
 
-  /// Middle of the chosen governorate, taken from its donors' positions.
-  LatLng? _donorsCentre() {
-    var lat = 0.0, lon = 0.0, count = 0;
-    for (final donor in widget.stateDonors) {
-      final a = double.tryParse(donor.lat);
-      final o = double.tryParse(donor.lon);
-      if (a == null || o == null || a == 0 || o == 0) continue;
-      lat += a;
-      lon += o;
-      count++;
+  /// Middle of the donors that have a position.
+  LatLng? _donorsCentre(List<DonorPoint> points) {
+    if (points.isEmpty) return null;
+    var lat = 0.0, lon = 0.0;
+    for (final p in points) {
+      lat += p.lat;
+      lon += p.lon;
     }
-    return count == 0 ? null : LatLng(lat / count, lon / count);
+    return LatLng(lat / points.length, lon / points.length);
   }
-
-  List<DonorPoint> _filterDonorPoints({
-    required DonorPoint base,
-    required List<DonorPoint> points,
-    required double distanceKm,
-  }) {
-    return points
-        .where(
-          (p) => _distanceKm(base.lat, base.lon, p.lat, p.lon) < distanceKm,
-        )
-        .toList(growable: false);
-  }
-
-  double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
-    const r = 6371.0;
-    final dLat = _deg2rad(lat2 - lat1);
-    final dLon = _deg2rad(lon2 - lon1);
-    final x =
-        math.sin(dLat / 2) * math.sin(dLat / 2) +
-        math.cos(_deg2rad(lat1)) *
-            math.cos(_deg2rad(lat2)) *
-            math.sin(dLon / 2) *
-            math.sin(dLon / 2);
-    final c = 2 * math.atan2(math.sqrt(x), math.sqrt(1 - x));
-    return r * c;
-  }
-
-  double _deg2rad(double deg) => deg * (math.pi / 180);
 
   static const String _donorColor = '#1565C0';
-  static const String _requestColor = '#E53935';
 
   MapLibreMapController? _mapController;
 
   String _styleUrl() {
+    if (_styleIndex != 0) return _styles[_styleIndex].$2;
     try {
       final url = context.read<AppConfigBloc>().data.mapStyleUrl;
       if (url.isNotEmpty) return url;
@@ -292,17 +231,29 @@ class _SearchMapViewState extends State<_SearchMapView> {
     await controller.clearCircles();
     final options = <CircleOptions>[];
     final data = <Map<String, dynamic>>[];
-    for (var i = 0; i < _nearbyDonors.length; i++) {
-      final p = _nearbyDonors[i];
+    for (var i = 0; i < _points.length; i++) {
+      final p = _points[i];
       options.add(_circle(LatLng(p.lat, p.lon), _donorColor));
       data.add({'kind': 'donor', 'index': i});
     }
-    for (var i = 0; i < _nearbyRequests.length; i++) {
-      final r = _nearbyRequests[i];
-      options.add(_circle(LatLng(r.lat, r.lon), _requestColor));
-      data.add({'kind': 'request', 'index': i});
-    }
     if (options.isNotEmpty) await controller.addCircles(options, data);
+    // Without the user's position, frame every donor that has one.
+    if (!_hasPosition && _points.length > 1) {
+      final lats = _points.map((p) => p.lat);
+      final lons = _points.map((p) => p.lon);
+      await controller.animateCamera(
+        CameraUpdate.newLatLngBounds(
+          LatLngBounds(
+            southwest: LatLng(lats.reduce(math.min), lons.reduce(math.min)),
+            northeast: LatLng(lats.reduce(math.max), lons.reduce(math.max)),
+          ),
+          left: 48,
+          right: 48,
+          top: 48,
+          bottom: 120,
+        ),
+      );
+    }
   }
 
   CircleOptions _circle(LatLng at, String color) => CircleOptions(
@@ -316,21 +267,7 @@ class _SearchMapViewState extends State<_SearchMapView> {
   void _onCircleTapped(Circle circle) {
     final data = circle.data;
     if (data == null || !mounted) return;
-    final index = data['index'] as int;
-    if (data['kind'] == 'donor') {
-      _showDonor(_nearbyDonors[index]);
-    } else {
-      _openRequest(_nearbyRequests[index]);
-    }
-  }
-
-  void _openRequest(BloodRequest r) {
-    Navigator.push<void>(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => BloodRequestDetailPage(requestId: r.id),
-      ),
-    );
+    _showDonor(_points[data['index'] as int]);
   }
 
   Future<void> _callDonor(DonorPoint p) async {
@@ -384,6 +321,45 @@ class _SearchMapViewState extends State<_SearchMapView> {
     );
   }
 
+  Future<void> _goToMe() async {
+    final p = await _readPosition();
+    final c = _mapController;
+    if (p == null || c == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تعذّر تحديد موقعك. فعّل الموقع من إعدادات الهاتف'),
+          ),
+        );
+      }
+      return;
+    }
+    await c.animateCamera(
+      CameraUpdate.newLatLngZoom(LatLng(p.latitude, p.longitude), 13),
+    );
+  }
+
+  Widget _mapButton(IconData icon, String tooltip, VoidCallback onTap) {
+    return Material(
+      color: Colors.white,
+      elevation: 2,
+      shape: const CircleBorder(),
+      child: IconButton(
+        icon: Icon(icon, color: ColorManager.darkGrey),
+        tooltip: tooltip,
+        onPressed: onTap,
+      ),
+    );
+  }
+
+  String get _counter {
+    final onMap = _points.length;
+    if (_totalDonors == 0) return 'لا يوجد متبرعون لهذه الفصيلة';
+    if (onMap == _totalDonors) return '🔵 متبرعون ($onMap)';
+    return '🔵 على الخريطة $onMap من $_totalDonors متبرعاً '
+        '(الباقون لم يحدّدوا موقعهم)';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -409,8 +385,68 @@ class _SearchMapViewState extends State<_SearchMapView> {
                       zoom: _zoom,
                     ),
                     myLocationEnabled: _hasPosition,
+                    compassEnabled: true,
+                    compassViewPosition: CompassViewPosition.topLeft,
                     attributionButtonPosition:
                         AttributionButtonPosition.topRight,
+                  ),
+                  PositionedDirectional(
+                    end: 12,
+                    top: 12,
+                    child: Column(
+                      children: [
+                        _mapButton(
+                          Icons.add,
+                          'تكبير',
+                          () => _mapController?.animateCamera(
+                            CameraUpdate.zoomIn(),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _mapButton(
+                          Icons.remove,
+                          'تصغير',
+                          () => _mapController?.animateCamera(
+                            CameraUpdate.zoomOut(),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _mapButton(Icons.my_location, 'موقعي', _goToMe),
+                        const SizedBox(height: 8),
+                        _mapButton(
+                          Icons.explore_outlined,
+                          'اتجاه الشمال',
+                          () => _mapController?.animateCamera(
+                            CameraUpdate.bearingTo(0),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        PopupMenuButton<int>(
+                          tooltip: 'نوع الخريطة',
+                          onSelected: (i) => setState(() => _styleIndex = i),
+                          itemBuilder: (_) => [
+                            for (var i = 0; i < _styles.length; i++)
+                              CheckedPopupMenuItem<int>(
+                                value: i,
+                                checked: i == _styleIndex,
+                                child: Text(_styles[i].$1),
+                              ),
+                          ],
+                          child: Material(
+                            color: Colors.white,
+                            elevation: 2,
+                            shape: const CircleBorder(),
+                            child: const Padding(
+                              padding: EdgeInsets.all(12),
+                              child: Icon(
+                                Icons.layers_outlined,
+                                color: ColorManager.darkGrey,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   Positioned(
                     left: 12,
@@ -420,7 +456,8 @@ class _SearchMapViewState extends State<_SearchMapView> {
                       child: Padding(
                         padding: const EdgeInsets.all(10),
                         child: Text(
-                          '🔵 متبرعون (${_nearbyDonors.length})  •  🔴 طلبات استغاثة (${_nearbyRequests.length})',
+                          _counter,
+                          key: const Key('map_counter'),
                           textAlign: TextAlign.center,
                         ),
                       ),

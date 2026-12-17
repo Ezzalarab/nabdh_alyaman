@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/phone.dart';
 import '../../../core/phone_hidden_message.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_state.dart';
@@ -197,10 +198,5 @@ class DonerCardBody extends StatelessWidget {
 }
 
 /// International digits for wa.me (Yemen +967 when the number is local).
-String _whatsappNumber(String raw) {
-  var d = raw.replaceAll(RegExp(r'[^0-9]'), '');
-  if (d.startsWith('00')) d = d.substring(2);
-  if (d.startsWith('967')) return d;
-  if (d.startsWith('0')) d = d.substring(1);
-  return '967$d';
-}
+String _whatsappNumber(String raw) =>
+    yemenServerPhone(raw) ?? raw.replaceAll(RegExp(r'[^0-9]'), '');

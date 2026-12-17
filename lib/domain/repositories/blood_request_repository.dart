@@ -13,6 +13,9 @@ abstract class BloodRequestRepository {
     int? limit,
   });
 
+  /// طلبات المستخدم نفسه بكل حالاتها، الأحدث أولاً.
+  Future<Either<Failure, List<BloodRequest>>> loadMine();
+
   Future<Either<Failure, BloodRequest>> loadDetail(String id);
 
   Future<Either<Failure, BloodRequest>> updateStatus({

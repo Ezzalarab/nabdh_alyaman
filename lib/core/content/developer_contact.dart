@@ -1,10 +1,20 @@
 /// Turns the dashboard's contact link into one that opens even without the
 /// WhatsApp app: `whatsapp://send?phone=…&text=…` becomes `https://wa.me/…`,
-/// and the old "report a problem" opening text becomes the developer one.
+/// and the old opening texts become a natural greeting. A text the dashboard
+/// has changed is kept as it is.
 Uri developerContactUri(String link) {
-  const oldText = 'إبلاغ عن مشكلة في تطبيق نبض اليمن';
-  const newText = 'تواصل مع مطوّر تطبيق نبض اليمن';
-  final uri = Uri.parse(link.trim().replaceAll(oldText, newText));
+  const greeting = 'السلام عليكم، لدي ملاحظة حول تطبيق نبض اليمن:';
+  var fixed = link.trim();
+  for (final old in const [
+    'إبلاغ عن مشكلة في تطبيق نبض اليمن:',
+    'تواصل مع مطوّر تطبيق نبض اليمن:',
+    'تواصل مع مطور تطبيق نبض اليمن:',
+  ]) {
+    fixed = fixed.replaceAll(old, greeting);
+  }
+  // The old texts ended with a line of underscores meant as a separator.
+  fixed = fixed.replaceAll(RegExp(r'(\\n|\n)?_{5,}(\\n|\n)?'), '\n');
+  final uri = Uri.parse(fixed);
   if (uri.scheme != 'whatsapp') return uri;
   final phone = (uri.queryParameters['phone'] ?? '').replaceAll(
     RegExp(r'[^0-9]'),

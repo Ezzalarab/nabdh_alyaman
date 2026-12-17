@@ -58,6 +58,11 @@ abstract class AuthRemoteDataSource {
   Future<void> sendEmailVerification();
 
   Future<void> verifyEmail({required String code});
+  Future<void> requestPhoneChange(String phone);
+  Future<String> confirmPhoneChange({
+    required String phone,
+    required String code,
+  });
 
   /// `POST auth/claim/identify` — login | claim | register.
   Future<IdentifyResult> identify({required String identifier});
@@ -279,6 +284,34 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       await _api.post<Map<String, dynamic>>(
         ApiEndpoints.authEmailSendVerification,
       );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<void> requestPhoneChange(String phone) async {
+    try {
+      await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authPhoneChangeRequest,
+        data: {'phone': phone},
+      );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<String> confirmPhoneChange({
+    required String phone,
+    required String code,
+  }) async {
+    try {
+      final res = await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authPhoneChangeConfirm,
+        data: {'phone': phone, 'code': code.trim()},
+      );
+      return res.data?['phone']?.toString() ?? phone;
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

@@ -17,6 +17,13 @@ class GlobalAppData {
   /// app-config key `map_style_url` without an app update.
   String mapStyleUrl;
 
+  /// Text of the share button; app-config key `share_message` (the store
+  /// link is added after it).
+  String shareMessage;
+
+  static const String defaultShareMessage =
+      'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
+
   /// Default vector tiles: OpenFreeMap (free, no API key).
   static const String defaultMapStyleUrl =
       'https://tiles.openfreemap.org/styles/liberty';
@@ -32,6 +39,7 @@ class GlobalAppData {
     required this.homeSlides,
     required this.eventsCardsData,
     this.mapStyleUrl = defaultMapStyleUrl,
+    this.shareMessage = defaultShareMessage,
   });
 
   Map<String, dynamic> toMap() {
@@ -46,6 +54,7 @@ class GlobalAppData {
       GlobalAppDataFields.homeSlides: homeSlides,
       GlobalAppDataFields.eventsCardsData: eventsCardsData,
       GlobalAppDataFields.mapStyleUrl: mapStyleUrl,
+      GlobalAppDataFields.shareMessage: shareMessage,
     };
   }
 
@@ -75,7 +84,15 @@ class GlobalAppData {
       homeSlides: homeSileds,
       eventsCardsData: eventCardsData,
       mapStyleUrl: mapStyleUrlOrDefault(map[GlobalAppDataFields.mapStyleUrl]),
+      shareMessage: shareMessageOrDefault(
+        map[GlobalAppDataFields.shareMessage],
+      ),
     );
+  }
+
+  static String shareMessageOrDefault(dynamic raw) {
+    final value = raw?.toString().trim() ?? '';
+    return value.isEmpty ? defaultShareMessage : value;
   }
 
   static String mapStyleUrlOrDefault(dynamic raw) {
@@ -103,4 +120,5 @@ class GlobalAppDataFields {
   static const String homeSlides = "home_slides";
   static const String eventsCardsData = "events_cards_data";
   static const String mapStyleUrl = "map_style_url";
+  static const String shareMessage = "share_message";
 }

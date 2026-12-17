@@ -8,6 +8,10 @@ import 'package:nabdh_alyaman/domain/usecases/blood_request_use_case.dart';
 import 'package:nabdh_alyaman/presentation/blocs/blood_request/blood_request_bloc.dart';
 
 class FakeBloodRequestRepository implements BloodRequestRepository {
+  @override
+  Future<Either<Failure, List<BloodRequest>>> loadMine() async =>
+      const Right([]);
+
   Either<Failure, BloodRequest>? createResult;
   Either<Failure, BloodRequestPageResult>? listResult;
   Either<Failure, BloodRequest>? detailResult;

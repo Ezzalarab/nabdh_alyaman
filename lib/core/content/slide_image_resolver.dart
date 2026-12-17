@@ -12,8 +12,10 @@ class SlideImageResolver {
     'blood_heart.png': ImageAssets.bloodHeart,
     'blood-donation-bag-heart.png': ImageAssets.bloodDonationBagHeart,
     'hands-donate.jpg': ImageAssets.handsDonate,
-    'emergency-call.png': '${ImageAssets.imagePath}/emergency-call.png',
   };
+
+  /// Other pictures that ship in assets/images and may be named in a config.
+  static const _otherBundled = {'1.jpg'};
 
   String resolve(String raw) {
     final value = raw.trim();
@@ -32,8 +34,28 @@ class SlideImageResolver {
     return '${ImageAssets.imagePath}/$value';
   }
 
-  List<String> resolveAll(List<String> slides) =>
-      slides.map(resolve).toList(growable: false);
+  /// Unknown bundled names have no picture, so they are dropped (they used
+  /// to fall back to the first image and show it twice). Repeats are dropped
+  /// too.
+  List<String> resolveAll(List<String> slides) {
+    final seen = <String>{};
+    final out = <String>[];
+    for (final raw in slides) {
+      final value = raw.trim();
+      final isNumericFile = RegExp(r'^\d+$').hasMatch(value);
+      final known =
+          value.startsWith('http://') ||
+          value.startsWith('https://') ||
+          value.startsWith('assets/') ||
+          isNumericFile ||
+          knownAssets.containsKey(value) ||
+          _otherBundled.contains(value);
+      if (!known) continue;
+      final resolved = resolve(value);
+      if (seen.add(resolved)) out.add(resolved);
+    }
+    return out;
+  }
 
   bool isNetworkUrl(String resolved) =>
       resolved.startsWith('http://') || resolved.startsWith('https://');
