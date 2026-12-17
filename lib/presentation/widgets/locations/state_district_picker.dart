@@ -35,7 +35,6 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
   List<CachedLocationDistrict> _districts = [];
   int? _stateId;
   int? _districtId;
-  bool _loading = true;
 
   @override
   void initState() {
@@ -50,7 +49,6 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
     if (_stateId != null) {
       await _loadDistricts(_stateId!, notify: false);
     }
-    if (mounted) setState(() => _loading = false);
   }
 
   Future<void> _loadStates() async {
@@ -99,13 +97,6 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppPadding.p12),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-
     final stateField = DropdownButtonFormField<int>(
       borderRadius: kDropdownRadius,
       elevation: 3,

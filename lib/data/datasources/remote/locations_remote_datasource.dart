@@ -4,11 +4,14 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception_mapper.dart';
 import '../../models/cached_location_row.dart';
+import '../../models/locations_tree.dart';
 
 abstract class LocationsRemoteDataSource {
   Future<List<CachedLocationState>> fetchStates();
 
   Future<List<CachedLocationDistrict>> fetchDistricts(int stateId);
+
+  Future<LocationsTree> fetchTree();
 }
 
 class LocationsRemoteDataSourceImpl implements LocationsRemoteDataSource {
@@ -89,6 +92,16 @@ class LocationsRemoteDataSourceImpl implements LocationsRemoteDataSource {
         }
       }
       return out;
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<LocationsTree> fetchTree() async {
+    try {
+      final res = await _api.get<dynamic>(ApiEndpoints.locationsTree);
+      return LocationsTree.fromJson(res.data as List);
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

@@ -9,6 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:nabdh_alyaman/firebase_options.dart';
 
 import 'core/bloc/app_bloc_observer.dart';
+import 'core/locations/locations_loader.dart';
 import 'core/navigation/app_keys.dart';
 import 'core/notifications/fcm_service.dart';
 import 'di.dart' as di;
@@ -57,6 +58,9 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.initApp();
+
+  // Governorates and districts update silently; screens read the cache.
+  unawaited(di.gi<LocationsLoader>().refresh());
 
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   // Push setup must not hold the splash screen. The permission is asked for

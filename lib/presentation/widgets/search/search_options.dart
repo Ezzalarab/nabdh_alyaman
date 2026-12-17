@@ -107,7 +107,7 @@ class _SearchOptionsState extends State<SearchOptions> {
               },
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 12),
             child: MyDropdownButtonFormField(

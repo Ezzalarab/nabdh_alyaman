@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
@@ -21,6 +24,7 @@ import 'core/files/file_url_resolver.dart';
 import 'data/datasources/remote/donor_remote_datasource.dart';
 import 'data/datasources/remote/files_remote_datasource.dart';
 import 'data/datasources/remote/locations_remote_datasource.dart';
+import 'data/models/locations_tree.dart';
 import 'core/notifications/fcm_service.dart';
 import 'data/datasources/remote/app_config_remote_datasource.dart';
 import 'data/datasources/remote/center_remote_datasource.dart';
@@ -85,7 +89,14 @@ Future<void> initApp() async {
     () => LocationsLocalDataSourceImpl(gi()),
   );
   gi.registerLazySingleton<LocationsLoader>(
-    () => LocationsLoader(local: gi(), remote: gi()),
+    () => LocationsLoader(
+      local: gi(),
+      remote: gi(),
+      bundled: () async => LocationsTree.fromJson(
+        jsonDecode(await rootBundle.loadString('assets/json/locations.json'))
+            as List,
+      ),
+    ),
   );
 
   gi.registerLazySingleton<Dio>(
