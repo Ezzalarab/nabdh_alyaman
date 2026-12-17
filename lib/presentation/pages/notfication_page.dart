@@ -1,3 +1,4 @@
+import 'email_change/pending_email_change_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -208,6 +209,15 @@ class _NotificationPageState extends State<NotificationPage> {
                             context.read<NotificationsBloc>().add(
                               NotificationMarkReadRequested(item.id),
                             );
+                          }
+                          if (item.type == 'EMAIL_CHANGE_REQUEST') {
+                            Navigator.push<void>(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => const PendingEmailChangePage(),
+                              ),
+                            );
+                            return;
                           }
                           final requestId = item.requestId;
                           if (item.type == 'BLOOD_REQUEST' &&

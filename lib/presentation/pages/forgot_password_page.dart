@@ -17,6 +17,7 @@ import '../resources/values_manager.dart';
 import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
+import 'email_change/email_change_request_page.dart';
 import 'sign_in_page.dart';
 
 enum _ForgotStep { identifier, otp, newPassword }
@@ -206,6 +207,20 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             title: 'متابعة',
             onPressed: _submitIdentifier,
             minWidth: double.infinity,
+          ),
+          TextButton(
+            key: const Key('open_email_change_request'),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => EmailChangeRequestPage(
+                  initialPhone: _identifierController.text.contains('@')
+                      ? null
+                      : _identifierController.text,
+                ),
+              ),
+            ),
+            child: const Text('لم يعد بإمكاني الوصول إلى بريدي'),
           ),
         ],
       ),
