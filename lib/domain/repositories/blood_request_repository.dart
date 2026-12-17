@@ -26,4 +26,7 @@ abstract class BloodRequestRepository {
     required String reason,
     String? details,
   });
+
+  /// رقم طالب الدم، لمن وصله الطلب فقط وحين سمح الطالب. غير ذلك `Left`.
+  Future<Either<Failure, String>> contactPhone(String id);
 }

@@ -1,49 +1,75 @@
 import 'package:flutter/material.dart';
 
-const bloodRequestUrgencyLevels = ['NORMAL', 'HIGH', 'CRITICAL'];
+import '../../resources/color_manageer.dart';
 
+/// What the app shows for a stored urgency. `HIGH` and `CRITICAL` (older
+/// requests) are both "urgent"; `NORMAL` is a replacement request.
 String urgencyLabel(String value) {
   switch (value) {
     case 'HIGH':
-      return 'عاجل';
     case 'CRITICAL':
-      return 'حرج';
+      return 'عاجل';
     default:
-      return 'عادي';
+      return 'تعويض';
   }
 }
 
+/// The two kinds of request. Nothing is chosen until the user picks one.
 class UrgencySelector extends StatelessWidget {
   const UrgencySelector({
     super.key,
     required this.value,
     required this.onChanged,
+    this.errorText,
   });
 
-  final String value;
+  final String? value;
   final ValueChanged<String> onChanged;
+  final String? errorText;
+
+  static const _options = [
+    ('CRITICAL', 'عاجل', 'المريض يحتاج الدم الآن'),
+    ('NORMAL', 'تعويض', 'المريض أُسعف من رصيد المركز، ونحتاج تعويضه'),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('درجة الإلحاح', style: Theme.of(context).textTheme.titleMedium),
+        Text('نوع الطلب *', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
-        SegmentedButton<String>(
-          segments: bloodRequestUrgencyLevels
-              .map(
-                (level) => ButtonSegment<String>(
-                  value: level,
-                  label: Text(urgencyLabel(level)),
-                ),
-              )
-              .toList(growable: false),
-          selected: {value},
-          onSelectionChanged: (selected) {
-            if (selected.isNotEmpty) onChanged(selected.first);
-          },
-        ),
+        for (final (key, title, description) in _options)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: value == key ? ColorManager.primary : ColorManager.grey1,
+                width: value == key ? 2 : 1,
+              ),
+            ),
+            child: ListTile(
+              onTap: () => onChanged(key),
+              leading: Icon(
+                value == key
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: value == key ? ColorManager.primary : ColorManager.grey,
+              ),
+              title: Text(title),
+              subtitle: Text(description),
+            ),
+          ),
+        if (errorText != null)
+          Text(
+            errorText!,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.error,
+              fontSize: 12,
+            ),
+          ),
       ],
     );
   }

@@ -39,6 +39,10 @@ class FakeBloodRequestRepository implements BloodRequestRepository {
   Either<Failure, bool>? reportResult;
 
   @override
+  Future<Either<Failure, String>> contactPhone(String id) async =>
+      Left(ForbiddenFailure());
+
+  @override
   Future<Either<Failure, bool>> report({
     required String id,
     required String reason,
@@ -69,8 +73,7 @@ void main() {
     hospitalName: 'مستشفى',
     lat: 15.3,
     lon: 44.2,
-    unitsNeeded: 2,
-    urgency: 'HIGH',
+    urgency: 'CRITICAL',
   );
 
   setUp(() {
@@ -129,7 +132,6 @@ void main() {
           hospitalName: 'مستشفى',
           lat: 15.3,
           lon: 44.2,
-          unitsNeeded: 2,
           urgency: 'HIGH',
           status: 'FULFILLED',
         ),

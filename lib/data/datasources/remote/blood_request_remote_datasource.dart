@@ -24,6 +24,8 @@ abstract class BloodRequestRemoteDataSource {
     required String status,
   });
 
+  Future<String> contactPhone(String id);
+
   /// يعيد `true` إن كان المستخدم قد أبلغ عن الطلب سابقًا.
   Future<bool> report({
     required String id,
@@ -61,7 +63,7 @@ class BloodRequestRemoteDataSourceImpl implements BloodRequestRemoteDataSource {
         'hospitalName': params.hospitalName,
         'lat': params.lat,
         'lon': params.lon,
-        'unitsNeeded': params.unitsNeeded,
+        'sharePhone': params.sharePhone,
         'urgency': params.urgency,
         if (params.patientName != null && params.patientName!.trim().isNotEmpty)
           'patientName': params.patientName!.trim(),
@@ -158,6 +160,18 @@ class BloodRequestRemoteDataSourceImpl implements BloodRequestRemoteDataSource {
       }
       final data = res.data;
       return data is Map && data['alreadyReported'] == true;
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<String> contactPhone(String id) async {
+    try {
+      final res = await _api.get<dynamic>(ApiEndpoints.bloodRequestContact(id));
+      final phone = res.data is Map ? (res.data as Map)['phone'] : null;
+      if (phone is! String || phone.isEmpty) throw WrongDataFailure();
+      return phone;
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }
