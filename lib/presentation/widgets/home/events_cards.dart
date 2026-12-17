@@ -8,8 +8,34 @@ import '../../blocs/app_config/app_config_bloc.dart';
 import '../../resources/values_manager.dart';
 import 'event_card.dart';
 
-class EventsCards extends StatelessWidget {
+class EventsCards extends StatefulWidget {
   const EventsCards({super.key});
+
+  @override
+  State<EventsCards> createState() => _EventsCardsState();
+}
+
+class _EventsCardsState extends State<EventsCards> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Coming back from the background fetches the dashboard content again;
+  /// the saved copy stays on screen until it arrives (or if offline).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<AppConfigBloc>().add(AppConfigLoadRequested());
+    }
+  }
 
   GlobalAppData _data(AppConfigState state, AppConfigBloc bloc) =>
       switch (state) {
