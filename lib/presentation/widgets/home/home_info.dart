@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/data_sources/local_data.dart';
 import '../../../domain/entities/global_app_data.dart';
 import '../../blocs/app_config/app_config_bloc.dart';
-import '../../resources/color_manageer.dart';
 import '../../resources/values_manager.dart';
 
 class HomeInfo extends StatelessWidget {
@@ -34,30 +33,28 @@ class HomeInfo extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSize.s4),
             if (homeInfoList.isNotEmpty)
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppPadding.p30,
-                  vertical: AppPadding.p10,
+                  horizontal: AppPadding.p20,
+                  vertical: AppPadding.p8,
                 ),
                 child: Text(
                   infoTitle,
-                  style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                    height: 1.5,
-                    fontSize: 20,
-                    color: ColorManager.primary,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineLarge!.copyWith(height: 1.5),
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: AppPadding.p20),
               child: ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: homeInfoList.length,
                 itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  padding: const EdgeInsets.symmetric(vertical: AppSize.s4),
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Text(

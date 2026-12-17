@@ -47,7 +47,7 @@ class HomeWelcome extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppPadding.p20,
-            vertical: AppPadding.p20,
+            vertical: AppPadding.p8,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,14 +58,14 @@ class HomeWelcome extends StatelessWidget {
                   context,
                 ).textTheme.headlineLarge!.copyWith(height: 1.5),
               ),
-              const SizedBox(height: AppSize.s30),
+              const SizedBox(height: AppSize.s12),
               Text(
                 welcomeStatement,
                 style: Theme.of(
                   context,
-                ).textTheme.displayLarge!.copyWith(height: 1.5),
+                ).textTheme.displayLarge!.copyWith(height: 1.4),
               ),
-              const SizedBox(height: AppSize.s40),
+              const SizedBox(height: AppSize.s20),
               HomeSearchEntry(onTap: openSearch),
               BlocBuilder<AuthBloc, AuthState>(
                 builder: (context, session) {
@@ -74,16 +74,12 @@ class HomeWelcome extends StatelessWidget {
                   }
 
                   return Container(
-                    margin: const EdgeInsets.only(top: AppSize.s16),
+                    margin: const EdgeInsets.only(top: AppSize.s8),
                     child: MyButton(
                       title: 'سجّل كمتبرع',
                       minWidth: double.infinity,
-                      height: 54,
-                      titleStyle: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+                      height: AppSize.s48,
+                      titleStyle: Theme.of(context).textTheme.titleLarge,
                       color: Theme.of(context).primaryColor,
                       onPressed: () {
                         Navigator.push<void>(

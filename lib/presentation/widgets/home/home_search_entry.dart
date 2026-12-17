@@ -26,8 +26,12 @@ class HomeSearchEntry extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.r14),
           child: Container(
             width: double.infinity,
-            height: AppSize.s60,
-            padding: const EdgeInsets.symmetric(horizontal: AppPadding.p16),
+            // A minimum, so large system text can grow the box.
+            constraints: const BoxConstraints(minHeight: AppSize.s52),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppPadding.p16,
+              vertical: AppPadding.p8,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.r14),
               border: Border.all(color: ColorManager.lightGrey),

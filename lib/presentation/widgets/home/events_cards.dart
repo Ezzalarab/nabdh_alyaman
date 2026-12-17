@@ -5,7 +5,6 @@ import '../../../data/data_sources/local_data.dart';
 import '../../../domain/entities/event_card_data.dart';
 import '../../../domain/entities/global_app_data.dart';
 import '../../blocs/app_config/app_config_bloc.dart';
-import '../../resources/color_manageer.dart';
 import '../../resources/values_manager.dart';
 import 'event_card.dart';
 
@@ -34,20 +33,18 @@ class EventsCards extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSize.s4),
             if (eventsCardsData.isNotEmpty)
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppPadding.p30,
-                  vertical: AppPadding.p10,
+                  horizontal: AppPadding.p20,
+                  vertical: AppPadding.p8,
                 ),
                 child: Text(
                   eventsTitle,
-                  style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                    height: 1.5,
-                    fontSize: 20,
-                    color: ColorManager.primary,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineLarge!.copyWith(height: 1.5),
                 ),
               ),
             ListView.builder(

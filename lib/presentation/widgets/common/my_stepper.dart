@@ -840,7 +840,17 @@ class _StepperState extends State<Stepper> with TickerProviderStateMixin {
           elevation: widget.elevation ?? 2,
           child: Container(
             margin: const EdgeInsets.only(top: 20, left: 24, right: 24),
-            child: Row(children: children),
+            // Scales the whole header down when the labels don't fit (small
+            // screen or large system text) instead of overflowing.
+            child: LayoutBuilder(
+              builder: (context, constraints) => FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                  child: IntrinsicWidth(child: Row(children: children)),
+                ),
+              ),
+            ),
           ),
         ),
         Expanded(
