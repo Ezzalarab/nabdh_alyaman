@@ -98,6 +98,8 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
   @override
   Widget build(BuildContext context) {
     final stateField = DropdownButtonFormField<int>(
+      // Items grow with the text size instead of clipping it.
+      itemHeight: null,
       borderRadius: kDropdownRadius,
       elevation: 3,
       menuMaxHeight: 320,
@@ -118,6 +120,8 @@ class _StateDistrictPickerState extends State<StateDistrictPicker> {
       validator: (v) => v == null ? 'يُرجى اختيار المحافظة' : null,
     );
     final districtField = DropdownButtonFormField<int>(
+      // Items grow with the text size instead of clipping it.
+      itemHeight: null,
       borderRadius: kDropdownRadius,
       elevation: 3,
       menuMaxHeight: 320,

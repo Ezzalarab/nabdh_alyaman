@@ -89,6 +89,11 @@ class ApiFailure extends Failure {
 /// returns English for some errors, which must not reach the user as is.
 String? arabicServerMessage(String? message) {
   if (message == null || message.isEmpty) return null;
+  // English texts the API still sends for the verification codes.
+  final lower = message.toLowerCase();
+  if (lower.contains('otp') && lower.contains('invalid')) {
+    return 'الرمز غير صحيح أو انتهت صلاحيته';
+  }
   return RegExp(r'[\u0600-\u06FF]').hasMatch(message) ? message : null;
 }
 

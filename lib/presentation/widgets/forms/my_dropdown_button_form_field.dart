@@ -41,6 +41,8 @@ class MyDropdownButtonFormField extends StatelessWidget {
             borderSide: BorderSide(color: c, width: w),
           );
     return DropdownButtonFormField<String>(
+      // Items grow with the text size instead of clipping it.
+      itemHeight: null,
       borderRadius: kDropdownRadius,
       elevation: 3,
       menuMaxHeight: 320,

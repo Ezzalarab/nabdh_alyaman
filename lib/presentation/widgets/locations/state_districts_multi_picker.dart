@@ -101,6 +101,8 @@ class _StateDistrictsMultiPickerState extends State<StateDistrictsMultiPicker> {
   @override
   Widget build(BuildContext context) {
     final stateField = DropdownButtonFormField<int>(
+      // Items grow with the text size instead of clipping it.
+      itemHeight: null,
       borderRadius: kDropdownRadius,
       elevation: 3,
       menuMaxHeight: 320,

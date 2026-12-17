@@ -253,7 +253,10 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                     ),
                   ),
                   DropdownButtonFormField<String>(
+                    // Items grow with the text size instead of clipping it.
+                    itemHeight: null,
                     key: const Key('profile_gender'),
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded),
                     initialValue: profileLocalData!.gender,
                     hint: const Text('اختر الجنس'),
                     items: const [

@@ -817,6 +817,8 @@ class _SignUpPageState extends State<SignUpPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               DropdownButtonFormField<int>(
+                // Items grow with the text size instead of clipping it.
+                itemHeight: null,
                 borderRadius: kDropdownRadius,
                 elevation: 3,
                 menuMaxHeight: 320,
@@ -838,6 +840,8 @@ class _SignUpPageState extends State<SignUpPage> {
               ),
               const SizedBox(height: signUpSpaceBetweenFields),
               DropdownButtonFormField<int>(
+                // Items grow with the text size instead of clipping it.
+                itemHeight: null,
                 borderRadius: kDropdownRadius,
                 elevation: 3,
                 menuMaxHeight: 320,

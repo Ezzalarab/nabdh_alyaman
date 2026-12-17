@@ -637,6 +637,8 @@ class _ClaimFormState extends State<_ClaimForm> {
     ),
     gap,
     DropdownButtonFormField<String>(
+      // Items grow with the text size instead of clipping it.
+      itemHeight: null,
       borderRadius: kDropdownRadius,
       elevation: 3,
       menuMaxHeight: 320,

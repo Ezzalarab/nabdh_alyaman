@@ -159,9 +159,16 @@ class _SearchResultState extends State<SearchResult>
     return Padding(
       padding: const EdgeInsets.all(8),
       child: OutlinedButton.icon(
+        // Room for two lines when the system font is enlarged.
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
         onPressed: () => _enableLocation(state),
         icon: const Icon(Icons.my_location),
-        label: const Text('فعّل الموقع لرؤية المتبرعين القريبين'),
+        label: const Text(
+          'فعّل الموقع لرؤية المتبرعين القريبين',
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }

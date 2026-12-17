@@ -188,7 +188,19 @@ DateTime? _cachedPositionAt;
 /// the search for long: a slow GPS fix falls back to the last known position
 /// (or none), and a fresh fix is reused for a minute so the donors and centers
 /// requests of one search don't each wait for it.
-Future<Position?> tryCurrentPosition() async {
+Future<Position?> tryCurrentPosition() {
+  // The donors and the centers request ask at the same time: share one
+  // lookup so a denied permission is asked once, not once per request.
+  final running = _positionLookup;
+  if (running != null) return running;
+  final lookup = _lookupPosition().whenComplete(() => _positionLookup = null);
+  _positionLookup = lookup;
+  return lookup;
+}
+
+Future<Position?>? _positionLookup;
+
+Future<Position?> _lookupPosition() async {
   final at = _cachedPositionAt;
   if (_cachedPosition != null &&
       at != null &&
