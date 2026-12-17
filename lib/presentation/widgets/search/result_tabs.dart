@@ -27,7 +27,7 @@ class ResultTabs extends StatelessWidget {
               1.5;
           return Container(
             width: double.infinity,
-            height: 75 + extra,
+            height: 80 + extra,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: ListView.builder(
               physics: const BouncingScrollPhysics(),
