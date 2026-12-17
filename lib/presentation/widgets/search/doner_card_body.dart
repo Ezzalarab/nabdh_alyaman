@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/phone_hidden_message.dart';
@@ -9,7 +10,6 @@ import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_state.dart';
 import '../../pages/sign_in_page.dart';
 import 'report_donor_sheet.dart';
-import '../forms/button_styles.dart';
 
 class DonerCardBody extends StatelessWidget {
   const DonerCardBody({
@@ -66,7 +66,7 @@ class DonerCardBody extends StatelessWidget {
               children: [
                 Expanded(
                   child: _actionButton(
-                    primary: true,
+                    color: const Color(0xFF2E7D32),
                     icon: Icons.phone,
                     scheme: 'tel',
                     tooltip: 'اتصال',
@@ -75,6 +75,7 @@ class DonerCardBody extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _actionButton(
+                    color: const Color(0xFF1565C0),
                     icon: Icons.sms_outlined,
                     scheme: 'sms',
                     tooltip: 'رسالة',
@@ -83,7 +84,8 @@ class DonerCardBody extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _actionButton(
-                    icon: Icons.chat,
+                    color: const Color(0xFF1FA855),
+                    svgAsset: 'assets/images/whatsapp.svg',
                     scheme: 'whatsapp',
                     tooltip: 'واتساب',
                   ),
@@ -125,12 +127,16 @@ class DonerCardBody extends StatelessWidget {
               ),
             ),
           if (donorId.isNotEmpty)
-            TextButton.icon(
-              key: const Key('report_donor_button'),
-              onPressed: () => _report(context),
-              icon: const Icon(Icons.flag_outlined, size: 18),
-              label: const Text('إبلاغ عن هذا المتبرع'),
-              style: destructiveTextStyle(context),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IconButton(
+                key: const Key('report_donor_button'),
+                tooltip: 'إبلاغ عن هذا المتبرع',
+                onPressed: () => _report(context),
+                icon: const Icon(Icons.flag_outlined, size: 18),
+                color: Colors.grey,
+                visualDensity: VisualDensity.compact,
+              ),
             ),
         ],
       ),
@@ -138,10 +144,11 @@ class DonerCardBody extends StatelessWidget {
   }
 
   Widget _actionButton({
-    required IconData icon,
     required String scheme,
     required String tooltip,
-    bool primary = false,
+    required Color color,
+    IconData? icon,
+    String? svgAsset,
   }) {
     Future<void> open() async {
       // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
@@ -155,24 +162,37 @@ class DonerCardBody extends StatelessWidget {
       await launchUrl(Uri(scheme: scheme, path: phone));
     }
 
-    final child = Tooltip(
+    final glyph = svgAsset != null
+        ? SvgPicture.asset(
+            svgAsset,
+            width: 24,
+            height: 24,
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          )
+        : Icon(icon, color: color);
+    return Tooltip(
       message: tooltip,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon),
-          Text(
-            tooltip,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12),
-          ),
-        ],
+      child: OutlinedButton(
+        onPressed: open,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: color,
+          backgroundColor: color.withValues(alpha: 0.08),
+          side: BorderSide(color: color.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            glyph,
+            Text(
+              tooltip,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: color),
+            ),
+          ],
+        ),
       ),
     );
-    return primary
-        ? FilledButton(onPressed: open, child: child)
-        : OutlinedButton(onPressed: open, child: child);
   }
 }
 

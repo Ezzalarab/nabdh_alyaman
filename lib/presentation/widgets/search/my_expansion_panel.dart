@@ -257,46 +257,51 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
           child: expandIconContainer,
         );
       }
-      Widget header = Container(
-        decoration: const BoxDecoration(
-          color: Color.fromARGB(255, 255, 255, 255),
-          borderRadius: BorderRadius.only(
-            bottomLeft: Radius.circular(15),
-            bottomRight: Radius.circular(15),
-            topLeft: Radius.circular(15),
-            topRight: Radius.circular(15),
-          ),
-        ),
-        height: MediaQuery.of(context).size.height * 0.13,
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: AnimatedContainer(
-                duration: widget.animationDuration,
-                curve: Curves.fastOutSlowIn,
-                margin: _isChildExpanded(index)
-                    ? widget.expandedHeaderPadding
-                    : EdgeInsets.zero,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: _kPanelHeaderCollapsedHeight,
-                  ),
-                  child: headerWidget,
-                ),
-              ),
+      Widget header = Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        child: InkWell(
+          // Soft feedback that stays inside the rounded card.
+          splashColor: Theme.of(context).primaryColor.withValues(alpha: 0.06),
+          highlightColor: Theme.of(
+            context,
+          ).primaryColor.withValues(alpha: 0.04),
+          onTap: child.canTapOnHeader
+              ? () => _handlePressed(_isChildExpanded(index), index)
+              : null,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.of(context).size.height * 0.11,
             ),
-            Align(alignment: Alignment.bottomLeft, child: expandIconContainer),
-            // expandIconContainer,
-          ],
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: widget.animationDuration,
+                    curve: Curves.fastOutSlowIn,
+                    margin: _isChildExpanded(index)
+                        ? widget.expandedHeaderPadding
+                        : EdgeInsets.zero,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: _kPanelHeaderCollapsedHeight,
+                      ),
+                      child: headerWidget,
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: expandIconContainer,
+                ),
+              ],
+            ),
+          ),
         ),
       );
       if (child.canTapOnHeader) {
-        header = MergeSemantics(
-          child: InkWell(
-            onTap: () => _handlePressed(_isChildExpanded(index), index),
-            child: header,
-          ),
-        );
+        header = MergeSemantics(child: header);
       }
       items.add(
         MaterialSlice(

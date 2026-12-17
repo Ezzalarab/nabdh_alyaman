@@ -18,6 +18,7 @@ class AppListTile extends StatelessWidget {
     this.destructive = false,
     this.emphasized = false,
     this.tileColor,
+    this.contentPadding,
   }) : assert(title != null || titleWidget != null);
 
   final String? title;
@@ -36,6 +37,7 @@ class AppListTile extends StatelessWidget {
   /// Bold title, for unread items.
   final bool emphasized;
   final Color? tileColor;
+  final EdgeInsetsGeometry? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +48,7 @@ class AppListTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       tileColor: tileColor,
+      contentPadding: contentPadding,
       leading:
           leading ??
           (icon == null
