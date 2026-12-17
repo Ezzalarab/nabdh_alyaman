@@ -1,0 +1,5 @@
+{
+  "notification": { "title": "طلب دم عاجل · O+", "body": "مستشفى الخلفية، معين" },
+  "data": { "type": "BLOOD_REQUEST", "requestId": "1203", "urgency": "CRITICAL", "bloodType": "O+", "category": "SOS", "channel": "sos_critical", "v": "2" },
+  "android": { "priority": "high", "notification": { "channelId": "sos_critical", "tag": "sos_1203" } }
+}

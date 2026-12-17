@@ -1,0 +1,5 @@
+{
+  "notification": { "title": "تعويض دم · A+", "body": "مستشفى الخلفية" },
+  "data": { "type": "BLOOD_REQUEST", "requestId": "1195", "bloodType": "A+", "category": "SOS", "channel": "sos", "v": "2" },
+  "android": { "priority": "high", "notification": { "channelId": "sos", "tag": "sos_1195" } }
+}

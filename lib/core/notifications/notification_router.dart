@@ -22,7 +22,11 @@ class NotificationRouter {
           builder: (_) => BloodRequestDetailPage(requestId: requestId),
         ),
       );
-    } else if (type == 'BLOOD_REQUEST' || type.startsWith('ADMIN_')) {
+    } else if (type == 'BLOOD_REQUEST' ||
+        type.startsWith('ADMIN_') ||
+        type == 'DONOR_AUTO_SHOWN' ||
+        data['category']?.toString() == 'SYSTEM') {
+      // Any app notice opens the list, where its text is kept.
       Navigator.push<void>(
         context,
         MaterialPageRoute<void>(builder: (_) => const NotificationPage()),

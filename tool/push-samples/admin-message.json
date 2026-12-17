@@ -1,0 +1,5 @@
+{
+  "notification": { "title": "رسالة من الإدارة", "body": "نص الرسالة" },
+  "data": { "type": "ADMIN_MESSAGE", "category": "SYSTEM", "channel": "system" },
+  "android": { "notification": { "channelId": "system" } }
+}
