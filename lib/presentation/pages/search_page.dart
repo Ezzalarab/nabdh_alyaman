@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:nabdh_alyaman/presentation/resources/values_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../di.dart' as di;
 
 import '../../presentation/resources/color_manageer.dart';
 import '../blocs/search/search_bloc.dart';
@@ -74,31 +71,7 @@ class _SearchPageState extends State<SearchPage> {
   static const _filtersRequiredMessage =
       'حدّد المحافظة وفصيلة الدم لعرض الخريطة';
 
-  static const _mapHintSeenKey = 'hint.searchMap.seen';
-
-  /// One-time explanation the first time the map is opened.
   Future<void> _openMap(SearchSuccess state) async {
-    final prefs = di.gi<SharedPreferences>();
-    if (prefs.getBool(_mapHintSeenKey) != true) {
-      await prefs.setBool(_mapHintSeenKey, true);
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('خريطة المتبرعين'),
-          content: const Text(
-            'تعرض الخريطة المتبرعين المناسبين لفصيلة الدم المختارة في المحافظة، لتعرف أقربهم إليك وتتواصل معهم مباشرة.',
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('فهمت'),
-            ),
-          ],
-        ),
-      );
-      if (!mounted) return;
-    }
     await Navigator.push<void>(
       context,
       MaterialPageRoute<void>(
@@ -162,7 +135,10 @@ class _SearchPageState extends State<SearchPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('البحث عن دم'),
+          title: const FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('البحث عن دم'),
+          ),
           backgroundColor: ColorManager.primaryBg,
           elevation: 0,
           systemOverlayStyle: const SystemUiOverlayStyle(
@@ -183,7 +159,7 @@ class _SearchPageState extends State<SearchPage> {
             Container(
               width: double.infinity,
               margin: const EdgeInsets.only(top: 10, left: 10, right: 10),
-              padding: const EdgeInsets.only(top: 4, bottom: 10),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: const BoxDecoration(
                 color: ColorManager.primary,
                 borderRadius: BorderRadius.all(Radius.circular(AppRadius.r16)),

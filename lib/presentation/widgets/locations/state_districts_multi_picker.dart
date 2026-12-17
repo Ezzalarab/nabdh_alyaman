@@ -32,7 +32,6 @@ class _StateDistrictsMultiPickerState extends State<StateDistrictsMultiPicker> {
   List<CachedLocationDistrict> _districts = [];
   int? _stateId;
   List<int> _districtIds = [];
-  bool _loading = true;
 
   @override
   void initState() {
@@ -50,7 +49,6 @@ class _StateDistrictsMultiPickerState extends State<StateDistrictsMultiPicker> {
       Fluttertoast.showToast(msg: 'تعذّر تحميل المحافظات');
     }
     if (_stateId != null) await _loadDistricts(_stateId!);
-    if (mounted) setState(() => _loading = false);
   }
 
   Future<void> _loadDistricts(int stateId) async {
@@ -102,12 +100,6 @@ class _StateDistrictsMultiPickerState extends State<StateDistrictsMultiPicker> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppPadding.p12),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
     final stateField = DropdownButtonFormField<int>(
       borderRadius: kDropdownRadius,
       elevation: 3,
@@ -125,6 +117,16 @@ class _StateDistrictsMultiPickerState extends State<StateDistrictsMultiPicker> {
             ),
           )
           .toList(),
+      // The chosen name shrinks rather than being cut.
+      selectedItemBuilder: (_) => _states
+          .map(
+            (s) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(s.nameAr),
+            ),
+          )
+          .toList(),
       onChanged: _onState,
     );
     final enabled = _stateId != null && _districts.isNotEmpty;
@@ -136,11 +138,18 @@ class _StateDistrictsMultiPickerState extends State<StateDistrictsMultiPicker> {
           enabled: enabled,
           suffixIcon: const Icon(Icons.arrow_drop_down),
         ),
-        child: Text(
-          _districtsLabel,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: enabled ? ColorManager.darkGrey : ColorManager.grey,
+        // Shrinks rather than cutting "all districts" on narrow screens.
+        child: SizedBox(
+          height: MediaQuery.textScalerOf(context).scale(24),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              _districtsLabel,
+              style: TextStyle(
+                color: enabled ? ColorManager.darkGrey : ColorManager.grey,
+              ),
+            ),
           ),
         ),
       ),

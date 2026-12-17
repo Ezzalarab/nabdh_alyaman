@@ -17,6 +17,9 @@ import '../helpers/fake_preferences.dart';
 
 class _FakeLoader implements LocationsLoader {
   @override
+  Future<void> refresh() async {}
+
+  @override
   Future<List<CachedLocationState>> loadStates() async => const [
     CachedLocationState(stateId: 1, nameAr: 'صنعاء'),
   ];

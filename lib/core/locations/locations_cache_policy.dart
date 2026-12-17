@@ -4,6 +4,9 @@ class LocationsCachePolicy {
 
   static const Duration maxAge = Duration(days: 7);
 
+  /// When the whole tree last came from the server.
+  static const String treeKey = 'tree';
+
   /// Each governorate's districts age on their own.
   static String districtsKey(int stateId) => 'districts_$stateId';
 

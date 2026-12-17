@@ -28,6 +28,7 @@ class ApiEndpoints {
 
   /// Public list under `/locations`.
   static const locationsStates = '/locations';
+  static const String locationsTree = '/locations/tree';
 
   static const donorsMe = '/donors/me';
   static const donorsMeDonations = '/donors/me/donations';

@@ -1,5 +1,7 @@
 // ignore_for_file: depend_on_referenced_packages
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -90,7 +92,11 @@ class _SearchResultState extends State<SearchResult>
                     ),
                     const SizedBox(height: 10),
                     SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.57,
+                      // A floor so short screens scroll instead of clipping.
+                      height: math.max(
+                        MediaQuery.of(context).size.height * 0.57,
+                        460,
+                      ),
                       child: TabBarView(
                         physics: const NeverScrollableScrollPhysics(),
                         controller: tabController,
@@ -352,7 +358,13 @@ class _SearchResultState extends State<SearchResult>
               return const SizedBox(
                 height: 400,
                 child: Center(
-                  child: Text('حدد المحافظة وفصيلة الدم التي تبحث عنها'),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      'حدد المحافظة وفصيلة الدم التي تبحث عنها',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
               );
             } else if (state is SearchLoading) {
