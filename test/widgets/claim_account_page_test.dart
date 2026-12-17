@@ -137,7 +137,6 @@ void main() {
     repo.claimCompleteResult = Left(ValidationFailure(message: 'Invalid code'));
     await tester.enterText(find.byKey(const Key('claim_code')), '123456');
     await tester.enterText(find.byKey(const Key('claim_password')), 'secret12');
-    await tester.enterText(find.byKey(const Key('claim_confirm')), 'secret12');
     await tester.tap(find.text('التالي'));
     await tester.pump();
     expect(find.text('أحمد علي'), findsOneWidget);
@@ -204,7 +203,6 @@ void main() {
 
     repo.claimCompleteResult = Left(ValidationFailure(message: 'x'));
     await tester.enterText(find.byKey(const Key('claim_password')), 'secret12');
-    await tester.enterText(find.byKey(const Key('claim_confirm')), 'secret12');
     await tester.tap(find.text('التالي'));
     await tester.pump();
     expect(find.text('أحمد علي'), findsOneWidget);

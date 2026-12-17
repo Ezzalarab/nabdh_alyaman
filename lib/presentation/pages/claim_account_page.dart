@@ -398,7 +398,6 @@ class _ClaimFormState extends State<_ClaimForm> {
   late final TextEditingController _locality;
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _confirm = TextEditingController();
 
   String? _bloodType;
   String? _gender;
@@ -435,7 +434,7 @@ class _ClaimFormState extends State<_ClaimForm> {
 
   @override
   void dispose() {
-    for (final c in [_code, _name, _locality, _email, _password, _confirm]) {
+    for (final c in [_code, _name, _locality, _email, _password]) {
       c.dispose();
     }
     super.dispose();
@@ -555,15 +554,6 @@ class _ClaimFormState extends State<_ClaimForm> {
       validator: (v) => (v == null || v.length < minCharsOfPassword)
           ? 'كلمة المرور $minCharsOfPassword أحرف على الأقل'
           : null,
-    ),
-    gap,
-    TextFormField(
-      key: const Key('claim_confirm'),
-      controller: _confirm,
-      obscureText: _hidePassword,
-      decoration: _dec('تأكيد كلمة المرور'),
-      validator: (v) =>
-          v == _password.text ? null : 'كلمتا المرور غير متطابقتين',
     ),
   ];
 
