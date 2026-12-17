@@ -16,7 +16,28 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
 
-  Future<AuthTokensResult> registerDonor(DonorRegistrationParams p);
+  Future<AuthTokensResult> registerDonor(
+    DonorRegistrationParams p, {
+    String? registrationToken,
+  });
+
+  /// `POST auth/register/check` — validates one step without saving.
+  /// Returns false when the server predates the endpoint (404).
+  Future<bool> checkRegisterStep(String step, Map<String, dynamic> fields);
+
+  /// `POST auth/register/start` — emails a code. False on an older server.
+  Future<bool> startRegistration({
+    required String phone,
+    required String email,
+    required String password,
+  });
+
+  /// `POST auth/register/verify` — returns the registration token.
+  Future<String> verifyRegistration({
+    required String phone,
+    required String email,
+    required String code,
+  });
 
   Future<void> logout({
     required String refreshToken,
@@ -115,24 +136,89 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthTokensResult> registerDonor(DonorRegistrationParams p) async {
+  Future<bool> checkRegisterStep(
+    String step,
+    Map<String, dynamic> fields,
+  ) async {
+    try {
+      await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authRegisterCheck,
+        data: {'step': step, ...fields},
+      );
+      return true;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return false;
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<bool> startRegistration({
+    required String phone,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authRegisterStart,
+        data: {'phone': phone, 'email': email, 'password': password},
+      );
+      return true;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return false;
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<String> verifyRegistration({
+    required String phone,
+    required String email,
+    required String code,
+  }) async {
+    try {
+      final res = await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authRegisterVerify,
+        data: {'phone': phone, 'email': email, 'code': code.trim()},
+      );
+      final token = res.data?['registrationToken']?.toString() ?? '';
+      if (token.isEmpty) throw WrongDataFailure();
+      return token;
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<AuthTokensResult> registerDonor(
+    DonorRegistrationParams p, {
+    String? registrationToken,
+  }) async {
     final body = <String, dynamic>{
       'fullName': p.fullName,
       'phone': p.phone,
       'email': p.email.trim(),
       'password': p.password,
       'bloodType': p.bloodType,
-      'gender': p.gender,
       'stateId': p.stateId,
       'districtId': p.districtId,
       'locationId': p.locationId,
     };
+    if (p.gender != null && p.gender!.isNotEmpty) body['gender'] = p.gender;
+    if (p.areaText.isNotEmpty) body['areaText'] = p.areaText;
     if (p.lat != null) body['lat'] = p.lat;
     if (p.lon != null) body['lon'] = p.lon;
+    if (registrationToken != null) {
+      body['registrationToken'] = registrationToken;
+      body.remove('phone');
+      body.remove('email');
+    }
 
     try {
       final res = await _api.post<Map<String, dynamic>>(
-        ApiEndpoints.authRegister,
+        registrationToken != null
+            ? ApiEndpoints.authRegisterComplete
+            : ApiEndpoints.authRegister,
         data: body,
       );
       final s = _normStatus(res);

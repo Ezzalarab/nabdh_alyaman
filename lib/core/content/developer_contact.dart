@@ -25,3 +25,15 @@ Uri developerContactUri(String link) {
     if (text != null && text.isNotEmpty) 'text': text,
   });
 }
+
+/// The link behind "create a medical-center account". The dashboard's
+/// [centerLink] wins (it may later point to a web dashboard); without it the
+/// developer chat opens with a text that says what the center needs.
+Uri centerSignupUri({required String centerLink, required String reportLink}) {
+  final own = centerLink.trim();
+  if (own.isNotEmpty) return developerContactUri(own);
+  final base = developerContactUri(reportLink);
+  const text =
+      'السلام عليكم، أريد إنشاء حساب لمركزنا الطبي في تطبيق نبض اليمن.\nاسم المركز:\nالمحافظة والمديرية:\nرقم التواصل:';
+  return base.replace(queryParameters: {...base.queryParameters, 'text': text});
+}

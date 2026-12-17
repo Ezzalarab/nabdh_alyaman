@@ -35,9 +35,30 @@ class FakeAuthRepo implements AuthRepo {
   }
 
   @override
+  Future<Either<Failure, Unit>> checkRegisterStep(
+    String step,
+    Map<String, dynamic> fields,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, bool>> startRegistration({
+    required String phone,
+    required String email,
+    required String password,
+  }) async => const Right(false);
+
+  @override
+  Future<Either<Failure, String>> verifyRegistration({
+    required String phone,
+    required String email,
+    required String code,
+  }) async => const Right('token');
+
+  @override
   Future<Either<Failure, AuthenticatedSession>> registerDonor(
-    DonorRegistrationParams params,
-  ) async {
+    DonorRegistrationParams params, {
+    String? registrationToken,
+  }) async {
     return registerResult ??
         const Right(AuthenticatedSession(userId: '2', role: 'DONOR'));
   }

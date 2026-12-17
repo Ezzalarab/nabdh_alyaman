@@ -108,6 +108,13 @@ class ProfileReopsitoryImpl implements ProfileRepository {
           profileLocalData.date!.trim().isNotEmpty) {
         body['birthDate'] = profileLocalData.date!.trim();
       }
+      if (profileLocalData.gender != null &&
+          profileLocalData.gender!.isNotEmpty) {
+        body['gender'] = profileLocalData.gender;
+      }
+      if (profileLocalData.areaText != null) {
+        body['areaText'] = profileLocalData.areaText!.trim();
+      }
       if (body.isEmpty) {
         return Left(ValidationFailure(message: 'لا توجد بيانات للتحديث'));
       }

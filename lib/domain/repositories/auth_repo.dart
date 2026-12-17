@@ -13,8 +13,30 @@ abstract class AuthRepo {
   });
 
   Future<Either<Failure, AuthenticatedSession>> registerDonor(
-    DonorRegistrationParams params,
+    DonorRegistrationParams params, {
+    String? registrationToken,
+  });
+
+  /// Validates one sign-up step on the server (nothing is saved). An older
+  /// server without the endpoint counts as valid.
+  Future<Either<Failure, Unit>> checkRegisterStep(
+    String step,
+    Map<String, dynamic> fields,
   );
+
+  /// Emails a verification code. `Right(false)`: the server has no
+  /// verification step, register directly.
+  Future<Either<Failure, bool>> startRegistration({
+    required String phone,
+    required String email,
+    required String password,
+  });
+
+  Future<Either<Failure, String>> verifyRegistration({
+    required String phone,
+    required String email,
+    required String code,
+  });
 
   Future<Either<Failure, Unit>> logout();
 

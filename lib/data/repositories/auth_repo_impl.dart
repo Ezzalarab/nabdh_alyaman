@@ -97,14 +97,49 @@ class AuthRepositoryImpl implements AuthRepo {
 
   @override
   Future<Either<Failure, AuthenticatedSession>> registerDonor(
-    DonorRegistrationParams params,
-  ) async {
+    DonorRegistrationParams params, {
+    String? registrationToken,
+  }) async {
     return _online(() async {
-      final result = await _remote.registerDonor(params);
+      final result = await _remote.registerDonor(
+        params,
+        registrationToken: registrationToken,
+      );
       await _persistSession(result);
       return result.session;
     });
   }
+
+  @override
+  Future<Either<Failure, Unit>> checkRegisterStep(
+    String step,
+    Map<String, dynamic> fields,
+  ) => _online(() async {
+    await _remote.checkRegisterStep(step, fields);
+    return unit;
+  });
+
+  @override
+  Future<Either<Failure, bool>> startRegistration({
+    required String phone,
+    required String email,
+    required String password,
+  }) => _online(
+    () => _remote.startRegistration(
+      phone: phone,
+      email: email,
+      password: password,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, String>> verifyRegistration({
+    required String phone,
+    required String email,
+    required String code,
+  }) => _online(
+    () => _remote.verifyRegistration(phone: phone, email: email, code: code),
+  );
 
   @override
   Future<Either<Failure, Unit>> logout() async {

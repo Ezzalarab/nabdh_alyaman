@@ -30,6 +30,15 @@ Failure mapDioExceptionToFailure(DioException e) {
     claim = data['claim']?.toString();
   }
 
+  if (data is Map && data['fields'] is Map && (status == 400 || status == 409)) {
+    final f = <String, String>{};
+    (data['fields'] as Map).forEach((k, v) {
+      final t = v?.toString() ?? '';
+      if (t.isNotEmpty) f['$k'] = t;
+    });
+    if (f.isNotEmpty) return FieldErrorsFailure(fields: f, message: message);
+  }
+
   switch (status) {
     case 400:
     case 422:

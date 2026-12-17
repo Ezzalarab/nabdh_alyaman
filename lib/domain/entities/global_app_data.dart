@@ -21,6 +21,10 @@ class GlobalAppData {
   /// link is added after it).
   String shareMessage;
 
+  /// Link the medical-center sign-up button opens (`center_signup_link`);
+  /// empty falls back to the developer chat.
+  String centerSignupLink;
+
   static const String defaultShareMessage =
       'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة';
 
@@ -40,6 +44,7 @@ class GlobalAppData {
     required this.eventsCardsData,
     this.mapStyleUrl = defaultMapStyleUrl,
     this.shareMessage = defaultShareMessage,
+    this.centerSignupLink = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -55,6 +60,7 @@ class GlobalAppData {
       GlobalAppDataFields.eventsCardsData: eventsCardsData,
       GlobalAppDataFields.mapStyleUrl: mapStyleUrl,
       GlobalAppDataFields.shareMessage: shareMessage,
+      GlobalAppDataFields.centerSignupLink: centerSignupLink,
     };
   }
 
@@ -87,6 +93,8 @@ class GlobalAppData {
       shareMessage: shareMessageOrDefault(
         map[GlobalAppDataFields.shareMessage],
       ),
+      centerSignupLink:
+          map[GlobalAppDataFields.centerSignupLink]?.toString().trim() ?? '',
     );
   }
 
@@ -121,4 +129,5 @@ class GlobalAppDataFields {
   static const String eventsCardsData = "events_cards_data";
   static const String mapStyleUrl = "map_style_url";
   static const String shareMessage = "share_message";
+  static const String centerSignupLink = "center_signup_link";
 }
