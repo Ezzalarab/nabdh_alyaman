@@ -1,0 +1,5 @@
+{
+  "notification": { "title": "عدت للظهور في قائمة المتبرعين", "body": "مرّت 6 أشهر على إيقاف ظهورك. يمكنك إيقافه مجدداً من الإعدادات متى شئت." },
+  "data": { "type": "DONOR_AUTO_SHOWN", "category": "SYSTEM", "channel": "system" },
+  "android": { "notification": { "channelId": "system" } }
+}

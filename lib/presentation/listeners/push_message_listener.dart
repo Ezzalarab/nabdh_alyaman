@@ -58,7 +58,14 @@ class _PushMessageListenerState extends State<PushMessageListener>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _signedIn) _refreshUnread();
+    if (state == AppLifecycleState.resumed && _signedIn) {
+      _refreshUnread();
+      // Pushes that arrived in the background are not in an open list yet.
+      final notifications = context.read<NotificationsBloc>();
+      if (notifications.state is NotificationsLoaded) {
+        notifications.add(NotificationsLoadRequested());
+      }
+    }
   }
 
   bool get _signedIn => context.read<AuthBloc>().state is AuthAuthenticated;
