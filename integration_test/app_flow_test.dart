@@ -41,9 +41,8 @@ void main() {
     app.main();
     await settle(8000);
 
-    await step('home opens for a guest with welcome card', () async {
-      await waitFor(find.textContaining('مرحبًا بك في نبض اليمن'));
-      await tap(find.byTooltip('إغلاق'));
+    await step('home opens for a guest without a welcome card', () async {
+      await waitFor(find.text('سجّل كمتبرع'));
       expect(find.textContaining('مرحبًا بك في نبض اليمن'), findsNothing);
     });
 

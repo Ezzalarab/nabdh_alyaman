@@ -14,12 +14,6 @@ class FakePreferences implements PreferencesLocalDataSource {
   Future<String> getOrCreateDeviceId() async => 'test-device-id';
 
   @override
-  Future<bool> isOnboardingDone() async => true;
-
-  @override
-  Future<void> setOnboardingDone(bool value) async {}
-
-  @override
   Future<bool> isEmailCompletionPromptDismissed(String userId) async =>
       _emailDismissed[userId] ?? false;
 

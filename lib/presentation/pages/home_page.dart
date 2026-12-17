@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../data/datasources/local/preferences_local_datasource.dart';
 import '../../core/notifications/fcm_service.dart';
 import '../../core/notifications/notification_router.dart';
 import '../../core/update.dart';
@@ -19,7 +18,6 @@ import '../widgets/home/home_carousel/home_carousel.dart';
 import '../widgets/home/home_drawer/home_drawer.dart';
 import '../widgets/home/home_info.dart';
 import '../widgets/home/home_welcome.dart';
-import '../widgets/home/onboarding_card.dart';
 import 'notfication_page.dart';
 import 'search_page.dart';
 import 'sign_in_page.dart';
@@ -39,22 +37,11 @@ class _HomePageState extends State<HomePage> {
 
   final NotificationRouter _notificationRouter = NotificationRouter();
 
-  bool _showIntro = false;
-
   @override
   void initState() {
     super.initState();
     context.read<AppConfigBloc>().add(AppVersionCheckRequested());
     _openLaunchNotification();
-    _loadOnboarding();
-  }
-
-  Future<void> _loadOnboarding() async {
-    final done = await di.gi<PreferencesLocalDataSource>().isOnboardingDone();
-    if (!mounted) return;
-    setState(() {
-      _showIntro = !done;
-    });
   }
 
   /// The notification that launched the app; FCM hands it out only once.
@@ -136,15 +123,6 @@ class _HomePageState extends State<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const HomeWelcome(),
-                if (_showIntro)
-                  OnboardingCard(
-                    onClose: () {
-                      di.gi<PreferencesLocalDataSource>().setOnboardingDone(
-                        true,
-                      );
-                      setState(() => _showIntro = false);
-                    },
-                  ),
                 const HomeCarousel(),
                 const HomeInfo(),
                 const EventsCards(),

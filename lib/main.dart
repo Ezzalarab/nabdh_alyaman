@@ -26,7 +26,6 @@ import 'presentation/pages/center/center_stock_history_page.dart';
 import 'presentation/pages/about_page.dart';
 import 'presentation/pages/edit_main_center_data.dart';
 import 'presentation/pages/home_page.dart';
-import 'presentation/pages/introduction_page.dart';
 import 'presentation/pages/notfication_page.dart';
 import 'presentation/pages/profile_center.dart';
 import 'presentation/pages/search_page.dart';
@@ -130,7 +129,6 @@ class MyApp extends StatelessWidget {
             SignUpCenter.routeName: (context) => const SignUpCenter(),
             SearchPage.routeName: (context) => const SearchPage(),
             SettingPage.routeName: (context) => const SettingPage(),
-            IntroductionPage.routeName: (context) => const IntroductionPage(),
             ProfileCenterPage.routeName: (context) => const ProfileCenterPage(),
             EditMainCenterDataPage.routeName: (context) =>
                 const EditMainCenterDataPage(),

@@ -85,10 +85,7 @@ class HomeDrawerDonorBody extends StatelessWidget {
             const ReportProblemDrawerItem(),
           ],
         ),
-        AppListSection(
-          title: 'الحساب',
-          children: [const LogoutDrawerItem(), const DeleteAccountDrawerItem()],
-        ),
+        AppListSection(title: 'الحساب', children: [const LogoutDrawerItem()]),
       ],
     );
   }
