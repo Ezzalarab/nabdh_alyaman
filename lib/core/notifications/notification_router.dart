@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../presentation/pages/blood_request/blood_request_detail_page.dart';
+import '../../presentation/pages/email_change/pending_email_change_page.dart';
 import '../../presentation/pages/notfication_page.dart';
 
 /// Request id of a blood-request push, or null for any other payload.
@@ -15,7 +16,12 @@ class NotificationRouter {
   void handleData(BuildContext context, Map<String, dynamic> data) {
     final type = data['type']?.toString() ?? '';
     final requestId = bloodRequestIdOf(data);
-    if (requestId != null) {
+    if (type == 'EMAIL_CHANGE_REQUEST') {
+      Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const PendingEmailChangePage()),
+      );
+    } else if (requestId != null) {
       Navigator.push<void>(
         context,
         MaterialPageRoute<void>(
