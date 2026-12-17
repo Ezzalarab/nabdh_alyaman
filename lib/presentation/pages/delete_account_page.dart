@@ -10,6 +10,8 @@ import '../blocs/auth/auth_event.dart';
 import '../blocs/auth/auth_state.dart';
 import '../resources/color_manageer.dart';
 import 'home_page.dart';
+import '../widgets/forms/button_styles.dart';
+import '../resources/values_manager.dart';
 
 /// حذف الحساب من داخل التطبيق (شرط Google Play وApple لأي تطبيق فيه تسجيل دخول).
 class DeleteAccountPage extends StatelessWidget {
@@ -30,7 +32,7 @@ class DeleteAccountPage extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: ColorManager.error),
+            style: destructiveTextStyle(dialogContext),
             child: const Text('حذف نهائيًا'),
           ),
         ],
@@ -99,20 +101,18 @@ class DeleteAccountPage extends StatelessWidget {
                   child: const Text('تفاصيل ما يُحذف وما يُحتفظ به مؤقتًا'),
                 ),
                 const SizedBox(height: 24),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ColorManager.error,
-                    minimumSize: const Size.fromHeight(48),
+                OutlinedButton.icon(
+                  style: destructiveOutlinedStyle(context).copyWith(
+                    minimumSize: const WidgetStatePropertyAll(
+                      Size.fromHeight(AppSize.s48),
+                    ),
                   ),
                   onPressed: loading ? null : () => _confirm(context),
                   icon: loading
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.delete_forever),
                   label: const Text('حذف حسابي نهائيًا'),

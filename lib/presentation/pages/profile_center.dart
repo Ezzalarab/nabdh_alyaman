@@ -169,7 +169,6 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
                       const SizedBox(height: AppSize.s20),
                       MyButton(
                         title: AppStrings.profileButtonSave,
-                        titleStyle: Theme.of(context).textTheme.titleLarge,
                         onPressed: () async {
                           if (profileCenterData == null) return;
                           final reason = await _askStockReason();
@@ -183,7 +182,6 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
                           );
                         },
                         minWidth: AppSize.s300,
-                        color: ColorManager.primary,
                       ),
                     ],
                   ),
@@ -372,13 +370,7 @@ class _PrfileCenterBloodTypeCardState extends State<PrfileCenterBloodTypeCard> {
                       // }
                       // ,
                       style: ButtonStyle(
-                        backgroundColor: WidgetStateProperty.all(
-                          ColorManager.primary,
-                        ),
                         elevation: WidgetStateProperty.all(AppSize.s5),
-                        shadowColor: WidgetStateProperty.all(
-                          ColorManager.primary,
-                        ),
                       ),
                       // icon: Icon(Icons.plus_one)
                       child: const Icon(Icons.add),
@@ -439,14 +431,8 @@ class _PrfileCenterBloodTypeCardState extends State<PrfileCenterBloodTypeCard> {
                         subtract();
                       },
                       style: ButtonStyle(
-                        backgroundColor: WidgetStateProperty.all(
-                          ColorManager.primary,
-                        ),
                         alignment: Alignment.topCenter,
                         elevation: WidgetStateProperty.all(AppSize.s5),
-                        shadowColor: WidgetStateProperty.all(
-                          ColorManager.primary,
-                        ),
                       ),
                       // icon: Icon(Icons.plus_one)
                       child: const Icon(Icons.minimize),

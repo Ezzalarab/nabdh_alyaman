@@ -17,6 +17,7 @@ import '../../widgets/blood_request/urgency_selector.dart';
 import '../../widgets/common/error_retry_view.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/forms/my_button.dart';
+import '../../widgets/forms/button_styles.dart';
 
 class BloodRequestDetailPage extends StatelessWidget {
   const BloodRequestDetailPage({super.key, required this.requestId});
@@ -240,14 +241,13 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                     const SizedBox(height: 24),
                     MyButton(
                       title: 'تمّت تلبية الطلب',
-                      color: Colors.green.shade700,
                       onPressed: () =>
                           _confirmStatus('FULFILLED', 'إتمام الطلب'),
                     ),
                     const SizedBox(height: 12),
                     MyButton(
                       title: 'إلغاء الطلب',
-                      color: Colors.red.shade700,
+                      destructive: true,
                       onPressed: () =>
                           _confirmStatus('CANCELLED', 'إلغاء الطلب'),
                     ),
@@ -255,15 +255,10 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                   if (!_isOwner(request, auth)) ...[
                     const SizedBox(height: 24),
                     TextButton.icon(
+                      style: destructiveTextStyle(context),
                       onPressed: () => _report(request),
-                      icon: Icon(
-                        Icons.flag_outlined,
-                        color: ColorManager.error,
-                      ),
-                      label: Text(
-                        'إبلاغ عن هذا الطلب',
-                        style: TextStyle(color: ColorManager.error),
-                      ),
+                      icon: const Icon(Icons.flag_outlined),
+                      label: const Text('إبلاغ عن هذا الطلب'),
                     ),
                   ],
                 ],

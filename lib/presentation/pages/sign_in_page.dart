@@ -18,7 +18,6 @@ import '../../domain/entities/claim.dart';
 import '../resources/assets_manager.dart';
 import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
-import '../resources/font_manager.dart';
 import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
 import '../widgets/common/loading_widget.dart';
@@ -282,10 +281,6 @@ class _SignInPageState extends State<SignInPage> {
                                 title: _showPassword
                                     ? AppStrings.signInSubmitButton
                                     : 'متابعة',
-                                color: Theme.of(context).primaryColor,
-                                titleStyle: Theme.of(
-                                  context,
-                                ).textTheme.titleLarge,
                                 onPressed: _showPassword
                                     ? _submitLogin
                                     : _continue,
@@ -329,15 +324,9 @@ class _SignInPageState extends State<SignInPage> {
                               ),
                               child: MyButton(
                                 title: AppStrings.signInSignUpButton,
-                                color: ColorManager.white,
                                 onPressed: _moveToSignUp,
                                 minWidth: double.infinity,
-                                titleStyle: TextStyle(
-                                  color: Theme.of(context).primaryColor,
-                                  fontSize: FontSize.s14,
-                                  fontFamily: FontConstants.fontFamily,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                variant: MyButtonVariant.secondary,
                               ),
                             ),
                             TextButton(

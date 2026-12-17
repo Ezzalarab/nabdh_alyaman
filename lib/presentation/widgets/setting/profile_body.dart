@@ -11,6 +11,7 @@ import '../../resources/values_manager.dart';
 import '../forms/my_button.dart';
 import '../forms/my_switchlist_tile.dart';
 import '../forms/my_text_form_field.dart';
+import '../common/app_list_tile.dart';
 
 class ProfileBody extends StatefulWidget {
   const ProfileBody({super.key, required this.donor});
@@ -148,8 +149,6 @@ class _ProfileBodyState extends State<ProfileBody> {
         const SizedBox(height: 50),
         MyButton(
           title: AppStrings.profileButtonSave,
-          color: ColorManager.primary,
-          titleStyle: Theme.of(context).textTheme.titleLarge,
           minWidth: MediaQuery.of(context).size.width * 0.85,
           onPressed: (() {
             if (profileLocalData != null) {
@@ -176,15 +175,9 @@ class EditBasicData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      trailing: IconButton(
-        onPressed: () {},
-        icon: const Icon(Icons.keyboard_arrow_left, size: AppSize.s30),
-      ),
-      title: Text(
-        AppStrings.profileEditMainDataPageTitle,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
+    return AppListTile(
+      icon: Icons.edit_outlined,
+      title: AppStrings.profileEditMainDataPageTitle,
       onTap: () {
         // di.initProfile();
         context.read<ProfileBloc>().add(ProfileLoadRequested());

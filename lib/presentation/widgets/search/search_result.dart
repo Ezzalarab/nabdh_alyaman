@@ -18,6 +18,7 @@ import '../common/loading_widget.dart';
 import '../../pages/blood_request/distress_intro_page.dart';
 import '../forms/my_button.dart';
 import 'doner_card_body.dart';
+import '../common/app_list_tile.dart';
 
 class SearchResult extends StatefulWidget {
   const SearchResult({super.key});
@@ -217,7 +218,7 @@ class _SearchResultState extends State<SearchResult>
                                                       BuildContext ctx,
                                                       bool isExpanded,
                                                     ) {
-                                                      return ListTile(
+                                                      return AppListTile(
                                                         leading: Padding(
                                                           padding:
                                                               const EdgeInsets.all(
@@ -242,13 +243,15 @@ class _SearchResultState extends State<SearchResult>
                                                             ),
                                                           ),
                                                         ),
-                                                        title: DonerCardDetails(
-                                                          donerName: donor.name,
-                                                          donerCity: donor
-                                                              .neighborhood,
-                                                          donerPhone:
-                                                              donor.phone,
-                                                        ),
+                                                        titleWidget:
+                                                            DonerCardDetails(
+                                                              donerName:
+                                                                  donor.name,
+                                                              donerCity: donor
+                                                                  .neighborhood,
+                                                              donerPhone:
+                                                                  donor.phone,
+                                                            ),
                                                       );
                                                     },
                                                 body: DonerCardBody(
@@ -389,7 +392,6 @@ class _SearchResultState extends State<SearchResult>
                     if (state.bloodType != null && state.stateId != null)
                       MyButton(
                         title: 'حاول مرة أخرى',
-                        color: ColorManager.primary,
                         onPressed: () {
                           context.read<SearchBloc>().add(
                             SearchRequested(

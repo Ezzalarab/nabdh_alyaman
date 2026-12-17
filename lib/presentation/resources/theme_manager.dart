@@ -30,6 +30,7 @@ ThemeData getApplicationTheme() {
       secondary: ColorManager.secondary,
       onSecondary: ColorManager.white,
       surface: ColorManager.white,
+      error: ColorManager.error,
     ),
 
     // FAB: white icon on the brand red, never the Material tonal default.
@@ -99,6 +100,8 @@ ThemeData getApplicationTheme() {
         textStyle: _buttonTextStyle,
         foregroundColor: ColorManager.white,
         backgroundColor: ColorManager.primary,
+        disabledBackgroundColor: ColorManager.grey2,
+        disabledForegroundColor: ColorManager.white,
         minimumSize: const Size(64, 48),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.r10),

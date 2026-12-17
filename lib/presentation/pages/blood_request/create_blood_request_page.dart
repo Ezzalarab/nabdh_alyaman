@@ -167,10 +167,10 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       DropdownButtonFormField<String>(
-      borderRadius: kDropdownRadius,
-      elevation: 3,
-      menuMaxHeight: 320,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                        borderRadius: kDropdownRadius,
+                        elevation: 3,
+                        menuMaxHeight: 320,
+                        icon: const Icon(Icons.keyboard_arrow_down_rounded),
                         // ignore: deprecated_member_use
                         value: _bloodType,
                         decoration: const InputDecoration(
@@ -232,7 +232,6 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                       const SizedBox(height: 24),
                       MyButton(
                         title: 'إرسال طلب الاستغاثة',
-                        color: Theme.of(context).primaryColor,
                         onPressed: loading ? () {} : _submit,
                       ),
                     ],

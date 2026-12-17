@@ -20,7 +20,6 @@ class DialogResetPassWord {
                 Navigator.of(context).pop();
               },
               title: AppStrings.resetPasswordDialogOkButton,
-              titleStyle: Theme.of(context).textTheme.titleLarge,
             ),
           ),
         ],
