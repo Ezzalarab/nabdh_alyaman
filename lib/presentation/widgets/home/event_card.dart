@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/content/slide_image_resolver.dart';
+import '../../../domain/entities/event_card_data.dart';
 import '../../resources/color_manageer.dart';
 import '../../resources/values_manager.dart';
-import '../../../domain/entities/event_card_data.dart';
 import '../common/loading_widget.dart';
 
 class EventCard extends StatelessWidget {
@@ -15,124 +15,60 @@ class EventCard extends StatelessWidget {
 
   static const _resolver = SlideImageResolver();
 
+  /// The link of the card, or a WhatsApp chat with its phone.
+  Uri? get _target {
+    final link = eventData.link.trim();
+    if (link.isNotEmpty) return Uri.tryParse(link);
+    final phone = eventData.phone.replaceAll(RegExp(r'[^0-9]'), '');
+    return phone.isEmpty ? null : Uri.parse('https://wa.me/$phone');
+  }
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () async {
-        final link = eventData.link.trim();
-        final phone = eventData.phone.replaceAll(RegExp(r'[^0-9]'), '');
-        final url = link.isNotEmpty
-            ? Uri.tryParse(link)
-            : (phone.isNotEmpty ? Uri.parse('https://wa.me/$phone') : null);
-        if (url == null) return;
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-      },
-      child: Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        elevation: 7,
-        margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
+    final theme = Theme.of(context);
+    final target = _target;
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppPadding.p20,
+        vertical: AppPadding.p8,
+      ),
+      elevation: AppSize.s2,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.r14),
+      ),
+      child: InkWell(
+        onTap: target == null
+            ? null
+            : () => launchUrl(target, mode: LaunchMode.externalApplication),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
-                  child: _buildImage(),
-                ),
-                Positioned(
-                  width: MediaQuery.of(context).size.width,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 20,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0),
-                          Colors.black.withValues(alpha: .8),
-                        ],
-                        stops: const [0.3, 1],
-                      ),
-                    ),
-                    height: 230,
-                    alignment: Alignment.bottomRight,
-                  ),
-                ),
-                const Positioned(
-                  top: 7,
-                  left: 7,
-                  child: Text(
-                    'لمعرفة المزيد',
-                    style: TextStyle(color: ColorManager.white),
-                  ),
-                ),
-                Positioned(
-                  bottom: 20,
-                  right: 20,
-                  child: SizedBox(
-                    width: MediaQuery.of(context).size.width * 0.8,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: Text(
-                        eventData.title,
-                        style: const TextStyle(
-                          color: ColorManager.white,
-                          fontSize: AppSize.s30,
-                        ),
-                        overflow: TextOverflow.fade,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            if (eventData.image.isNotEmpty) _buildImage(),
             Padding(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(AppPadding.p14),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Text(
-                      eventData.desc,
-                      style: const TextStyle(fontSize: 18),
+                  Text(
+                    eventData.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      color: ColorManager.darkGrey,
+                      height: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 15),
-                  Row(
-                    children: [
-                      const Icon(Icons.access_time_outlined),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          eventData.date,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium!.copyWith(height: 1.4),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      const Icon(Icons.place_outlined),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          eventData.place,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium!.copyWith(height: 1.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                  if (eventData.desc.trim().isNotEmpty) ...[
+                    const SizedBox(height: AppSize.s6),
+                    Text(eventData.desc, style: theme.textTheme.bodyMedium),
+                  ],
+                  _detail(context, Icons.access_time_outlined, eventData.date),
+                  _detail(context, Icons.place_outlined, eventData.place),
+                  if (target != null) ...[
+                    const SizedBox(height: AppSize.s8),
+                    Text('لمعرفة المزيد', style: theme.textTheme.labelMedium),
+                  ],
                 ],
               ),
             ),
@@ -142,27 +78,50 @@ class EventCard extends StatelessWidget {
     );
   }
 
+  Widget _detail(BuildContext context, IconData icon, String text) {
+    if (text.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSize.s6),
+      child: Row(
+        children: [
+          Icon(icon, size: AppSize.s18, color: ColorManager.grey),
+          const SizedBox(width: AppSize.s8),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildImage() {
+    const height = AppSize.s200;
+    const missing = SizedBox(
+      height: height,
+      child: ColoredBox(
+        color: ColorManager.grey1,
+        child: Icon(Icons.image_not_supported_outlined),
+      ),
+    );
     final image = eventData.image;
-    if (image.isEmpty) {
-      return const SizedBox(height: 200, width: double.infinity);
-    }
     if (_resolver.isNetworkUrl(image)) {
+      // Kept on the phone after the first load, so it also shows offline.
       return CachedNetworkImage(
         imageUrl: image,
-        progressIndicatorBuilder: (context, url, progress) =>
-            const Center(child: LoadingWidget()),
-        height: 200,
-        width: double.infinity,
+        height: height,
         fit: BoxFit.contain,
+        progressIndicatorBuilder: (_, _, _) => const SizedBox(
+          height: height,
+          child: Center(child: LoadingWidget()),
+        ),
+        errorWidget: (_, _, _) => missing,
       );
     }
     return Image.asset(
       image,
-      height: 200,
-      width: double.infinity,
+      height: height,
       fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => const SizedBox(height: 200),
+      errorBuilder: (_, _, _) => missing,
     );
   }
 }

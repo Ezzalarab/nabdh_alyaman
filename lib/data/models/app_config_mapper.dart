@@ -3,7 +3,6 @@ import 'dart:convert';
 import '../../core/content/slide_image_resolver.dart';
 import '../../core/files/file_url_resolver.dart';
 import '../../core/urls.dart';
-import '../../presentation/resources/assets_manager.dart';
 import '../../domain/entities/app_update_policy.dart';
 import '../../domain/entities/event_card_data.dart';
 import '../../domain/entities/global_app_data.dart';
@@ -13,11 +12,11 @@ class AppConfigMapper {
   AppConfigMapper({
     SlideImageResolver? slideResolver,
     FileUrlResolver? fileUrlResolver,
-  }) : _slideResolver = slideResolver ?? const SlideImageResolver(),
-       _fileUrlResolver = fileUrlResolver ?? const FileUrlResolver();
+  }) : _slideResolver =
+           slideResolver ??
+           SlideImageResolver(fileUrlResolver: fileUrlResolver);
 
   final SlideImageResolver _slideResolver;
-  final FileUrlResolver _fileUrlResolver;
 
   GlobalAppData toGlobalAppData(Map<String, dynamic> raw) {
     final map = Map<String, dynamic>.from(raw);
@@ -152,17 +151,10 @@ class AppConfigMapper {
         .whereType<Map>()
         .map((e) {
           final map = Map<String, dynamic>.from(e);
-          var image = map[EventsCardDataFields.image]?.toString() ?? '';
-          final fileUrl = _fileUrlResolver.resolve(image);
-          if (fileUrl != null) {
-            image = fileUrl;
-          } else if (image.isNotEmpty &&
-              !image.startsWith('http') &&
-              !image.startsWith('assets/')) {
-            image =
-                SlideImageResolver.knownAssets[image] ??
-                '${ImageAssets.imagePath}/$image';
-          }
+          // Same rules as the slides: a link stays as it is, a number is an
+          // uploaded file, anything else is a bundled image.
+          final raw = map[EventsCardDataFields.image]?.toString().trim() ?? '';
+          final image = raw.isEmpty ? '' : _slideResolver.resolve(raw);
           return EventCardData(
             id: map[EventsCardDataFields.id]?.toString() ?? '',
             title: map[EventsCardDataFields.title]?.toString() ?? '',

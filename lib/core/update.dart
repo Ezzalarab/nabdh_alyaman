@@ -6,11 +6,19 @@ import 'urls.dart';
 
 /// Shows force-update UI from [AppUpdatePolicy] (app-config), not Firestore.
 class AppUpdateDialog {
+  bool _open = false;
+  String? _offeredVersion;
+
   Future<void> showIfNeeded(
     BuildContext context,
     AppUpdatePolicy policy,
   ) async {
-    if (!policy.shouldPrompt || !context.mounted) return;
+    if (!policy.shouldPrompt || !context.mounted || _open) return;
+    // The config is fetched again on every return to the app: an optional
+    // update that was already offered is not offered again.
+    if (!policy.isBlocking && _offeredVersion == policy.targetVersion) return;
+    _offeredVersion = policy.targetVersion;
+    _open = true;
     await showDialog<void>(
       context: context,
       barrierDismissible: policy.isBlocking ? false : true,
@@ -33,6 +41,7 @@ class AppUpdateDialog {
         ),
       ),
     );
+    _open = false;
   }
 
   Future<void> _launchStore(String link) async {
