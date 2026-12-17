@@ -22,6 +22,14 @@ class PreferencesLocalDataSourceImpl implements PreferencesLocalDataSource {
   }
 
   @override
+  Future<String?> getString(String key) async => _prefs.getString(key);
+
+  @override
+  Future<void> setString(String key, String value) async {
+    await _prefs.setString(key, value);
+  }
+
+  @override
   Future<bool> isFlagSet(String key) async => _prefs.getBool(key) ?? false;
 
   @override

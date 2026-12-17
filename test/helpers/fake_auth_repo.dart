@@ -159,6 +159,13 @@ class FakeAuthRepo implements AuthRepo {
       const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> registerGuestDeviceIfPossible() async =>
+      const Right(unit);
+
+  @override
+  Future<void> guestAreaChosen(int locationId) async {}
+
+  @override
   Future<bool> hasPersistedSession() async => persistedSession != null;
 
   @override

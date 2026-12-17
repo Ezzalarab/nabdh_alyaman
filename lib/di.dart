@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -132,8 +133,12 @@ Future<void> initApp() async {
   gi.registerLazySingleton<FcmService>(() => FcmService(authRepo: gi()));
 
   gi.registerLazySingleton<AuthRepo>(
-    () =>
-        AuthRepositoryImpl(networkInfo: gi(), remote: gi(), sessionLocal: gi()),
+    () => AuthRepositoryImpl(
+      networkInfo: gi(),
+      remote: gi(),
+      sessionLocal: gi(),
+      prefs: gi(),
+    ),
   );
 
   gi.registerFactory(() => ClaimBloc(authRepo: gi()));
@@ -152,7 +157,11 @@ Future<void> initApp() async {
   gi.registerLazySingleton(() => SearchCentersUC(searchRepository: gi()));
   gi.registerLazySingleton(() => ReportDonorUC(searchRepository: gi()));
   gi.registerLazySingleton(
-    () => SearchBloc(searchDonorsUC: gi(), searchCentersUC: gi()),
+    () => SearchBloc(
+      searchDonorsUC: gi(),
+      searchCentersUC: gi(),
+      onAreaChosen: (id) => unawaited(gi<AuthRepo>().guestAreaChosen(id)),
+    ),
   );
 
   gi.registerLazySingleton<ProfileRepository>(

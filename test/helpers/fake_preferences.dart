@@ -1,6 +1,15 @@
 import 'package:nabdh_alyaman/data/datasources/local/preferences_local_datasource.dart';
 
 class FakePreferences implements PreferencesLocalDataSource {
+  final Map<String, String> strings = {};
+
+  @override
+  Future<String?> getString(String key) async => strings[key];
+
+  @override
+  Future<void> setString(String key, String value) async =>
+      strings[key] = value;
+
   final Map<String, bool> _emailDismissed = {};
   final Set<String> flags = {};
 

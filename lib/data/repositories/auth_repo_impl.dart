@@ -1,9 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/error/failures.dart';
 import '../../core/network/network_info.dart';
+import '../../data/datasources/local/preferences_local_datasource.dart';
 import '../../data/datasources/local/session_local_datasource.dart';
 import '../../data/datasources/remote/auth_remote_datasource.dart';
 import '../../data/models/auth_tokens_result.dart';
@@ -18,13 +20,16 @@ class AuthRepositoryImpl implements AuthRepo {
     required NetworkInfo networkInfo,
     required AuthRemoteDataSource remote,
     required SessionLocalDataSource sessionLocal,
+    required PreferencesLocalDataSource prefs,
   }) : _networkInfo = networkInfo,
        _remote = remote,
-       _sessionLocal = sessionLocal;
+       _sessionLocal = sessionLocal,
+       _prefs = prefs;
 
   final NetworkInfo _networkInfo;
   final AuthRemoteDataSource _remote;
   final SessionLocalDataSource _sessionLocal;
+  final PreferencesLocalDataSource _prefs;
 
   Future<Either<Failure, T>> _online<T>(Future<T> Function() run) async {
     if (!(await _networkInfo.isConnected)) return Left(OffLineFailure());
@@ -251,23 +256,87 @@ class AuthRepositoryImpl implements AuthRepo {
     });
   }
 
+  static const _areaKey = 'guest_location_id';
+  static const _sentKey = 'guest_device_sent';
+
+  Future<({String token, String platform})?> _pushIdentity() async {
+    final token = await FirebaseMessaging.instance.getToken();
+    if (token == null || token.isEmpty) return null;
+    final platform = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => 'ios',
+      TargetPlatform.android => 'android',
+      TargetPlatform.linux ||
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.fuchsia => kIsWeb ? 'web' : 'android',
+    };
+    return (token: token, platform: platform);
+  }
+
+  Future<String?> _appVersion() async {
+    try {
+      final v = (await PackageInfo.fromPlatform()).version;
+      return v.length > 32 ? v.substring(0, 32) : v;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<int?> _chosenArea() async =>
+      int.tryParse(await _prefs.getString(_areaKey) ?? '');
+
   @override
   Future<Either<Failure, Unit>> registerDeviceIfPossible() async {
     if (!(await _networkInfo.isConnected)) return const Right(unit);
     try {
-      final token = await FirebaseMessaging.instance.getToken();
-      if (token == null || token.isEmpty) return const Right(unit);
-      final platform = switch (defaultTargetPlatform) {
-        TargetPlatform.iOS => 'ios',
-        TargetPlatform.android => 'android',
-        TargetPlatform.linux ||
-        TargetPlatform.macOS ||
-        TargetPlatform.windows ||
-        TargetPlatform.fuchsia => kIsWeb ? 'web' : 'android',
-      };
-      await _remote.registerDevice(token: token, platform: platform);
+      final id = await _pushIdentity();
+      if (id == null) return const Right(unit);
+      await _remote.registerDevice(
+        token: id.token,
+        platform: id.platform,
+        appVersion: await _appVersion(),
+        locale: 'ar',
+        locationId: await _chosenArea(),
+      );
     } catch (_) {}
     return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> registerGuestDeviceIfPossible() async {
+    try {
+      // A signed-in user is registered with the account.
+      if (await hasPersistedSession()) return const Right(unit);
+      if (!(await _networkInfo.isConnected)) return const Right(unit);
+      final id = await _pushIdentity();
+      if (id == null) return const Right(unit);
+      final version = await _appVersion();
+      final area = await _chosenArea();
+      final fingerprint = '${id.token}|$version|$area';
+      if (await _prefs.getString(_sentKey) == fingerprint) {
+        return const Right(unit);
+      }
+      await _remote.registerGuestDevice(
+        token: id.token,
+        platform: id.platform,
+        appVersion: version,
+        locale: 'ar',
+        locationId: area,
+      );
+      // Remembered even on failure: the app retries at its next start, and
+      // the server limits repeats per device.
+      await _prefs.setString(_sentKey, fingerprint);
+    } catch (_) {}
+    return const Right(unit);
+  }
+
+  @override
+  Future<void> guestAreaChosen(int locationId) async {
+    try {
+      if (await _chosenArea() == locationId) return;
+      await _prefs.setString(_areaKey, '$locationId');
+      await registerGuestDeviceIfPossible();
+    } catch (_) {}
   }
 
   @override
