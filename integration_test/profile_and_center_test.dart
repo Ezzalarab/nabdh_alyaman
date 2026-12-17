@@ -127,6 +127,7 @@ void main() {
         await home();
         nav.pushNamed(SettingPage.routeName);
         await settle(4000);
+        // ignore: use_build_context_synchronously
         final bloc = nav.context.read<ProfileBloc>();
         // The system picker cannot be driven; hand the bloc a file as it does.
         bloc.add(ProfileImageUploadRequested(await testPhoto()));
@@ -146,6 +147,7 @@ void main() {
         await home();
         nav.pushNamed(SearchPage.routeName);
         await settle(2000);
+        // ignore: use_build_context_synchronously
         nav.context.read<SearchBloc>().add(
           SearchRequested(
             bloodType: 'AB+',
@@ -156,8 +158,9 @@ void main() {
         await settle(5000);
         await tap(find.byTooltip('الخريطة'));
         // A first-visit tip comes up before the map.
-        if (find.text('فهمت').evaluate().isNotEmpty)
+        if (find.text('فهمت').evaluate().isNotEmpty) {
           await tap(find.text('فهمت'));
+        }
         await waitFor(find.text('الخريطة'));
         await settle(8000);
       });
