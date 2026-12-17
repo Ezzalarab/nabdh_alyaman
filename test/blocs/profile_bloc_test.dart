@@ -35,10 +35,23 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, Donor>> getDataToProfilePage() async => Right(donor);
 
+  Failure? settingsFailure;
+  final settingsSent = <Map<String, Object?>>[];
+
   @override
-  Future<Either<Failure, Unit>> sendDataProfileSectionOne({
-    required ProfileLocalData profileLocalData,
-  }) async => const Right(unit);
+  Future<Either<Failure, Donor>> updateSettings(
+    Map<String, Object?> changes,
+  ) async {
+    settingsSent.add(changes);
+    if (settingsFailure != null) return Left(settingsFailure!);
+    if (changes['isShown'] != null) {
+      donor.isShown = changes['isShown'] == true ? '1' : '0';
+    }
+    if (changes['isPhoneShown'] != null) {
+      donor.isShownPhone = changes['isPhoneShown'] == true ? '1' : '0';
+    }
+    return Right(donor);
+  }
 
   @override
   Future<Either<Failure, Unit>> sendBasicDataProfileSectionOne({
@@ -108,6 +121,44 @@ void main() {
       expect(repo.lastBasicPatch?.districtId, 1001);
       expect(bloc.state, isA<ProfileGetData>());
     },
+  );
+
+  blocTest<ProfileBloc, ProfileState>(
+    'ProfileBasicDataUpdateSubmitted sends the birth date',
+    build: () => ProfileBloc(profileUseCase: useCase),
+    act: (bloc) => bloc.add(
+      ProfileBasicDataUpdateSubmitted(
+        ProfileLocalData(
+          name: 'أحمد',
+          bloodType: 'A+',
+          stateId: 100,
+          districtId: 1001,
+          date: '1990-05-01',
+        ),
+      ),
+    ),
+    verify: (bloc) => expect(repo.lastBasicPatch?.date, '1990-05-01'),
+  );
+
+  blocTest<ProfileBloc, ProfileState>(
+    'a switch is saved at once, without the full-page loading state',
+    build: () => ProfileBloc(profileUseCase: useCase),
+    act: (bloc) => bloc.add(ProfileSettingsChanged({'isPhoneShown': false})),
+    expect: () => [isA<ProfileGetData>()],
+    verify: (_) {
+      expect(repo.settingsSent, [
+        {'isPhoneShown': false},
+      ]);
+      expect(repo.donor.isShownPhone, '0');
+    },
+  );
+
+  blocTest<ProfileBloc, ProfileState>(
+    'a failed switch save reports the failure',
+    build: () => ProfileBloc(profileUseCase: useCase),
+    setUp: () => repo.settingsFailure = OffLineFailure(),
+    act: (bloc) => bloc.add(ProfileSettingsChanged({'isShown': false})),
+    expect: () => [isA<ProfileFailure>()],
   );
 
   blocTest<ProfileBloc, ProfileState>(

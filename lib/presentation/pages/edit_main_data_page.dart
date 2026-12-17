@@ -34,6 +34,20 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
   /// build reset the user's choices (blood type, state, district).
   ProfileLocalData? profileLocalData;
 
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    var initial = DateTime.tryParse(profileLocalData!.date ?? '') ?? now;
+    if (initial.isAfter(now)) initial = now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => profileLocalData!.date = Utils.formatOnlyDate(picked));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -75,6 +89,7 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
             profileLocalData = ProfileLocalData(
               name: donor.name,
               bloodType: donor.bloodType,
+              date: donor.brithDate,
               stateId: ProfileLocalData.parseId(donor.state),
               districtId: ProfileLocalData.parseId(donor.district),
               locationId: ProfileLocalData.parseId(donor.neighborhood),
@@ -189,6 +204,29 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: AppSize.s14),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppPadding.p10,
+                      vertical: AppPadding.p10,
+                    ),
+                    child: Text(
+                      AppStrings.profileDataBrithday,
+                      style: TextStyle(color: ColorManager.black),
+                    ),
+                  ),
+                  MyTextFormField(
+                    key: ValueKey(profileLocalData!.date),
+                    hint: AppStrings.profileDataBrithday,
+                    initialValue: profileLocalData!.date,
+                    suffixIcon: true,
+                    icon: const Icon(
+                      Icons.calendar_month,
+                      color: ColorManager.grey,
+                    ),
+                    readOnly: true,
+                    onTap: _pickBirthDate,
                   ),
                   const SizedBox(height: AppSize.s30),
                   MyButton(

@@ -55,9 +55,9 @@ class ProfileReopsitoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> sendDataProfileSectionOne({
-    required ProfileLocalData profileLocalData,
-  }) async {
+  Future<Either<Failure, Donor>> updateSettings(
+    Map<String, Object?> changes,
+  ) async {
     if (!await networkInfo.isConnected) {
       return Left(OffLineFailure());
     }
@@ -65,16 +65,9 @@ class ProfileReopsitoryImpl implements ProfileRepository {
       return Left(DoesnotSaveData());
     }
     try {
-      await donorRemote.patchMe({
-        'isShown': profileLocalData.isShown == '1',
-        'isGpsOn': profileLocalData.isGpsOn == '1',
-        if (profileLocalData.isShownPhone != null)
-          'isPhoneShown': profileLocalData.isShownPhone == '1',
-        if (profileLocalData.date != null &&
-            profileLocalData.date!.trim().isNotEmpty)
-          'birthDate': profileLocalData.date!.trim(),
-      });
-      return const Right(unit);
+      final dto = await donorRemote.patchMe(Map<String, dynamic>.of(changes));
+      donors = dto.toDonor();
+      return Right(donors!);
     } on Failure catch (f) {
       return Left(f);
     } catch (_) {
@@ -110,6 +103,10 @@ class ProfileReopsitoryImpl implements ProfileRepository {
       }
       if (profileLocalData.locationId != null) {
         body['locationId'] = profileLocalData.locationId;
+      }
+      if (profileLocalData.date != null &&
+          profileLocalData.date!.trim().isNotEmpty) {
+        body['birthDate'] = profileLocalData.date!.trim();
       }
       if (body.isEmpty) {
         return Left(ValidationFailure(message: 'لا توجد بيانات للتحديث'));

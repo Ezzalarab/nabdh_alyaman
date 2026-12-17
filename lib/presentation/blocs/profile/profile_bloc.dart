@@ -16,7 +16,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     : _profileUseCase = profileUseCase,
       super(ProfileInitial()) {
     on<ProfileLoadRequested>(_onLoad);
-    on<ProfileSectionOneUpdateSubmitted>(_onSectionOne);
+    on<ProfileSettingsChanged>(_onSettings);
     on<ProfileBasicDataUpdateSubmitted>(_onBasicData);
     on<ProfileImageUploadRequested>(_onImageUpload);
     on<ProfileResetRequested>(_onReset);
@@ -46,24 +46,18 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     );
   }
 
-  Future<void> _onSectionOne(
-    ProfileSectionOneUpdateSubmitted event,
+  /// A switch was flipped: saved at once, without covering the page. The
+  /// page keeps the old value on failure.
+  Future<void> _onSettings(
+    ProfileSettingsChanged event,
     Emitter<ProfileState> emit,
   ) async {
     final session = _session;
-    emit(ProfileLoading());
-    final result = await _profileUseCase.callsendDataSectionOne(
-      profileLocalData: event.data,
-    );
+    final result = await _profileUseCase.updateSettings(event.changes);
     if (session != _session) return;
-    await result.fold(
-      (failure) async {
-        emit(ProfileFailure(error: getFailureMessage(failure)));
-      },
-      (_) async {
-        emit(ProfileSuccess());
-        add(ProfileLoadRequested());
-      },
+    result.fold(
+      (failure) => emit(ProfileFailure(error: getFailureMessage(failure))),
+      (donor) => emit(ProfileGetData(donors: donor)),
     );
   }
 

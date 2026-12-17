@@ -21,7 +21,6 @@ import '../widgets/setting/email_verification_section.dart';
 import '../widgets/setting/profile_body.dart';
 import '../widgets/setting/select_photo_options_screen.dart';
 import 'delete_account_page.dart';
-import 'notification_settings_page.dart';
 import '../widgets/common/app_list_tile.dart';
 
 class SettingPage extends StatefulWidget {
@@ -140,7 +139,7 @@ class _SettingPageState extends State<SettingPage> {
                   const SizedBox(height: AppSize.s10),
                   if (donor != null) ...[
                     EmailVerificationSection(donor: donor),
-                    ProfileBody(key: ObjectKey(donor), donor: donor),
+                    ProfileBody(donor: donor),
                   ] else if (state is ProfileFailure)
                     ErrorRetryView(
                       message: state.error,
@@ -153,16 +152,6 @@ class _SettingPageState extends State<SettingPage> {
                   AppListSection(
                     title: 'الحساب',
                     children: [
-                      AppListTile(
-                        icon: Icons.notifications_outlined,
-                        title: 'الإشعارات',
-                        onTap: () => Navigator.push<void>(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const NotificationSettingsPage(),
-                          ),
-                        ),
-                      ),
                       AppListTile(
                         icon: Icons.person_remove_outlined,
                         title: 'حذف الحساب',

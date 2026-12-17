@@ -116,9 +116,11 @@ void main() {
         await home();
         nav.pushNamed(SettingPage.routeName);
         await settle(4000);
+        // Saved the moment it is flipped: there is no save button.
+        expect(find.text('حفظ'), findsNothing);
         await tap(find.byType(Switch).first);
-        await tap(find.text('حفظ'));
-        await waitFor(find.textContaining('بنجاح'));
+        await settle(2500);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
       });
 
       await step('profile photo upload', () async {
