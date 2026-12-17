@@ -22,30 +22,28 @@ void main() {
   test('preferences are read from the API shape', () {
     final p = NotificationPreferences.fromJson({
       'sosEnabled': false,
-      'sosMinUrgency': 'HIGH',
-      'sosRadiusKm': 25,
-      'quietStart': '22:00',
       'sosSnoozedUntil': '2026-12-20T10:00:00.000Z',
       'suggestReduce': true,
     });
     expect(p.sosEnabled, isFalse);
     expect(p.systemEnabled, isTrue);
-    expect(p.sosRadiusKm, 25);
-    expect(p.quietStart, '22:00');
     expect(p.sosSnoozedUntil, isNotNull);
     expect(p.suggestReduce, isTrue);
   });
 
-  test('the unread number keeps its value offline and resets on sign-out', () async {
-    final cubit = UnreadCountCubit(useCase: useCase);
-    repo.unread = 4;
-    await cubit.refresh();
-    repo.failure = OffLineFailure();
-    await cubit.refresh();
-    expect(cubit.state, 4);
-    cubit.reset();
-    expect(cubit.state, 0);
-  });
+  test(
+    'the unread number keeps its value offline and resets on sign-out',
+    () async {
+      final cubit = UnreadCountCubit(useCase: useCase);
+      repo.unread = 4;
+      await cubit.refresh();
+      repo.failure = OffLineFailure();
+      await cubit.refresh();
+      expect(cubit.state, 4);
+      cubit.reset();
+      expect(cubit.state, 0);
+    },
+  );
 
   Future<NotificationSettingsCubit> pumpView(WidgetTester tester) async {
     final cubit = NotificationSettingsCubit(useCase: useCase)..load();
@@ -65,16 +63,31 @@ void main() {
     return cubit;
   }
 
+  testWidgets('mute comes first; there are no retired options', (tester) async {
+    await pumpView(tester);
+
+    expect(find.text('كتم طلبات الاستغاثة مؤقتاً'), findsOneWidget);
+    expect(find.text('يوم'), findsOneWidget);
+    expect(find.text('أسبوع'), findsOneWidget);
+    expect(find.text('شهر'), findsOneWidget);
+    for (final gone in ['العاجل فقط', 'ساعات الهدوء', 'المسافة القصوى']) {
+      expect(find.text(gone), findsNothing);
+    }
+    expect(
+      tester.getTopLeft(find.text('كتم طلبات الاستغاثة مؤقتاً')).dy,
+      lessThan(tester.getTopLeft(find.text('طلبات الاستغاثة')).dy),
+    );
+  });
+
   testWidgets('each control sends only what it changes', (tester) async {
     await pumpView(tester);
-    await tester.tap(find.text('العاجل فقط'));
+    await tester.tap(find.text('شهر'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('24 ساعة'), 200);
-    await tester.tap(find.text('24 ساعة'));
+    await tester.tap(find.text('إشعارات التطبيق'));
     await tester.pumpAndSettle();
     expect(repo.updates, [
-      {'sosMinUrgency': 'HIGH'},
-      {'sosSnoozeHours': 24},
+      {'sosSnoozeHours': 720},
+      {'systemEnabled': false},
     ]);
   });
 

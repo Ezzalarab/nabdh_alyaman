@@ -36,7 +36,10 @@ class _PushPermissionGateState extends State<PushPermissionGate> {
     if (!di.gi.isRegistered<FcmService>()) return;
     final prefs = di.gi<PreferencesLocalDataSource>();
     final fcm = di.gi<FcmService>();
-    if (await prefs.isFlagSet(StorageKeys.pushExplained)) return;
+    if (await prefs.isFlagSet(StorageKeys.pushExplained) ||
+        await prefs.isFlagSet(StorageKeys.pushRequested)) {
+      return;
+    }
     if (!await fcm.needsPermission() || !mounted) return;
     await prefs.setFlag(StorageKeys.pushExplained);
     if (!mounted) return;
@@ -60,7 +63,10 @@ class _PushPermissionGateState extends State<PushPermissionGate> {
         ],
       ),
     );
-    if (allow == true) await fcm.requestPermission();
+    if (allow == true) {
+      await prefs.setFlag(StorageKeys.pushRequested);
+      await fcm.requestPermission();
+    }
   }
 
   @override
