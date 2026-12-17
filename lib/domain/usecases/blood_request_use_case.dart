@@ -26,6 +26,9 @@ class BloodRequestUseCase {
     limit: limit,
   );
 
+  Future<Either<Failure, List<BloodRequest>>> loadMine() =>
+      _repository.loadMine();
+
   Future<Either<Failure, BloodRequest>> loadDetail(String id) =>
       _repository.loadDetail(id);
 

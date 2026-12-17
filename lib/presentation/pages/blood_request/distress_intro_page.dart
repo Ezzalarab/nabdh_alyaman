@@ -1,21 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_state.dart';
 import '../../resources/color_manageer.dart';
+import '../../../di.dart' as di;
+import '../../../domain/usecases/blood_request_use_case.dart';
 import '../sign_in_page.dart';
+import 'my_distress_requests_page.dart';
 import 'create_blood_request_page.dart';
+
+const _introSeenKey = 'distress_intro_seen_v1';
 
 /// Explains what a distress call is, asks for sign-in when needed, then opens
 /// the create form. Use this instead of pushing the form directly.
 Future<void> startDistressFlow(BuildContext context) async {
-  final proceed = await Navigator.push<bool>(
-    context,
-    MaterialPageRoute<bool>(builder: (_) => const DistressIntroPage()),
-  );
-  if (proceed != true || !context.mounted) return;
+  // A signed-in user who already has requests sees them first: only one can
+  // be open at a time, and this is where they are cancelled or completed.
+  if (context.read<AuthBloc>().state is AuthAuthenticated) {
+    final mine = await di.gi<BloodRequestUseCase>().loadMine();
+    if (!context.mounted) return;
+    final hasRequests = mine.fold((_) => false, (list) => list.isNotEmpty);
+    if (hasRequests) {
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const MyDistressRequestsPage()),
+      );
+      return;
+    }
+  }
+  await startNewDistressRequest(context);
+}
+
+/// The intro (once), sign-in when needed, then the create form.
+Future<void> startNewDistressRequest(BuildContext context) async {
+  // The explanation is shown once; after that the flow goes straight on.
+  final prefs = await SharedPreferences.getInstance();
+  if (!context.mounted) return;
+  if (!(prefs.getBool(_introSeenKey) ?? false)) {
+    final proceed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(builder: (_) => const DistressIntroPage()),
+    );
+    if (proceed != true || !context.mounted) return;
+    await prefs.setBool(_introSeenKey, true);
+    if (!context.mounted) return;
+  }
 
   if (context.read<AuthBloc>().state is! AuthAuthenticated) {
     await Navigator.push<void>(

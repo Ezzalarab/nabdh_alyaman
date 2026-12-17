@@ -76,9 +76,9 @@ class _SearchPageState extends State<SearchPage> {
       context,
       MaterialPageRoute<void>(
         builder: (_) => SearchMapPage(
-          stateDonors: state.stateDonors,
+          donors: state.donors,
+          nearby: state.nearby,
           selectedBloodType: state.bloodType,
-          stateId: state.stateId,
         ),
       ),
     );

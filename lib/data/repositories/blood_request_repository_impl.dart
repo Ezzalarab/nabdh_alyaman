@@ -30,6 +30,18 @@ class BloodRequestRepositoryImpl implements BloodRequestRepository {
   }
 
   @override
+  Future<Either<Failure, List<BloodRequest>>> loadMine() async {
+    if (!await networkInfo.isConnected) return Left(OffLineFailure());
+    try {
+      return Right(await remote.fetchMine());
+    } on Failure catch (f) {
+      return Left(f);
+    } catch (_) {
+      return Left(EmptyCacheFailure());
+    }
+  }
+
+  @override
   Future<Either<Failure, BloodRequestPageResult>> loadList({
     String? bloodType,
     int? stateId,

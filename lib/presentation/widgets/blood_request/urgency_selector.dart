@@ -14,7 +14,7 @@ String urgencyLabel(String value) {
   }
 }
 
-/// The two kinds of request. Nothing is chosen until the user picks one.
+/// The two kinds of request. Replacement is the default and comes first.
 class UrgencySelector extends StatelessWidget {
   const UrgencySelector({
     super.key,
@@ -28,8 +28,8 @@ class UrgencySelector extends StatelessWidget {
   final String? errorText;
 
   static const _options = [
-    ('CRITICAL', 'عاجل', 'المريض يحتاج الدم الآن'),
     ('NORMAL', 'تعويض', 'المريض أُسعف من رصيد المركز، ونحتاج تعويضه'),
+    ('CRITICAL', 'عاجل', 'المريض يحتاج الدم الآن'),
   ];
 
   @override

@@ -17,6 +17,8 @@ class ApiEndpoints {
   static const authProfileEmail = '/auth/profile/email';
   static const authEmailSendVerification = '/auth/email/send-verification';
   static const authEmailVerify = '/auth/email/verify';
+  static const authPhoneChangeRequest = '/auth/phone/change/request';
+  static const authPhoneChangeConfirm = '/auth/phone/change/confirm';
   static const authIdentify = '/auth/claim/identify';
   static const authClaimStart = '/auth/claim/start';
   static const authClaimVerify = '/auth/claim/verify';

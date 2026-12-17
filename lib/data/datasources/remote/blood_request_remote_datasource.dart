@@ -17,6 +17,7 @@ abstract class BloodRequestRemoteDataSource {
     int? limit,
   });
 
+  Future<List<BloodRequest>> fetchMine();
   Future<BloodRequest> fetchById(String id);
 
   Future<BloodRequest> updateStatus({
@@ -107,6 +108,22 @@ class BloodRequestRemoteDataSourceImpl implements BloodRequestRemoteDataSource {
         items: items,
         nextCursor: bloodRequestNextCursor(data),
       );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<List<BloodRequest>> fetchMine() async {
+    try {
+      final res = await _api.get<dynamic>(
+        ApiEndpoints.bloodRequestsMy,
+        queryParameters: {'limit': 50},
+      );
+      if (res.statusCode != 200) throw WrongDataFailure();
+      return extractBloodRequestItems(
+        res.data,
+      ).map(bloodRequestFromApiJson).toList();
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

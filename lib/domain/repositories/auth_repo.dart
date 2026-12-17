@@ -39,6 +39,15 @@ abstract class AuthRepo {
 
   Future<Either<Failure, Unit>> sendEmailVerification();
 
+  /// Sends a code to the account's verified email to confirm a new phone.
+  Future<Either<Failure, Unit>> requestPhoneChange(String phone);
+
+  /// Confirms the code; returns the phone as the server stored it.
+  Future<Either<Failure, String>> confirmPhoneChange({
+    required String phone,
+    required String code,
+  });
+
   Future<Either<Failure, AuthenticatedSession>> verifyEmail({
     required String code,
   });

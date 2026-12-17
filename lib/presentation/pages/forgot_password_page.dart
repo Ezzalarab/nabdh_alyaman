@@ -69,10 +69,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     // Arabic keyboards type ٧٧٧…; the server and the checks expect 0-9.
     final str = toAsciiDigits(value?.trim() ?? '');
     if (str.isEmpty) return AppStrings.signInEmailValidatorError;
-    final isPhone =
-        str.isValidPhone ||
-        str.isValidPhoneWithKeyCode ||
-        str.startsWith('+967');
+    final isPhone = str.isValidPhone;
     if (EmailValidator.validate(str) || isPhone) return null;
     return AppStrings.signInEmailValidatorError;
   }

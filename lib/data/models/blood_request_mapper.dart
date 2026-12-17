@@ -21,6 +21,9 @@ BloodRequest bloodRequestFromApiJson(Map<String, dynamic> json) {
         json['userId']?.toString() ??
         json['ownerId']?.toString() ??
         json['createdBy']?.toString(),
+    notifiedCount: json['notifiedCount'] == null
+        ? null
+        : _readInt(json['notifiedCount']),
   );
 }
 

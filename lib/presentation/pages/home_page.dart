@@ -109,8 +109,8 @@ class _HomePageState extends State<HomePage> {
               IconButton(
                 onPressed: () async {
                   const appUrl = Urls.googleStoreAppLink;
-                  const message =
-                      'مع تطبيق «نبض اليمن» قد تكون سببًا في إنقاذ حياة\n\n$appUrl';
+                  final text = context.read<AppConfigBloc>().data.shareMessage;
+                  final message = '$text\n\n$appUrl';
                   await SharePlus.instance.share(ShareParams(text: message));
                 },
                 icon: const Icon(Icons.share),

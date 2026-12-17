@@ -8,6 +8,16 @@ import 'package:nabdh_alyaman/domain/entities/donor_registration_params.dart';
 import 'package:nabdh_alyaman/domain/repositories/auth_repo.dart';
 
 class FakeAuthRepo implements AuthRepo {
+  @override
+  Future<Either<Failure, Unit>> requestPhoneChange(String phone) async =>
+      const Right(unit);
+
+  @override
+  Future<Either<Failure, String>> confirmPhoneChange({
+    required String phone,
+    required String code,
+  }) async => Right(phone);
+
   AuthenticatedSession? persistedSession;
   Either<Failure, AuthenticatedSession>? loginResult;
   Either<Failure, AuthenticatedSession>? registerResult;

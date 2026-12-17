@@ -199,6 +199,22 @@ class AuthRepositoryImpl implements AuthRepo {
   }
 
   @override
+  Future<Either<Failure, Unit>> requestPhoneChange(String phone) {
+    return _online(() async {
+      await _remote.requestPhoneChange(phone);
+      return unit;
+    });
+  }
+
+  @override
+  Future<Either<Failure, String>> confirmPhoneChange({
+    required String phone,
+    required String code,
+  }) {
+    return _online(() => _remote.confirmPhoneChange(phone: phone, code: code));
+  }
+
+  @override
   Future<Either<Failure, AuthenticatedSession>> verifyEmail({
     required String code,
   }) async {
