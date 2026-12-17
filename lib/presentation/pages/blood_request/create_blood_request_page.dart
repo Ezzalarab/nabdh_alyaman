@@ -4,6 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../../core/locations/locations_loader.dart';
+import '../../../core/locations/state_centers.dart';
+import '../../../di.dart' as di;
+import '../../../domain/usecases/profile_use_case.dart';
+import '../../widgets/maps/location_map_preview.dart';
+import '../../widgets/setting/profile_body.dart' show ProfileLocalData;
+import 'location_picker_page.dart';
 
 import '../../../core/notifications/visible_screen.dart';
 import '../../../domain/entities/blood_request.dart';
@@ -51,11 +60,22 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
   double? _lat;
   double? _lon;
   bool _locating = false;
+  bool _phoneHiddenInProfile = false;
+  String _placeName = '';
+  StateCenters? _centers;
+  Key _pickerKey = UniqueKey();
 
   @override
   void initState() {
     super.initState();
     VisibleScreen.enterCreate();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadProfile();
+      _autoLocate();
+    });
+    StateCenters.load().then((c) {
+      if (mounted) setState(() => _centers = c);
+    });
   }
 
   @override
@@ -66,16 +86,88 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
     super.dispose();
   }
 
-  Future<void> _captureLocation() async {
+  /// Fills the governorate and district from the donor's profile, and starts
+  /// the phone switch off when the donor hid the number there.
+  Future<void> _loadProfile() async {
+    if (!di.gi.isRegistered<ProfileUseCase>()) return;
+    final result = await di.gi<ProfileUseCase>().call();
+    if (!mounted) return;
+    result.fold((_) {}, (donor) {
+      setState(() {
+        if (_stateId == null && _districtId == null) {
+          _stateId = ProfileLocalData.parseId(donor.state);
+          _districtId = ProfileLocalData.parseId(donor.district);
+          // Rebuilds the pickers with the profile's values.
+          _pickerKey = UniqueKey();
+        }
+        if (donor.isShownPhone == '0') {
+          _phoneHiddenInProfile = true;
+          _sharePhone = false;
+        }
+      });
+      _refreshPlaceName();
+    });
+  }
+
+  /// "District, Governorate" for the card, from the cached locations.
+  Future<void> _refreshPlaceName() async {
+    final stateId = _stateId;
+    if (stateId == null) {
+      if (_placeName.isNotEmpty) setState(() => _placeName = '');
+      return;
+    }
+    final loader = di.gi<LocationsLoader>();
+    try {
+      final states = await loader.loadStates();
+      final districts = await loader.loadDistricts(stateId);
+      final state = states.where((s) => s.stateId == stateId).firstOrNull;
+      final district = districts
+          .where((d) => d.districtId == _districtId)
+          .firstOrNull;
+      if (!mounted || stateId != _stateId) return;
+      setState(() {
+        _placeName = [
+          if (district != null) district.nameAr,
+          if (state != null) state.nameAr,
+        ].join('، ');
+      });
+    } catch (_) {}
+  }
+
+  /// On opening: when the permission is already given, take the position
+  /// silently. When it was never asked, explain once and ask. Without it the
+  /// user picks the place on the map; sending is never blocked.
+  Future<void> _autoLocate() async {
     setState(() => _locating = true);
     try {
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
+        if (!mounted) return;
+        final agree = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('موقع المريض'),
+            content: const Text(
+              'نحتاج موقعك الحالي لنصل بالطلب إلى المتبرعين القريبين. '
+              'يمكنك رفض ذلك وتحديد المكان من الخريطة.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('ليس الآن'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('متابعة'),
+              ),
+            ],
+          ),
+        );
+        if (agree != true) return;
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        Fluttertoast.showToast(msg: 'يُرجى السماح بالوصول إلى الموقع');
         return;
       }
       final position = await Geolocator.getCurrentPosition(
@@ -84,15 +176,39 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
           timeLimit: Duration(seconds: 12),
         ),
       );
+      if (!mounted) return;
       setState(() {
-        _lat = position.latitude;
-        _lon = position.longitude;
+        _lat ??= position.latitude;
+        _lon ??= position.longitude;
       });
     } catch (_) {
-      Fluttertoast.showToast(msg: 'تعذّر تحديد الموقع');
+      // The map picker is still there.
     } finally {
       if (mounted) setState(() => _locating = false);
     }
+  }
+
+  Future<void> _pickOnMap() async {
+    final LatLng start;
+    if (_lat != null && _lon != null) {
+      start = LatLng(_lat!, _lon!);
+    } else {
+      start = _centers?.of(_stateId) ?? StateCenters.yemen;
+    }
+    final picked = await Navigator.push<LatLng>(
+      context,
+      MaterialPageRoute<LatLng>(
+        builder: (_) => LocationPickerPage(
+          start: start,
+          zoom: _lat != null ? 15 : (_stateId != null ? 9 : 5.5),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _lat = picked.latitude;
+      _lon = picked.longitude;
+    });
   }
 
   void _submit() {
@@ -108,7 +224,8 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
       return;
     }
     if (_lat == null || _lon == null || _lat == 0 || _lon == 0) {
-      Fluttertoast.showToast(msg: 'حدّد موقعك الحالي أولًا');
+      Fluttertoast.showToast(msg: 'حدّد الموقع على الخريطة أولًا');
+      _pickOnMap();
       return;
     }
     context.read<BloodRequestBloc>().add(
@@ -189,11 +306,17 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                       ),
                       const SizedBox(height: 16),
                       StateDistrictPicker(
+                        key: _pickerKey,
                         initialStateId: _stateId,
                         initialDistrictId: _districtId,
-                        onStateChanged: (id) => setState(() => _stateId = id),
-                        onDistrictChanged: (id) =>
-                            setState(() => _districtId = id),
+                        onStateChanged: (id) {
+                          setState(() => _stateId = id);
+                          _refreshPlaceName();
+                        },
+                        onDistrictChanged: (id) {
+                          setState(() => _districtId = id);
+                          _refreshPlaceName();
+                        },
                       ),
                       const SizedBox(height: 16),
                       HospitalFormFields(
@@ -217,30 +340,24 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('أظهر رقمي لمن يصله الطلب ليتصل بي'),
+                        subtitle: _phoneHiddenInProfile
+                            ? const Text(
+                                'أخفيت رقمك في ملفك الشخصي. اختيارك هنا هو الذي يسري على هذا الطلب.',
+                              )
+                            : null,
                         value: _sharePhone,
                         onChanged: loading
                             ? null
                             : (v) => setState(() => _sharePhone = v),
                       ),
                       const SizedBox(height: 16),
-                      OutlinedButton.icon(
-                        onPressed: loading || _locating
-                            ? null
-                            : _captureLocation,
-                        icon: _locating
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.my_location),
-                        label: Text(
-                          _lat != null
-                              ? 'الموقع: ${_lat!.toStringAsFixed(4)}, ${_lon!.toStringAsFixed(4)}'
-                              : 'تحديد موقعي الحالي *',
-                        ),
+                      _LocationCard(
+                        lat: _lat,
+                        lon: _lon,
+                        fallback: _centers?.of(_stateId) ?? StateCenters.yemen,
+                        placeName: _placeName,
+                        locating: _locating,
+                        onPick: loading ? null : _pickOnMap,
                       ),
                       const SizedBox(height: 24),
                       MyButton(
@@ -259,6 +376,70 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Where the patient is: a small map and the names of the chosen district and
+/// governorate, never the numbers.
+class _LocationCard extends StatelessWidget {
+  const _LocationCard({
+    required this.lat,
+    required this.lon,
+    required this.fallback,
+    required this.placeName,
+    required this.locating,
+    required this.onPick,
+  });
+
+  final double? lat;
+  final double? lon;
+  final LatLng fallback;
+  final String placeName;
+  final bool locating;
+  final VoidCallback? onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final known = lat != null && lon != null;
+    return Card(
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('الموقع *', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (known)
+              LocationMapPreview(at: LatLng(lat!, lon!))
+            else
+              Container(
+                height: 100,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: ColorManager.grey1,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: locating
+                    ? const CircularProgressIndicator()
+                    : const Text('لم يُحدَّد الموقع بعد'),
+              ),
+            if (placeName.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(placeName),
+              ),
+            const SizedBox(height: 8),
+            MyButton(
+              title: known ? 'تعديل من الخريطة' : 'تحديد من الخريطة',
+              variant: MyButtonVariant.secondary,
+              icon: Icons.map_outlined,
+              onPressed: onPick ?? () {},
+            ),
+          ],
+        ),
       ),
     );
   }

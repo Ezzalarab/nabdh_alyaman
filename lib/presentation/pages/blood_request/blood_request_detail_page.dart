@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../widgets/maps/location_map_preview.dart';
 
 import '../../../di.dart' as di;
 import '../../../domain/usecases/blood_request_use_case.dart';
@@ -242,11 +245,6 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                               : null,
                           bold: request.urgency != 'NORMAL',
                         ),
-                        _DetailRow(
-                          label: 'الموقع',
-                          value:
-                              '\u200E${request.lat.toStringAsFixed(4)}, ${request.lon.toStringAsFixed(4)}',
-                        ),
                         if (request.expiresAt != null &&
                             request.expiresAt!.isNotEmpty)
                           _DetailRow(
@@ -263,6 +261,22 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                       ],
                     ),
                   ),
+                  if (request.lat != 0 && request.lon != 0) ...[
+                    const SizedBox(height: 16),
+                    LocationMapPreview(at: LatLng(request.lat, request.lon)),
+                    const SizedBox(height: 8),
+                    MyButton(
+                      title: 'الاتجاهات',
+                      variant: MyButtonVariant.secondary,
+                      icon: Icons.directions_outlined,
+                      onPressed: () => _contact(
+                        Uri.https('www.google.com', '/maps/dir/', {
+                          'api': '1',
+                          'destination': '${request.lat},${request.lon}',
+                        }),
+                      ),
+                    ),
+                  ],
                   if (_phone != null) ...[
                     const SizedBox(height: 16),
                     MyButton(
