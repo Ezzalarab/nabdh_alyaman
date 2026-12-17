@@ -142,6 +142,7 @@ void main() {
       await home();
       nav.pushNamed(SearchPage.routeName);
       await settle(2000);
+      // ignore: use_build_context_synchronously
       final search = nav.context.read<SearchBloc>();
       final dio = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl));
       // Two donors in one district, so a limit of 1 hides something.
