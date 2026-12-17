@@ -15,7 +15,7 @@ class DonerCardDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final city = donerCity.trim();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -26,6 +26,9 @@ class DonerCardDetails extends StatelessWidget {
                 TextSpan(text: donerName),
               ],
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
           ),
           // The list endpoint does not always return a region; an empty
           // "المنطقة:" line looked like a bug.
@@ -38,6 +41,9 @@ class DonerCardDetails extends StatelessWidget {
                   TextSpan(text: city),
                 ],
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              softWrap: false,
             ),
           ],
         ],

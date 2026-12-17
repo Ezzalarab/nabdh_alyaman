@@ -27,7 +27,7 @@ class ResultTabs extends StatelessWidget {
               1.5;
           return Container(
             width: double.infinity,
-            height: 80 + extra,
+            height: 86 + extra,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: ListView.builder(
               physics: const BouncingScrollPhysics(),
@@ -47,7 +47,7 @@ class ResultTabs extends StatelessWidget {
                         duration: const Duration(milliseconds: 300),
                         margin: const EdgeInsets.all(5),
                         width: state.selectedTabIndex == index ? 75 : 65,
-                        height: 60 + extra,
+                        height: 65 + extra,
                         decoration: BoxDecoration(
                           color: state.selectedTabIndex == index
                               ? Theme.of(context).primaryColor

@@ -62,14 +62,19 @@ class _SearchResultState extends State<SearchResult>
           canTapOnHeader: true,
           headerBuilder: (BuildContext ctx, bool isExpanded) {
             return AppListTile(
-              leading: Padding(
-                padding: const EdgeInsets.all(3.0),
-                child: CircleAvatar(
-                  backgroundColor: Theme.of(context).primaryColor,
-                  radius: 25,
-                  child: Text(
-                    donor.bloodType.bloodLtr,
-                    style: Theme.of(context).textTheme.titleLarge,
+              contentPadding: const EdgeInsetsDirectional.only(
+                start: 12,
+                end: 0,
+              ),
+              leading: CircleAvatar(
+                backgroundColor: Theme.of(context).primaryColor,
+                radius: 19,
+                child: Text(
+                  donor.bloodType.bloodLtr,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
@@ -117,18 +122,35 @@ class _SearchResultState extends State<SearchResult>
     );
   }
 
+  bool _showNearby = false;
+
+  /// Donors from neighbouring areas: a separate list the user opens on
+  /// purpose, because the search may be for someone in another area.
   Widget _nearbySection(SearchSuccess state, List<Donor> nearby) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(8, 16, 8, 4),
-          child: Text(
-            'متبرعون من مناطق قريبة',
-            style: TextStyle(fontWeight: FontWeight.bold),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 16, 0, 4),
+          child: OutlinedButton(
+            key: const Key('nearby_donors_toggle'),
+            onPressed: () => setState(() => _showNearby = !_showNearby),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    'متبرعون من مناطق قريبة (${nearby.length})',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(_showNearby ? Icons.expand_less : Icons.expand_more),
+              ],
+            ),
           ),
         ),
-        _donorList(nearby, nearby),
+        if (_showNearby) _donorList(nearby, nearby),
       ],
     );
   }
