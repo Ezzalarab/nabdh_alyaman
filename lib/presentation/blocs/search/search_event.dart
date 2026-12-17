@@ -55,3 +55,8 @@ class SearchTabChanged extends SearchEvent {
   @override
   List<Object?> get props => [tabIndex];
 }
+
+/// The list was scrolled to its end: fetch the next page of donors.
+class SearchLoadMoreRequested extends SearchEvent {
+  const SearchLoadMoreRequested();
+}

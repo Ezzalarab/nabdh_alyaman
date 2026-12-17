@@ -23,6 +23,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     on<SearchRequested>(_onSearchRequested);
     on<SearchTabChanged>(_onTabChanged);
     on<SearchResetRequested>(_onReset);
+    on<SearchLoadMoreRequested>(_onLoadMore);
   }
 
   final SearchDonorsUC _searchDonorsUC;
@@ -112,7 +113,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           ),
         );
       },
-      (donors) async {
+      (page) async {
+        final donors = page.donors;
         final centersResult = await _searchCentersUC(
           stateId: stateId,
           districtIds: districtIds,
@@ -130,8 +132,12 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           (centers) => emit(
             SearchSuccess(
               donors: donors,
+              nearby: page.nearby,
+              nextCursor: page.nextCursor,
+              locationKnown: page.locationKnown,
               centers: centers,
-              stateDonors: donors,
+              // The map shows both the chosen area and the nearby donors.
+              stateDonors: [...donors, ...page.nearby],
               // Open on the first compatible group that actually has donors.
               selectedTabIndex: _firstTabWithDonors(bloodType, donors),
               bloodType: bloodType,
@@ -141,6 +147,43 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _onLoadMore(
+    SearchLoadMoreRequested event,
+    Emitter<SearchState> emit,
+  ) async {
+    final current = state;
+    if (current is! SearchSuccess ||
+        current.loadingMore ||
+        current.nextCursor == null) {
+      return;
+    }
+    final requestId = _requestId;
+    emit(current.copyWith(loadingMore: true));
+    final result = await _searchDonorsUC(
+      bloodType: current.bloodType,
+      stateId: current.stateId,
+      districtIds: current.districtIds,
+      cursor: current.nextCursor,
+    );
+    // A new search started meanwhile: this page belongs to the old one.
+    if (requestId != _requestId) return;
+    final latest = state;
+    if (latest is! SearchSuccess) return;
+    result.fold(
+      // Keep what is shown; the next scroll to the end tries again.
+      (_) => emit(latest.copyWith(loadingMore: false)),
+      (page) => emit(
+        latest.copyWith(
+          donors: [...latest.donors, ...page.donors],
+          stateDonors: [...latest.stateDonors, ...page.donors],
+          nextCursor: page.nextCursor,
+          clearCursor: page.nextCursor == null,
+          loadingMore: false,
+        ),
+      ),
     );
   }
 

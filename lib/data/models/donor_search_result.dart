@@ -82,3 +82,38 @@ class DonorSearchResult {
     );
   }
 }
+
+/// A page of `GET /donor-search/manual`.
+class DonorSearchPageResult {
+  const DonorSearchPageResult({
+    required this.items,
+    this.nextCursor,
+    this.nearby = const [],
+  });
+
+  final List<DonorSearchResult> items;
+  final int? nextCursor;
+  final List<DonorSearchResult> nearby;
+
+  factory DonorSearchPageResult.fromJson(dynamic data) {
+    List<DonorSearchResult> read(dynamic raw) => raw is List
+        ? raw
+              .map(
+                (e) => DonorSearchResult.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
+              .toList(growable: false)
+        : const [];
+    if (data is List) return DonorSearchPageResult(items: read(data));
+    if (data is Map) {
+      final next = data['nextCursor'];
+      return DonorSearchPageResult(
+        items: read(data['items'] ?? data['data']),
+        nextCursor: next == null ? null : int.tryParse(next.toString()),
+        nearby: read(data['nearby']),
+      );
+    }
+    return const DonorSearchPageResult(items: []);
+  }
+}

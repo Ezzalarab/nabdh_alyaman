@@ -2,13 +2,16 @@ import 'package:dartz/dartz.dart';
 
 import '../../core/error/failures.dart';
 import '../entities/blood_center.dart';
-import '../entities/donor.dart';
+import '../entities/donors_page.dart';
 
 abstract class SearchRepo {
-  Future<Either<Failure, List<Donor>>> searchDonors({
+  /// [cursor] asks for the next page; the first page also carries donors
+  /// from nearby areas when the chosen one has too few.
+  Future<Either<Failure, DonorsPage>> searchDonors({
     required String bloodType,
     required int stateId,
     List<int> districtIds = const [],
+    int? cursor,
   });
 
   Future<Either<Failure, List<BloodCenter>>> searchCenters({

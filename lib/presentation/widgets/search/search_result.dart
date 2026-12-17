@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/extensions/extension.dart';
@@ -46,6 +47,103 @@ class _SearchResultState extends State<SearchResult>
     super.dispose();
   }
 
+  Widget _donorList(List<Donor> list, List<Donor> source) {
+    return MyExpansionPanelList.radio(
+      expansionCallback: (int index, bool isExpanded) {
+        setState(() => list[index].isExpanded = !isExpanded);
+      },
+      expandedHeaderPadding: EdgeInsets.zero,
+      elevation: 0,
+      dividerColor: ColorManager.white,
+      children: list.map<ExpansionPanel>((Donor donor) {
+        return ExpansionPanelRadio(
+          value: source.indexOf(donor),
+          backgroundColor: const Color.fromARGB(0, 0, 0, 0),
+          canTapOnHeader: true,
+          headerBuilder: (BuildContext ctx, bool isExpanded) {
+            return AppListTile(
+              leading: Padding(
+                padding: const EdgeInsets.all(3.0),
+                child: CircleAvatar(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  radius: 25,
+                  child: Text(
+                    donor.bloodType.bloodLtr,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ),
+              titleWidget: DonerCardDetails(
+                donerName: donor.name,
+                donerCity: donor.neighborhood,
+                donerPhone: donor.phone,
+              ),
+            );
+          },
+          body: DonerCardBody(
+            phone: donor.phone,
+            donorId: donor.id,
+            phoneHiddenReason: donor.phoneHiddenReason,
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  /// Scrolled to the end: ask for the next page.
+  bool _onScroll(ScrollNotification n, SearchSuccess state) {
+    if (n.metrics.axis == Axis.vertical &&
+        n.metrics.extentAfter < 240 &&
+        state.nextCursor != null &&
+        !state.loadingMore) {
+      context.read<SearchBloc>().add(const SearchLoadMoreRequested());
+    }
+    return false;
+  }
+
+  Future<void> _enableLocation(SearchSuccess state) async {
+    final permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.deniedForever) {
+      await Geolocator.openAppSettings();
+      return;
+    }
+    if (!mounted) return;
+    context.read<SearchBloc>().add(
+      SearchRequested(
+        bloodType: state.bloodType,
+        stateId: state.stateId,
+        districtIds: state.districtIds,
+      ),
+    );
+  }
+
+  Widget _nearbySection(SearchSuccess state, List<Donor> nearby) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(8, 16, 8, 4),
+          child: Text(
+            'متبرعون من مناطق قريبة',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        _donorList(nearby, nearby),
+      ],
+    );
+  }
+
+  Widget _locationHint(SearchSuccess state) {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: OutlinedButton.icon(
+        onPressed: () => _enableLocation(state),
+        icon: const Icon(Icons.my_location),
+        label: const Text('فعّل الموقع لرؤية المتبرعين القريبين'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -57,6 +155,13 @@ class _SearchResultState extends State<SearchResult>
                 bloodType: state.bloodType,
               );
               List<Donor> compatibleDonors = state.donors
+                  .where(
+                    (donor) =>
+                        donor.bloodType ==
+                        compatibleBloodTypes[state.selectedTabIndex],
+                  )
+                  .toList();
+              final nearbyDonors = state.nearby
                   .where(
                     (donor) =>
                         donor.bloodType ==
@@ -104,172 +209,119 @@ class _SearchResultState extends State<SearchResult>
                           FutureBuilder(
                             future: null,
                             builder: (context, snapshot) {
-                              return SingleChildScrollView(
-                                child: Column(
-                                  children: [
-                                    const Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Padding(
-                                        padding: EdgeInsets.all(8.0),
-                                        child: Text(
-                                          "الفصائل التي يمكنها التبرع للفصيلة المختارة",
+                              return NotificationListener<ScrollNotification>(
+                                onNotification: (n) => _onScroll(n, state),
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      const Align(
+                                        alignment: Alignment.centerRight,
+                                        child: Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: Text(
+                                            "الفصائل التي يمكنها التبرع للفصيلة المختارة",
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    MediaQuery.withClampedTextScaling(
-                                      maxScaleFactor: 1.3,
-                                      child: const ResultTabs(),
-                                    ),
-                                    (compatibleDonors.isEmpty)
-                                        ? SizedBox(
-                                            height: 260,
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                const Icon(
-                                                  Icons.person_search_outlined,
-                                                  size: 44,
-                                                  color: ColorManager.grey,
-                                                ),
-                                                const SizedBox(height: 12),
-                                                const Text(
-                                                  'لا يوجد متبرعون من هذه الفصيلة',
-                                                ),
-                                                const SizedBox(height: 8),
-                                                Text(
-                                                  state.donors.isNotEmpty
-                                                      ? 'جرّب فصيلة أخرى من القائمة أعلاه'
-                                                      : 'وسّع البحث أو انشر نداء استغاثة ليصل إلى المتبرعين',
-                                                  textAlign: TextAlign.center,
-                                                  style: const TextStyle(
+                                      MediaQuery.withClampedTextScaling(
+                                        maxScaleFactor: 1.3,
+                                        child: const ResultTabs(),
+                                      ),
+                                      (compatibleDonors.isEmpty)
+                                          ? SizedBox(
+                                              height: 260,
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  const Icon(
+                                                    Icons
+                                                        .person_search_outlined,
+                                                    size: 44,
                                                     color: ColorManager.grey,
                                                   ),
-                                                ),
-                                                if (state.donors.isEmpty) ...[
+                                                  const SizedBox(height: 12),
+                                                  const Text(
+                                                    'لا يوجد متبرعون من هذه الفصيلة',
+                                                  ),
                                                   const SizedBox(height: 8),
-                                                  Wrap(
-                                                    alignment:
-                                                        WrapAlignment.center,
-                                                    spacing: 8,
-                                                    children: [
-                                                      if (state
-                                                          .districtIds
-                                                          .isNotEmpty)
-                                                        OutlinedButton(
-                                                          onPressed: () => context
-                                                              .read<
-                                                                SearchBloc
-                                                              >()
-                                                              .add(
-                                                                SearchRequested(
-                                                                  bloodType: state
-                                                                      .bloodType,
-                                                                  stateId: state
-                                                                      .stateId,
+                                                  Text(
+                                                    state.donors.isNotEmpty
+                                                        ? 'جرّب فصيلة أخرى من القائمة أعلاه'
+                                                        : 'وسّع البحث أو انشر نداء استغاثة ليصل إلى المتبرعين',
+                                                    textAlign: TextAlign.center,
+                                                    style: const TextStyle(
+                                                      color: ColorManager.grey,
+                                                    ),
+                                                  ),
+                                                  if (state.donors.isEmpty) ...[
+                                                    const SizedBox(height: 8),
+                                                    Wrap(
+                                                      alignment:
+                                                          WrapAlignment.center,
+                                                      spacing: 8,
+                                                      children: [
+                                                        if (state
+                                                            .districtIds
+                                                            .isNotEmpty)
+                                                          OutlinedButton(
+                                                            onPressed: () => context
+                                                                .read<
+                                                                  SearchBloc
+                                                                >()
+                                                                .add(
+                                                                  SearchRequested(
+                                                                    bloodType: state
+                                                                        .bloodType,
+                                                                    stateId: state
+                                                                        .stateId,
+                                                                  ),
                                                                 ),
+                                                            child: const Text(
+                                                              'ابحث في كل المحافظة',
+                                                            ),
+                                                          ),
+                                                        ElevatedButton(
+                                                          onPressed: () =>
+                                                              startDistressFlow(
+                                                                context,
                                                               ),
                                                           child: const Text(
-                                                            'ابحث في كل المحافظة',
+                                                            'انشر نداء استغاثة',
                                                           ),
                                                         ),
-                                                      ElevatedButton(
-                                                        onPressed: () =>
-                                                            startDistressFlow(
-                                                              context,
-                                                            ),
-                                                        child: const Text(
-                                                          'انشر نداء استغاثة',
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
-                                          )
-                                        : MyExpansionPanelList.radio(
-                                            expansionCallback:
-                                                (int index, bool isExpanded) {
-                                                  setState(
-                                                    () =>
-                                                        compatibleDonors[index]
-                                                                .isExpanded =
-                                                            !isExpanded,
-                                                  );
-                                                },
-                                            expandedHeaderPadding:
-                                                EdgeInsets.zero,
-                                            elevation: 0,
-                                            dividerColor: ColorManager.white,
-                                            children: compatibleDonors.map<ExpansionPanel>((
-                                              Donor donor,
-                                            ) {
-                                              return ExpansionPanelRadio(
-                                                value: state.donors.indexOf(
-                                                  donor,
-                                                ),
-                                                backgroundColor:
-                                                    const Color.fromARGB(
-                                                      0,
-                                                      0,
-                                                      0,
-                                                      0,
+                                                      ],
                                                     ),
-                                                canTapOnHeader: true,
-                                                headerBuilder:
-                                                    (
-                                                      BuildContext ctx,
-                                                      bool isExpanded,
-                                                    ) {
-                                                      return AppListTile(
-                                                        leading: Padding(
-                                                          padding:
-                                                              const EdgeInsets.all(
-                                                                3.0,
-                                                              ),
-                                                          child: CircleAvatar(
-                                                            backgroundColor:
-                                                                Theme.of(
-                                                                  context,
-                                                                ).primaryColor,
-                                                            radius: 25,
-                                                            child: Text(
-                                                              donor
-                                                                  .bloodType
-                                                                  .bloodLtr,
-                                                              style:
-                                                                  Theme.of(
-                                                                        context,
-                                                                      )
-                                                                      .textTheme
-                                                                      .titleLarge,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        titleWidget:
-                                                            DonerCardDetails(
-                                                              donerName:
-                                                                  donor.name,
-                                                              donerCity: donor
-                                                                  .neighborhood,
-                                                              donerPhone:
-                                                                  donor.phone,
-                                                            ),
-                                                      );
-                                                    },
-                                                body: DonerCardBody(
-                                                  phone: donor.phone,
-                                                  donorId: donor.id,
-                                                  phoneHiddenReason:
-                                                      donor.phoneHiddenReason,
-                                                ),
-                                              );
-                                            }).toList(),
+                                                  ],
+                                                ],
+                                              ),
+                                            )
+                                          : _donorList(
+                                              compatibleDonors,
+                                              state.donors,
+                                            ),
+                                      if (state.loadingMore)
+                                        const Padding(
+                                          padding: EdgeInsets.all(12),
+                                          child: Center(
+                                            child: SizedBox(
+                                              width: 24,
+                                              height: 24,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            ),
                                           ),
-                                  ],
+                                        ),
+                                      if (nearbyDonors.isNotEmpty)
+                                        _nearbySection(state, nearbyDonors),
+                                      if (!state.locationKnown &&
+                                          state.donors.length < 5)
+                                        _locationHint(state),
+                                    ],
+                                  ),
                                 ),
                               );
                             },
