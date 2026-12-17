@@ -75,7 +75,7 @@ class DonerCardBody extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _actionButton(
-                    icon: Icons.message,
+                    icon: Icons.sms_outlined,
                     scheme: 'sms',
                     tooltip: 'رسالة',
                   ),
@@ -155,7 +155,21 @@ class DonerCardBody extends StatelessWidget {
       await launchUrl(Uri(scheme: scheme, path: phone));
     }
 
-    final child = Tooltip(message: tooltip, child: Icon(icon));
+    final child = Tooltip(
+      message: tooltip,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon),
+          Text(
+            tooltip,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
     return primary
         ? FilledButton(onPressed: open, child: child)
         : OutlinedButton(onPressed: open, child: child);

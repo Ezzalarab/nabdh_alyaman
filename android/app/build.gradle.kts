@@ -41,7 +41,6 @@ android {
         applicationId = "com.ezzcode.nabdh_alyaman"
         minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = 36
-        multiDexEnabled = true
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -59,6 +58,12 @@ android {
         getByName("release") {
             // استخدم توقيع release (وليس debug)
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
