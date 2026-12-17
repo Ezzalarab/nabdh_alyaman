@@ -37,9 +37,21 @@ class SearchSuccess extends SearchState {
     required this.bloodType,
     required this.stateId,
     required this.districtIds,
+    this.nearby = const [],
+    this.nextCursor,
+    this.locationKnown = true,
+    this.loadingMore = false,
   });
 
   final List<Donor> donors;
+
+  /// Donors from areas near the searcher, when the chosen one had too few.
+  final List<Donor> nearby;
+
+  /// Null on the last page.
+  final int? nextCursor;
+  final bool locationKnown;
+  final bool loadingMore;
   final List<BloodCenter> centers;
   final List<Donor> stateDonors;
   final int selectedTabIndex;
@@ -55,8 +67,16 @@ class SearchSuccess extends SearchState {
     String? bloodType,
     int? stateId,
     List<int>? districtIds,
+    List<Donor>? nearby,
+    int? nextCursor,
+    bool clearCursor = false,
+    bool? loadingMore,
   }) {
     return SearchSuccess(
+      nearby: nearby ?? this.nearby,
+      nextCursor: clearCursor ? null : (nextCursor ?? this.nextCursor),
+      locationKnown: locationKnown,
+      loadingMore: loadingMore ?? this.loadingMore,
       donors: donors ?? this.donors,
       centers: centers ?? this.centers,
       stateDonors: stateDonors ?? this.stateDonors,

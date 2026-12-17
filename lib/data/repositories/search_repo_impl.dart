@@ -5,7 +5,7 @@ import '../../core/locations/locations_loader.dart';
 import '../../core/network/network_info.dart';
 import '../../data/datasources/remote/search_remote_datasource.dart';
 import '../../domain/entities/blood_center.dart';
-import '../../domain/entities/donor.dart';
+import '../../domain/entities/donors_page.dart';
 import '../../domain/repositories/search_repo.dart';
 
 class SearchRepoImpl implements SearchRepo {
@@ -20,25 +20,31 @@ class SearchRepoImpl implements SearchRepo {
   final LocationsLoader locations;
 
   @override
-  Future<Either<Failure, List<Donor>>> searchDonors({
+  Future<Either<Failure, DonorsPage>> searchDonors({
     required String bloodType,
     required int stateId,
     List<int> districtIds = const [],
+    int? cursor,
   }) async {
     if (!await networkInfo.isConnected) {
       return Left(OffLineFailure());
     }
     try {
-      // The user's explicit governorate/districts always win: geo search
-      // would ignore them and cap the result at a radius.
-      final results = await remote.searchDonorsManual(
+      // Nearby donors are asked for on the first page only.
+      final position = cursor == null ? await tryCurrentPosition() : null;
+      // The user's explicit governorate/districts always win; the server adds
+      // donors from nearby areas separately.
+      final page = await remote.searchDonorsManual(
         bloodType: bloodType,
         stateId: stateId,
         districtIds: districtIds,
         includeCompatible: true,
+        cursor: cursor,
+        lat: position?.latitude,
+        lon: position?.longitude,
       );
       final names = await _districtNames(stateId);
-      final donors = results
+      final donors = page.items
           .map((r) => r.toDonor(districtName: names[r.districtId]))
           .toList();
       // Donors whose phone is visible come first: they can be reached now.
@@ -47,7 +53,14 @@ class SearchRepoImpl implements SearchRepo {
         final bp = b.phone.trim().isNotEmpty ? 0 : 1;
         return ap.compareTo(bp);
       });
-      return Right(donors);
+      return Right(
+        DonorsPage(
+          donors: donors,
+          nextCursor: page.nextCursor,
+          nearby: page.nearby.map((r) => r.toDonor()).toList(),
+          locationKnown: cursor != null || position != null,
+        ),
+      );
     } on Failure catch (f) {
       return Left(f);
     } catch (_) {

@@ -18,11 +18,14 @@ abstract class SearchRemoteDataSource {
     bool includeCompatible = true,
   });
 
-  Future<List<DonorSearchResult>> searchDonorsManual({
+  Future<DonorSearchPageResult> searchDonorsManual({
     required String bloodType,
     int? stateId,
     List<int> districtIds = const [],
     bool includeCompatible = true,
+    int? cursor,
+    double? lat,
+    double? lon,
   });
 
   Future<List<BloodCenter>> fetchCenters({
@@ -92,11 +95,14 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
   }
 
   @override
-  Future<List<DonorSearchResult>> searchDonorsManual({
+  Future<DonorSearchPageResult> searchDonorsManual({
     required String bloodType,
     int? stateId,
     List<int> districtIds = const [],
     bool includeCompatible = true,
+    int? cursor,
+    double? lat,
+    double? lon,
   }) async {
     try {
       final res = await _api.get<dynamic>(
@@ -107,10 +113,17 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
           if (districtIds.isNotEmpty) 'districtIds': districtIds.join(','),
           'includeCompatible': includeCompatible,
           'limit': 50,
+          'cursor': ?cursor,
+          // With the searcher's position the server adds donors from nearby
+          // areas when the chosen one has too few.
+          if (lat != null && lon != null) ...{
+            'expand': true,
+            'lat': lat,
+            'lon': lon,
+          },
         },
       );
-      final list = _extractList(res.data);
-      return list.map(DonorSearchResult.fromJson).toList(growable: false);
+      return DonorSearchPageResult.fromJson(res.data);
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

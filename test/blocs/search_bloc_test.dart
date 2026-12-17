@@ -4,21 +4,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nabdh_alyaman/core/error/failures.dart';
 import 'package:nabdh_alyaman/domain/entities/blood_center.dart';
 import 'package:nabdh_alyaman/domain/entities/donor.dart';
+import 'package:nabdh_alyaman/domain/entities/donors_page.dart';
 import 'package:nabdh_alyaman/domain/repositories/search_repo.dart';
 import 'package:nabdh_alyaman/domain/usecases/search_centers_uc.dart';
 import 'package:nabdh_alyaman/domain/usecases/search_donors_uc.dart';
 import 'package:nabdh_alyaman/presentation/blocs/search/search_bloc.dart';
 
 class FakeSearchRepo implements SearchRepo {
-  Either<Failure, List<Donor>>? donorsResult;
+  Either<Failure, DonorsPage>? donorsResult;
+  final cursors = <int?>[];
   Either<Failure, List<BloodCenter>>? centersResult;
 
   @override
-  Future<Either<Failure, List<Donor>>> searchDonors({
+  Future<Either<Failure, DonorsPage>> searchDonors({
     required String bloodType,
     required int stateId,
     List<int> districtIds = const [],
-  }) async => donorsResult ?? const Right([]);
+    int? cursor,
+  }) async {
+    cursors.add(cursor);
+    return donorsResult ?? const Right(DonorsPage(donors: []));
+  }
 
   Either<Failure, bool>? reportResult;
 
@@ -104,13 +110,98 @@ void main() {
     'SearchRequested emits success with donors and centers',
     build: () => bloc,
     setUp: () {
-      repo.donorsResult = Right([donor]);
+      repo.donorsResult = Right(DonorsPage(donors: [donor]));
       repo.centersResult = Right([center]);
     },
     act: (b) => b.add(
       const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]),
     ),
     expect: () => [isA<SearchLoading>(), isA<SearchSuccess>()],
+  );
+
+  Donor donorWith(String id) => Donor(
+    id: id,
+    email: '',
+    name: 'D$id',
+    phone: '',
+    bloodType: 'O+',
+    state: '1',
+    district: '1',
+    neighborhood: '',
+    lat: '15',
+    lon: '44',
+    brithDate: '',
+    image: '',
+    isShown: '1',
+    isShownPhone: '1',
+    isGpsOn: '1',
+    token: '',
+  );
+
+  blocTest<SearchBloc, SearchState>(
+    'nearby donors are kept apart and also go to the map',
+    build: () => bloc,
+    setUp: () {
+      repo.donorsResult = Right(
+        DonorsPage(donors: [donor], nearby: [donorWith('9')]),
+      );
+    },
+    act: (b) => b.add(
+      const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]),
+    ),
+    skip: 1,
+    expect: () => [
+      isA<SearchSuccess>()
+          .having((s) => s.donors.length, 'donors', 1)
+          .having((s) => s.nearby.length, 'nearby', 1)
+          .having((s) => s.stateDonors.length, 'map donors', 2),
+    ],
+  );
+
+  blocTest<SearchBloc, SearchState>(
+    'the next page is appended, and the last page ends the loading',
+    build: () => bloc,
+    act: (b) async {
+      repo.donorsResult = Right(DonorsPage(donors: [donor], nextCursor: 7));
+      b.add(
+        const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      repo.donorsResult = Right(DonorsPage(donors: [donorWith('2')]));
+      b.add(const SearchLoadMoreRequested());
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      b.add(const SearchLoadMoreRequested());
+    },
+    skip: 2,
+    verify: (b) {
+      final s = b.state as SearchSuccess;
+      expect(s.donors.map((d) => d.id), ['1', '2']);
+      expect(s.nextCursor, isNull);
+      expect(s.loadingMore, isFalse);
+      // The third request found no cursor and asked for nothing.
+      expect(repo.cursors, [null, 7]);
+    },
+  );
+
+  blocTest<SearchBloc, SearchState>(
+    'a failed next page keeps what is shown',
+    build: () => bloc,
+    act: (b) async {
+      repo.donorsResult = Right(DonorsPage(donors: [donor], nextCursor: 7));
+      b.add(
+        const SearchRequested(bloodType: 'O+', stateId: 1, districtIds: [1]),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      repo.donorsResult = Left(OffLineFailure());
+      b.add(const SearchLoadMoreRequested());
+    },
+    skip: 2,
+    verify: (b) {
+      final s = b.state as SearchSuccess;
+      expect(s.donors.length, 1);
+      expect(s.nextCursor, 7);
+      expect(s.loadingMore, isFalse);
+    },
   );
 
   blocTest<SearchBloc, SearchState>(

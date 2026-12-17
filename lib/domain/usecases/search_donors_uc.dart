@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../core/error/failures.dart';
-import '../entities/donor.dart';
+import '../entities/donors_page.dart';
 import '../repositories/search_repo.dart';
 
 class SearchDonorsUC {
@@ -9,15 +9,17 @@ class SearchDonorsUC {
 
   final SearchRepo searchRepository;
 
-  Future<Either<Failure, List<Donor>>> call({
+  Future<Either<Failure, DonorsPage>> call({
     required String bloodType,
     required int stateId,
     List<int> districtIds = const [],
+    int? cursor,
   }) {
     return searchRepository.searchDonors(
       bloodType: bloodType,
       stateId: stateId,
       districtIds: districtIds,
+      cursor: cursor,
     );
   }
 }
