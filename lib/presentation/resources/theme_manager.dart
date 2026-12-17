@@ -62,7 +62,7 @@ ThemeData getApplicationTheme() {
       // elevation: AppSize.s4,
       // shadowColor: ColorManager.lightPrimary,
       titleTextStyle: getBoldStyle(
-        fontSize: FontSize.s16,
+        fontSize: FontSize.s17,
         color: ColorManager.darkGrey,
       ),
     ),
@@ -78,10 +78,7 @@ ThemeData getApplicationTheme() {
     // elevated button theme
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        textStyle: getRegularStyle(
-          color: ColorManager.white,
-          fontSize: FontSize.s17,
-        ),
+        textStyle: _buttonTextStyle,
         // Explicit: without it the label falls back to the scheme's primary,
         // i.e. red text on a red button.
         foregroundColor: ColorManager.white,
@@ -99,6 +96,7 @@ ThemeData getApplicationTheme() {
     // keep a readable label colour.
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        textStyle: _buttonTextStyle,
         foregroundColor: ColorManager.white,
         backgroundColor: ColorManager.primary,
         minimumSize: const Size(64, 48),
@@ -109,12 +107,20 @@ ThemeData getApplicationTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        textStyle: _buttonTextStyle,
         foregroundColor: ColorManager.primary,
         side: const BorderSide(color: ColorManager.primary),
         minimumSize: const Size(64, 48),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.r10),
         ),
+      ),
+    ),
+
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        textStyle: _buttonTextStyle,
+        minimumSize: const Size(64, AppSize.s48),
       ),
     ),
 
@@ -131,7 +137,7 @@ ThemeData getApplicationTheme() {
     textTheme: TextTheme(
       displayLarge: getSemiBoldStyle(
         color: ColorManager.darkGrey,
-        fontSize: FontSize.s26,
+        fontSize: FontSize.s22,
       ),
       displaySmall: getRegularStyle(
         color: ColorManager.black,
@@ -139,15 +145,15 @@ ThemeData getApplicationTheme() {
       ),
       headlineLarge: getBoldStyle(
         color: ColorManager.primary,
-        fontSize: FontSize.s20,
+        fontSize: FontSize.s18,
       ),
       titleLarge: getSemiBoldStyle(
         color: ColorManager.white,
-        fontSize: FontSize.s16,
+        fontSize: FontSize.s15,
       ),
       titleMedium: getRegularStyle(
         color: ColorManager.darkGrey,
-        fontSize: FontSize.s16,
+        fontSize: FontSize.s15,
       ),
       headlineMedium: getSemiBoldStyle(
         color: ColorManager.darkGrey,
@@ -157,31 +163,31 @@ ThemeData getApplicationTheme() {
         color: ColorManager.link,
         fontSize: FontSize.s14,
       ),
-      bodyLarge: getBoldStyle(color: ColorManager.grey, fontSize: FontSize.s16),
+      bodyLarge: getBoldStyle(color: ColorManager.grey, fontSize: FontSize.s15),
       bodyMedium: getRegularStyle(
         color: ColorManager.darkGrey,
-        fontSize: FontSize.s16,
+        fontSize: FontSize.s15,
       ),
       bodySmall: getRegularStyle(color: ColorManager.grey),
     ),
 
     // One look for every field (text, dropdown, date): white fill, grey
-    // outline, 10px radius, ~56px tall. Screens must not override these.
+    // outline, 10px radius, ~52px tall. Screens must not override these.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: ColorManager.white,
       isDense: false,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppPadding.p16,
-        vertical: AppPadding.p16,
+        vertical: AppPadding.p14,
       ),
       hintStyle: getRegularStyle(
         color: ColorManager.grey,
-        fontSize: FontSize.s16,
+        fontSize: FontSize.s15,
       ),
       labelStyle: getRegularStyle(
         color: ColorManager.grey,
-        fontSize: FontSize.s16,
+        fontSize: FontSize.s15,
       ),
       floatingLabelStyle: getMediumStyle(
         color: ColorManager.grey,
@@ -197,6 +203,12 @@ ThemeData getApplicationTheme() {
     ),
   );
 }
+
+/// One label size for every kind of button; the colour comes from the button.
+const _buttonTextStyle = TextStyle(
+  fontFamily: FontConstants.fontFamily,
+  fontSize: FontSize.s15,
+);
 
 OutlineInputBorder _fieldBorder(Color color, [double width = AppSize.s1]) =>
     OutlineInputBorder(

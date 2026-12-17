@@ -146,7 +146,6 @@ class _HomePageState extends State<HomePage> {
                     },
                   ),
                 const HomeCarousel(),
-                const SizedBox(height: AppSize.s10),
                 const HomeInfo(),
                 const EventsCards(),
                 const SizedBox(height: 96),

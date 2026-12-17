@@ -5,6 +5,7 @@ import '../../../core/extensions/extension.dart';
 import '../../../domain/entities/blood_types.dart';
 import '../../../domain/entities/donor.dart';
 import '../../../presentation/resources/color_manageer.dart';
+import '../../resources/font_manager.dart';
 import '../../blocs/search/search_bloc.dart';
 
 class ResultTabs extends StatelessWidget {
@@ -18,9 +19,15 @@ class ResultTabs extends StatelessWidget {
           final compatibleTypes = BloodTypes.canReceiveFrom(
             bloodType: state.bloodType,
           );
+          // The tiles grow with the system text size (capped by the caller).
+          const labelSizes = FontSize.s16 + FontSize.s14;
+          final extra =
+              (MediaQuery.textScalerOf(context).scale(labelSizes) -
+                  labelSizes) *
+              1.5;
           return Container(
             width: double.infinity,
-            height: 75,
+            height: 75 + extra,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: ListView.builder(
               physics: const BouncingScrollPhysics(),
@@ -40,7 +47,7 @@ class ResultTabs extends StatelessWidget {
                         duration: const Duration(milliseconds: 300),
                         margin: const EdgeInsets.all(5),
                         width: state.selectedTabIndex == index ? 75 : 65,
-                        height: 60,
+                        height: 60 + extra,
                         decoration: BoxDecoration(
                           color: state.selectedTabIndex == index
                               ? Theme.of(context).primaryColor
@@ -57,7 +64,7 @@ class ResultTabs extends StatelessWidget {
                                 color: state.selectedTabIndex == index
                                     ? Colors.white
                                     : ColorManager.darkGrey,
-                                fontSize: 18,
+                                fontSize: FontSize.s16,
                                 fontWeight: state.selectedTabIndex == index
                                     ? FontWeight.bold
                                     : FontWeight.normal,
@@ -69,7 +76,7 @@ class ResultTabs extends StatelessWidget {
                                 color: state.selectedTabIndex == index
                                     ? ColorManager.white
                                     : ColorManager.darkGrey,
-                                fontSize: 14,
+                                fontSize: FontSize.s14,
                               ),
                             ),
                           ],

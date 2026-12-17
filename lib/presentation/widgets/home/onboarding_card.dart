@@ -19,14 +19,16 @@ class OnboardingCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Expanded(
+            Expanded(
               child: Padding(
-                padding: EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   'مرحبًا بك في نبض اليمن.\n'
                   'ابحث عن متبرع بالدم فورًا من الأعلى، أو سجّل كمتبرع لتنقذ حياة. '
                   'قطرة دم تساوي حياة.',
-                  style: TextStyle(fontSize: 16, height: 1.5),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium!.copyWith(height: 1.5),
                 ),
               ),
             ),

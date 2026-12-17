@@ -109,12 +109,8 @@ class _SearchResultState extends State<SearchResult>
                                         ),
                                       ),
                                     ),
-                                    MediaQuery(
-                                      data: MediaQuery.of(context).copyWith(
-                                        textScaler: const TextScaler.linear(
-                                          1.0,
-                                        ),
-                                      ),
+                                    MediaQuery.withClampedTextScaling(
+                                      maxScaleFactor: 1.3,
                                       child: const ResultTabs(),
                                     ),
                                     (compatibleDonors.isEmpty)

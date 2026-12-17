@@ -17,7 +17,7 @@ class MyButton extends StatelessWidget {
     this.radius = 10,
     this.minWidth = 200,
     this.titleStyle = const TextStyle(
-      fontSize: FontSize.s14,
+      fontSize: FontSize.s15,
       color: ColorManager.white,
       fontFamily: FontConstants.fontFamily,
     ),
