@@ -74,7 +74,10 @@ class HomeWelcome extends StatelessWidget {
                   }
 
                   return Container(
-                    margin: const EdgeInsets.only(top: AppSize.s14, bottom: AppSize.s20),
+                    margin: const EdgeInsets.only(
+                      top: AppSize.s14,
+                      bottom: AppSize.s20,
+                    ),
                     child: MyButton(
                       title: 'سجّل كمتبرع',
                       minWidth: double.infinity,

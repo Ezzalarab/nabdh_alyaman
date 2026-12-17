@@ -1,3 +1,4 @@
+import 'package:nabdh_alyaman/domain/entities/claim.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nabdh_alyaman/core/auth/auth_identifier.dart';
 import 'package:nabdh_alyaman/core/content/slide_image_resolver.dart';
@@ -42,5 +43,28 @@ void main() {
       'hands-donate.jpg',
     ]);
     expect(out.length, 2);
+  });
+}
+
+void claimEmailCodeTests() {
+  test('claim complete carries emailCode only with a new email', () {
+    const withCode = ClaimCompleteParams(
+      identifier: '967771234567',
+      password: 'secret12',
+      fullName: 'أ',
+      bloodType: 'O+',
+      email: 'a@x.com',
+      emailCode: '123456',
+    );
+    expect(withCode.toJson()['emailCode'], '123456');
+    const noEmail = ClaimCompleteParams(
+      identifier: '967771234567',
+      password: 'secret12',
+      fullName: 'أ',
+      bloodType: 'O+',
+      emailCode: '123456',
+    );
+    expect(noEmail.toJson().containsKey('emailCode'), isFalse);
+    expect(noEmail.toJson().containsKey('gender'), isFalse);
   });
 }

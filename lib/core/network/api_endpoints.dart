@@ -28,6 +28,7 @@ class ApiEndpoints {
   static const authClaimVerify = '/auth/claim/verify';
   static const authClaimLookup = '/auth/claim/lookup';
   static const authClaimSendCode = '/auth/claim/send-code';
+  static const authClaimEmailCode = '/auth/claim/email-code';
   static const authClaimComplete = '/auth/claim/complete';
 
   static String locationsDistricts(int stateId) =>

@@ -95,6 +95,11 @@ abstract class AuthRepo {
 
   Future<Either<Failure, Unit>> claimSendCode({required String identifier});
 
+  Future<Either<Failure, Unit>> claimEmailCode({
+    required String identifier,
+    required String email,
+  });
+
   /// يكمل المطالبة ويحفظ الجلسة (الدخول مباشرة).
   Future<Either<Failure, AuthenticatedSession>> claimComplete(
     ClaimCompleteParams params,

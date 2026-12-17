@@ -7,10 +7,12 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/digits.dart';
 import '../../core/extensions/extension.dart';
+import '../../core/error/failures.dart';
 import '../../core/utils.dart';
 import '../../di.dart' as di;
 import '../../domain/entities/blood_types.dart';
 import '../../domain/entities/claim.dart';
+import '../../domain/repositories/auth_repo.dart';
 import '../auth/auth_navigation.dart';
 import '../blocs/auth/auth_bloc.dart';
 import '../blocs/auth/auth_event.dart';
@@ -397,6 +399,9 @@ class _ClaimFormState extends State<_ClaimForm> {
   late final TextEditingController _name;
   late final TextEditingController _locality;
   final _email = TextEditingController();
+  final _emailCode = TextEditingController();
+  bool _emailCodeSent = false;
+  bool _sendingEmailCode = false;
   final _password = TextEditingController();
 
   String? _bloodType;
@@ -434,10 +439,40 @@ class _ClaimFormState extends State<_ClaimForm> {
 
   @override
   void dispose() {
-    for (final c in [_code, _name, _locality, _email, _password]) {
+    for (final c in [_code, _name, _locality, _email, _emailCode, _password]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _sendEmailCode() async {
+    final email = _email.text.trim();
+    if (!EmailValidator.validate(email)) {
+      Utils.showFalureSnackBar(
+        context: context,
+        msg: 'أدخل بريدًا إلكترونيًا صحيحًا أولًا',
+      );
+      return;
+    }
+    setState(() => _sendingEmailCode = true);
+    final res = await di.gi<AuthRepo>().claimEmailCode(
+      identifier: widget.ready.identifier,
+      email: email,
+    );
+    if (!mounted) return;
+    setState(() => _sendingEmailCode = false);
+    res.fold(
+      (f) =>
+          Utils.showFalureSnackBar(context: context, msg: getFailureMessage(f)),
+      (_) {
+        setState(() => _emailCodeSent = true);
+        Utils.showSnackBar(
+          context: context,
+          msg: 'أرسلنا رمزًا إلى $email',
+          color: Colors.green,
+        );
+      },
+    );
   }
 
   void _back() {
@@ -448,6 +483,13 @@ class _ClaimFormState extends State<_ClaimForm> {
   void _submit() {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_step == 0 && !_hasEmailOnRecord && !_emailCodeSent) {
+      Utils.showFalureSnackBar(
+        context: context,
+        msg: 'اضغط «إرسال الرمز إلى بريدي» ثم أدخل الرمز',
+      );
+      return;
+    }
     if (_step < _lastStep) {
       setState(() => _step++);
       return;
@@ -470,6 +512,9 @@ class _ClaimFormState extends State<_ClaimForm> {
           claimToken: widget.ready.claimToken,
           password: _password.text,
           email: _hasEmailOnRecord || email.isEmpty ? null : email,
+          emailCode: _hasEmailOnRecord || email.isEmpty
+              ? null
+              : toAsciiDigits(_emailCode.text.trim()),
           fullName: _name.text.trim(),
           bloodType: _bloodType!,
           gender: (_gender == null || _gender!.isEmpty) ? null : _gender,
@@ -534,7 +579,33 @@ class _ClaimFormState extends State<_ClaimForm> {
               ? null
               : 'صيغة البريد الإلكتروني غير صحيحة';
         },
+        onChanged: (_) {
+          if (_emailCodeSent) setState(() => _emailCodeSent = false);
+        },
       ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          key: const Key('claim_send_email_code'),
+          onPressed: _sendingEmailCode ? null : _sendEmailCode,
+          child: Text(
+            _emailCodeSent ? 'إعادة إرسال الرمز' : 'إرسال الرمز إلى بريدي',
+          ),
+        ),
+      ),
+      if (_emailCodeSent) ...[
+        TextFormField(
+          key: const Key('claim_email_code'),
+          controller: _emailCode,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          decoration: _dec('رمز البريد (6 أرقام)'),
+          validator: (v) =>
+              RegExp(r'^\d{6}$').hasMatch(toAsciiDigits(v?.trim() ?? ''))
+              ? null
+              : 'أدخل الرمز المرسل إلى بريدك',
+        ),
+      ],
       gap,
     ],
     TextFormField(

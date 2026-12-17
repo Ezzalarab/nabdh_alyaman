@@ -287,6 +287,15 @@ class AuthRepositoryImpl implements AuthRepo {
   }
 
   @override
+  Future<Either<Failure, Unit>> claimEmailCode({
+    required String identifier,
+    required String email,
+  }) => _online(() async {
+    await _remote.claimEmailCode(identifier: identifier, email: email);
+    return unit;
+  });
+
+  @override
   Future<Either<Failure, Unit>> claimSendCode({
     required String identifier,
   }) async {

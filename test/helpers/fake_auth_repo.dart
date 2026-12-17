@@ -154,6 +154,12 @@ class FakeAuthRepo implements AuthRepo {
   }
 
   Either<Failure, ClaimLookup>? claimLookupResult;
+  @override
+  Future<Either<Failure, Unit>> claimEmailCode({
+    required String identifier,
+    required String email,
+  }) async => const Right(unit);
+
   Either<Failure, Unit>? claimSendCodeResult;
   Either<Failure, AuthenticatedSession>? claimCompleteResult;
   final claimLookupCalls = <String>[];
