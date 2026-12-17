@@ -10,6 +10,7 @@ class ApiEndpoints {
   static const authLogout = '/auth/logout';
   static const authAccount = '/auth/account';
   static const authDevice = '/auth/device';
+  static const authDeviceGuest = '/auth/device/guest';
   static const authForgotPassword = '/auth/forgot-password';
   static const authVerifyOtp = '/auth/verify-otp';
   static const authResetPassword = '/auth/reset-password';

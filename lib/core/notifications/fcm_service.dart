@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -16,8 +18,12 @@ class FcmService {
     _messaging.onTokenRefresh.listen((_) async {
       if (await _authRepo.hasPersistedSession()) {
         await _authRepo.registerDeviceIfPossible();
+      } else {
+        await _authRepo.registerGuestDeviceIfPossible();
       }
     });
+    // First run, or a new app version: the guest's token is on record.
+    unawaited(_authRepo.registerGuestDeviceIfPossible());
   }
 
   /// Whether the system dialog may still be shown to this user.

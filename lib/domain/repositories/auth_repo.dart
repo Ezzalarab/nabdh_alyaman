@@ -71,6 +71,15 @@ abstract class AuthRepo {
 
   Future<Either<Failure, Unit>> registerDeviceIfPossible();
 
+  /// A guest's push token, so it is on record before any sign-in. Sent on the
+  /// first run and when the token, the app version or the chosen area change;
+  /// never twice with the same values. Errors are ignored.
+  Future<Either<Failure, Unit>> registerGuestDeviceIfPossible();
+
+  /// Remembers the area a guest chose (a governorate or district id) and
+  /// reports it when it differs from the last one sent.
+  Future<void> guestAreaChosen(int locationId);
+
   Future<bool> hasPersistedSession();
 
   /// When tokens exist, restores [AuthenticatedSession] from secure meta (no API call).

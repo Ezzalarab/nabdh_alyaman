@@ -204,6 +204,36 @@ void main() {
     },
   );
 
+  test(
+    'every search tells the chosen area: one district, else the governorate',
+    () async {
+      final areas = <int>[];
+      final b = SearchBloc(
+        searchDonorsUC: SearchDonorsUC(searchRepository: repo),
+        searchCentersUC: SearchCentersUC(searchRepository: repo),
+        onAreaChosen: areas.add,
+      );
+      b.add(
+        const SearchRequested(
+          bloodType: 'O+',
+          stateId: 101,
+          districtIds: [1013],
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      b.add(
+        const SearchRequested(
+          bloodType: 'O+',
+          stateId: 101,
+          districtIds: [1013, 1014],
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(areas, [1013, 101]);
+      await b.close();
+    },
+  );
+
   blocTest<SearchBloc, SearchState>(
     'changing filters drops old results and clears the district (A11)',
     build: () => bloc,

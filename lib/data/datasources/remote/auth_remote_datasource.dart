@@ -26,6 +26,19 @@ abstract class AuthRemoteDataSource {
   Future<void> registerDevice({
     required String token,
     required String platform,
+    String? appVersion,
+    String? locale,
+    int? locationId,
+  });
+
+  /// POST /auth/device/guest: no sign-in; the server limits it per device.
+  /// Fails silently.
+  Future<void> registerGuestDevice({
+    required String token,
+    required String platform,
+    String? appVersion,
+    String? locale,
+    int? locationId,
   });
 
   /// DELETE /auth/account — حذف الحساب نهائيًا من الخادم.
@@ -156,16 +169,51 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> registerDevice({
     required String token,
     required String platform,
+    String? appVersion,
+    String? locale,
+    int? locationId,
   }) async {
     try {
       await _api.post<Map<String, dynamic>>(
         ApiEndpoints.authDevice,
-        data: {'token': token, 'platform': platform},
+        data: _deviceBody(token, platform, appVersion, locale, locationId),
       );
     } on DioException catch (_) {
       // Ignore device registration failures (non-blocking UX).
     }
   }
+
+  @override
+  Future<void> registerGuestDevice({
+    required String token,
+    required String platform,
+    String? appVersion,
+    String? locale,
+    int? locationId,
+  }) async {
+    try {
+      await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authDeviceGuest,
+        data: _deviceBody(token, platform, appVersion, locale, locationId),
+      );
+    } on DioException catch (_) {
+      // A guest's registration never disturbs the app.
+    }
+  }
+
+  Map<String, Object> _deviceBody(
+    String token,
+    String platform,
+    String? appVersion,
+    String? locale,
+    int? locationId,
+  ) => {
+    'token': token,
+    'platform': platform,
+    'appVersion': ?appVersion,
+    'locale': ?locale,
+    'locationId': ?locationId,
+  };
 
   @override
   Future<void> forgotPassword({required String identifier}) async {

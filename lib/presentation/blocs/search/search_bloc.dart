@@ -16,6 +16,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   SearchBloc({
     required SearchDonorsUC searchDonorsUC,
     required SearchCentersUC searchCentersUC,
+    this.onAreaChosen,
   }) : _searchDonorsUC = searchDonorsUC,
        _searchCentersUC = searchCentersUC,
        super(const SearchInitial()) {
@@ -25,6 +26,10 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     on<SearchResetRequested>(_onReset);
     on<SearchLoadMoreRequested>(_onLoadMore);
   }
+
+  /// Told the area of every search: a district when one was picked, else the
+  /// governorate (the guest's push registration uses it).
+  final void Function(int locationId)? onAreaChosen;
 
   final SearchDonorsUC _searchDonorsUC;
   final SearchCentersUC _searchCentersUC;
@@ -87,6 +92,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       return;
     }
 
+    onAreaChosen?.call(districtIds.length == 1 ? districtIds.first : stateId);
     emit(
       SearchLoading(
         bloodType: bloodType,

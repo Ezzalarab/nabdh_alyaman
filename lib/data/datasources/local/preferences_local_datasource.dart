@@ -8,6 +8,11 @@ abstract class PreferencesLocalDataSource {
 
   Future<void> setFlag(String key);
 
+  /// Small string values (last sent push registration, chosen area).
+  Future<String?> getString(String key);
+
+  Future<void> setString(String key, String value);
+
   Future<bool> isEmailCompletionPromptDismissed(String userId);
 
   Future<void> setEmailCompletionPromptDismissed(String userId, bool value);
