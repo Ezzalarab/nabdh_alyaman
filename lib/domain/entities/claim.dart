@@ -100,7 +100,7 @@ class ClaimCompleteParams extends Equatable {
     required this.password,
     required this.fullName,
     required this.bloodType,
-    required this.gender,
+    this.gender,
     this.code,
     this.claimToken,
     this.email,
@@ -117,7 +117,7 @@ class ClaimCompleteParams extends Equatable {
   final String password;
   final String fullName;
   final String bloodType;
-  final String gender;
+  final String? gender;
   final String? code;
 
   /// من `claim/verify`؛ يغني عن [code].
@@ -146,7 +146,7 @@ class ClaimCompleteParams extends Equatable {
       if (email != null && email.isNotEmpty) 'email': email,
       'fullName': fullName.trim(),
       'bloodType': bloodType,
-      'gender': gender,
+      if (gender != null && gender!.isNotEmpty) 'gender': gender,
       'stateId': ?stateId,
       'districtId': ?districtId,
       'locationId': ?locationId,

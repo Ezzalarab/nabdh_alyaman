@@ -91,8 +91,6 @@ void main() {
   ) async {
     await _pump(tester, lookup: Right(_lookup(ClaimVerification.email)));
     expect(find.text(claimTitle), findsOneWidget);
-    expect(find.text('أحمد علي'), findsOneWidget);
-    expect(find.text('الحي الشمالي'), findsOneWidget);
     expect(find.byKey(const Key('claim_code')), findsOneWidget);
     expect(find.byKey(const Key('claim_code_notice')), findsOneWidget);
     // Email is on the record, so it is not asked for again.
@@ -112,7 +110,7 @@ void main() {
       tester,
       lookup: Right(_lookup(ClaimVerification.email)),
     );
-    await tester.tap(find.text('إكمال وتسجيل الدخول'));
+    await tester.tap(find.text('التالي'));
     await tester.pump();
     expect(find.text('أدخل الرمز المكوّن من 6 أرقام'), findsOneWidget);
     expect(find.text('كلمة المرور 6 أحرف على الأقل'), findsOneWidget);
@@ -138,9 +136,17 @@ void main() {
     // A failing reply keeps the test from navigating to the (DI-heavy) home page.
     repo.claimCompleteResult = Left(ValidationFailure(message: 'Invalid code'));
     await tester.enterText(find.byKey(const Key('claim_code')), '123456');
-    await tester.enterText(find.byKey(const Key('claim_name')), 'أحمد محمد');
     await tester.enterText(find.byKey(const Key('claim_password')), 'secret12');
     await tester.enterText(find.byKey(const Key('claim_confirm')), 'secret12');
+    await tester.tap(find.text('التالي'));
+    await tester.pump();
+    expect(find.text('أحمد علي'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('claim_name')), 'أحمد محمد');
+    await tester.tap(find.text('التالي'));
+    await tester.pump();
+    expect(find.text('الحي الشمالي'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('إكمال وتسجيل الدخول'));
     await tester.pump();
     await tester.pump();
@@ -156,8 +162,8 @@ void main() {
     expect(p.password, 'secret12');
     await tester.pump();
     expect(find.text('تأكد من صحة الرمز والبيانات المدخلة'), findsOneWidget);
-    // The form is still there so the user can fix the code.
-    expect(find.byKey(const Key('claim_code')), findsOneWidget);
+    // The form stays so the user can go back and fix the code.
+    expect(find.byKey(const Key('claim_locality')), findsOneWidget);
   });
 
   testWidgets('new server: nothing personal shown until the code is verified', (
@@ -193,13 +199,19 @@ void main() {
     await tester.tap(find.byKey(const Key('claim_verify')));
     await tester.pump();
     await tester.pump();
-    expect(find.text('أحمد علي'), findsOneWidget);
     // Code was consumed by verify: the form no longer asks for it.
     expect(find.byKey(const Key('claim_code')), findsNothing);
 
     repo.claimCompleteResult = Left(ValidationFailure(message: 'x'));
     await tester.enterText(find.byKey(const Key('claim_password')), 'secret12');
     await tester.enterText(find.byKey(const Key('claim_confirm')), 'secret12');
+    await tester.tap(find.text('التالي'));
+    await tester.pump();
+    expect(find.text('أحمد علي'), findsOneWidget);
+    await tester.tap(find.text('التالي'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('إكمال وتسجيل الدخول'));
     await tester.pump();
     await tester.pump();

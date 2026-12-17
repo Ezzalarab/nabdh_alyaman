@@ -406,6 +406,8 @@ class _ClaimFormState extends State<_ClaimForm> {
   int? _districtId;
   DateTime? _birthDate;
   bool _hidePassword = true;
+  int _step = 0;
+  static const _lastStep = 2;
 
   ClaimLookup get _lookup => widget.ready.lookup;
   ClaimPrefill? get _prefill => _lookup.prefill;
@@ -439,23 +441,18 @@ class _ClaimFormState extends State<_ClaimForm> {
     super.dispose();
   }
 
-  Future<void> _pickBirthDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _birthDate ?? DateTime(now.year - 25),
-      firstDate: DateTime(now.year - 80),
-      lastDate: DateTime(now.year - 16, now.month, now.day),
-    );
-    if (picked != null && mounted) setState(() => _birthDate = picked);
+  void _back() {
+    FocusScope.of(context).unfocus();
+    if (_step > 0) setState(() => _step--);
   }
-
-  static String _fmt(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   void _submit() {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_step < _lastStep) {
+      setState(() => _step++);
+      return;
+    }
     if (_stateId == null || _districtId == null) {
       Utils.showFalureSnackBar(
         context: context,
@@ -476,7 +473,7 @@ class _ClaimFormState extends State<_ClaimForm> {
           email: _hasEmailOnRecord || email.isEmpty ? null : email,
           fullName: _name.text.trim(),
           bloodType: _bloodType!,
-          gender: _gender!,
+          gender: (_gender == null || _gender!.isEmpty) ? null : _gender,
           stateId: _stateId,
           districtId: _districtId,
           locationId: _districtId,
@@ -489,10 +486,137 @@ class _ClaimFormState extends State<_ClaimForm> {
 
   InputDecoration _dec(String label) => InputDecoration(labelText: label);
 
+  static const _titles = ['حسابك', 'بياناتك', 'عنوانك'];
+
+  List<Widget> _accountStep(Widget gap) => [
+    if (widget.ready.codeInForm) ...[
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.blue.shade50,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          'أرسلنا رمز تحقق إلى ${_lookup.masked ?? 'بياناتك المسجّلة'}',
+          key: const Key('claim_code_notice'),
+        ),
+      ),
+      gap,
+      TextFormField(
+        key: const Key('claim_code'),
+        controller: _code,
+        keyboardType: TextInputType.number,
+        maxLength: 6,
+        decoration: _dec('رمز التحقق (6 أرقام)'),
+        validator: (v) =>
+            RegExp(r'^\d{6}$').hasMatch(toAsciiDigits(v?.trim() ?? ''))
+            ? null
+            : 'أدخل الرمز المكوّن من 6 أرقام',
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          onPressed: () =>
+              context.read<ClaimBloc>().add(ClaimCodeResendRequested()),
+          child: const Text('إعادة إرسال الرمز'),
+        ),
+      ),
+    ],
+    if (!_hasEmailOnRecord) ...[
+      TextFormField(
+        key: const Key('claim_email'),
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        decoration: _dec('البريد الإلكتروني'),
+        validator: (v) {
+          final s = v?.trim() ?? '';
+          if (s.isEmpty) return 'البريد الإلكتروني مطلوب لاستعادة حسابك';
+          return EmailValidator.validate(s)
+              ? null
+              : 'صيغة البريد الإلكتروني غير صحيحة';
+        },
+      ),
+      gap,
+    ],
+    TextFormField(
+      key: const Key('claim_password'),
+      controller: _password,
+      obscureText: _hidePassword,
+      decoration: _dec('كلمة المرور الجديدة').copyWith(
+        suffixIcon: IconButton(
+          icon: Icon(
+            _hidePassword
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+          ),
+          onPressed: () => setState(() => _hidePassword = !_hidePassword),
+        ),
+      ),
+      validator: (v) => (v == null || v.length < minCharsOfPassword)
+          ? 'كلمة المرور $minCharsOfPassword أحرف على الأقل'
+          : null,
+    ),
+    gap,
+    TextFormField(
+      key: const Key('claim_confirm'),
+      controller: _confirm,
+      obscureText: _hidePassword,
+      decoration: _dec('تأكيد كلمة المرور'),
+      validator: (v) =>
+          v == _password.text ? null : 'كلمتا المرور غير متطابقتين',
+    ),
+  ];
+
+  List<Widget> _profileStep(Widget gap) => [
+    TextFormField(
+      key: const Key('claim_name'),
+      controller: _name,
+      decoration: _dec('الاسم الكامل'),
+      validator: (v) => (v?.trim().isEmpty ?? true) ? 'أدخل اسمك' : null,
+    ),
+    gap,
+    DropdownButtonFormField<String>(
+      borderRadius: kDropdownRadius,
+      elevation: 3,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+      key: const Key('claim_blood'),
+      // ignore: deprecated_member_use
+      value: _bloodType,
+      decoration: _dec('فصيلة الدم'),
+      items: [
+        for (final b in BloodTypes.bloodTypes)
+          DropdownMenuItem(value: b, child: Text(b.bloodLtr)),
+      ],
+      onChanged: (v) => setState(() => _bloodType = v),
+      validator: (v) => v == null ? 'اختر فصيلة الدم' : null,
+    ),
+  ];
+
+  List<Widget> _locationStep(Widget gap) => [
+    StateDistrictPicker(
+      initialStateId: _stateId,
+      initialDistrictId: _districtId,
+      onStateChanged: (v) => _stateId = v,
+      onDistrictChanged: (v) => _districtId = v,
+    ),
+    gap,
+    TextFormField(
+      key: const Key('claim_locality'),
+      controller: _locality,
+      decoration: _dec('المنطقة أو الحي (اختياري)'),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const gap = SizedBox(height: 14);
+    final fields = switch (_step) {
+      0 => _accountStep(gap),
+      1 => _profileStep(gap),
+      _ => _locationStep(gap),
+    };
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Form(
@@ -500,168 +624,59 @@ class _ClaimFormState extends State<_ClaimForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              _prefill == null ? 'أكمل بياناتك لإنشاء حسابك' : claimTitle,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+            if (_step == 0) ...[
+              Text(
+                _prefill == null ? 'أكمل بياناتك لإنشاء حسابك' : claimTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
+              const SizedBox(height: 6),
+              Text(
+                _prefill == null
+                    ? 'لدينا سجل متبرع بهذا الرقم. أكمل بياناتك على خطوات قصيرة وتبرعاتك السابقة تبقى كما هي.'
+                    : 'بياناتك محفوظة لدينا. اختر كلمة مرور وراجع ما تغيّر على خطوات قصيرة، وتبرعاتك السابقة تبقى كما هي.',
+              ),
+              gap,
+            ],
+            Row(
+              children: [
+                Text(
+                  'الخطوة ${_step + 1} من ${_lastStep + 1}: ${_titles[_step]}',
+                  style: theme.textTheme.labelLarge,
+                ),
+              ],
             ),
             const SizedBox(height: 6),
-            Text(
-              _prefill == null
-                  ? 'لدينا سجل متبرع بهذا الرقم. أدخل بياناتك واختر كلمة مرور لتدخل مباشرة، وتبرعاتك السابقة تبقى كما هي.'
-                  : 'هذه البيانات محفوظة لدينا. عدّل ما تغيّر، ثم اختر كلمة مرور لتدخل مباشرة. تبرعاتك السابقة تبقى كما هي.',
+            LinearProgressIndicator(
+              value: (_step + 1) / (_lastStep + 1),
+              minHeight: 4,
+              borderRadius: BorderRadius.circular(4),
             ),
-            gap,
-            if (widget.ready.codeInForm) ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'أرسلنا رمز تحقق إلى ${_lookup.masked ?? 'بياناتك المسجّلة'}',
-                  key: const Key('claim_code_notice'),
-                ),
-              ),
-              gap,
-              TextFormField(
-                key: const Key('claim_code'),
-                controller: _code,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                decoration: _dec('رمز التحقق (6 أرقام)'),
-                validator: (v) =>
-                    RegExp(r'^\d{6}$').hasMatch(toAsciiDigits(v?.trim() ?? ''))
-                    ? null
-                    : 'أدخل الرمز المكوّن من 6 أرقام',
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: () =>
-                      context.read<ClaimBloc>().add(ClaimCodeResendRequested()),
-                  child: const Text('إعادة إرسال الرمز'),
-                ),
-              ),
-            ],
-            TextFormField(
-              key: const Key('claim_name'),
-              controller: _name,
-              decoration: _dec('الاسم الكامل'),
-              validator: (v) =>
-                  (v?.trim().isEmpty ?? true) ? 'أدخل اسمك' : null,
-            ),
-            gap,
-            DropdownButtonFormField<String>(
-              borderRadius: kDropdownRadius,
-              elevation: 3,
-              menuMaxHeight: 320,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded),
-              key: const Key('claim_blood'),
-              // ignore: deprecated_member_use
-              value: _bloodType,
-              decoration: _dec('فصيلة الدم'),
-              items: [
-                for (final b in BloodTypes.bloodTypes)
-                  DropdownMenuItem(value: b, child: Text(b.bloodLtr)),
-              ],
-              onChanged: (v) => setState(() => _bloodType = v),
-              validator: (v) => v == null ? 'اختر فصيلة الدم' : null,
-            ),
-            gap,
-            DropdownButtonFormField<String>(
-              borderRadius: kDropdownRadius,
-              elevation: 3,
-              menuMaxHeight: 320,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded),
-              key: const Key('claim_gender'),
-              // ignore: deprecated_member_use
-              value: _gender,
-              decoration: _dec('الجنس'),
-              items: [
-                for (final g in _genders)
-                  DropdownMenuItem(value: g.$1, child: Text(g.$2)),
-              ],
-              onChanged: (v) => setState(() => _gender = v),
-              validator: (v) => v == null ? 'اختر الجنس' : null,
-            ),
-            gap,
-            StateDistrictPicker(
-              initialStateId: _stateId,
-              initialDistrictId: _districtId,
-              onStateChanged: (v) => _stateId = v,
-              onDistrictChanged: (v) => _districtId = v,
-            ),
-            gap,
-            TextFormField(
-              key: const Key('claim_locality'),
-              controller: _locality,
-              decoration: _dec('الحي / المنطقة (اختياري)'),
-            ),
-            gap,
-            InkWell(
-              onTap: _pickBirthDate,
-              child: InputDecorator(
-                decoration: _dec('تاريخ الميلاد (اختياري)'),
-                child: Text(
-                  _birthDate == null ? 'اختر التاريخ' : _fmt(_birthDate!),
-                ),
-              ),
-            ),
-            gap,
-            if (!_hasEmailOnRecord) ...[
-              TextFormField(
-                key: const Key('claim_email'),
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: _dec('البريد الإلكتروني'),
-                validator: (v) {
-                  final s = v?.trim() ?? '';
-                  if (s.isEmpty) {
-                    return 'البريد الإلكتروني مطلوب لاستعادة حسابك';
-                  }
-                  return EmailValidator.validate(s)
-                      ? null
-                      : 'صيغة البريد الإلكتروني غير صحيحة';
-                },
-              ),
-              gap,
-            ],
-            TextFormField(
-              key: const Key('claim_password'),
-              controller: _password,
-              obscureText: _hidePassword,
-              decoration: _dec('كلمة المرور الجديدة').copyWith(
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _hidePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  onPressed: () =>
-                      setState(() => _hidePassword = !_hidePassword),
-                ),
-              ),
-              validator: (v) => (v == null || v.length < minCharsOfPassword)
-                  ? 'كلمة المرور $minCharsOfPassword أحرف على الأقل'
-                  : null,
-            ),
-            gap,
-            TextFormField(
-              key: const Key('claim_confirm'),
-              controller: _confirm,
-              obscureText: _hidePassword,
-              decoration: _dec('تأكيد كلمة المرور'),
-              validator: (v) =>
-                  v == _password.text ? null : 'كلمتا المرور غير متطابقتين',
-            ),
+            const SizedBox(height: 18),
+            ...fields,
             const SizedBox(height: 22),
-            MyButton(
-              title: 'إكمال وتسجيل الدخول',
-              onPressed: _submit,
-              minWidth: double.infinity,
+            Row(
+              children: [
+                if (_step > 0) ...[
+                  Expanded(
+                    child: MyButton(
+                      title: 'السابق',
+                      variant: MyButtonVariant.secondary,
+                      onPressed: _back,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  flex: 2,
+                  child: MyButton(
+                    title: _step < _lastStep ? 'التالي' : 'إكمال وتسجيل الدخول',
+                    onPressed: _submit,
+                    minWidth: double.infinity,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
