@@ -199,6 +199,11 @@ Future<Position?> tryCurrentPosition() {
 }
 
 Future<Position?>? _positionLookup;
+bool _askedForLocation = false;
+
+/// The user asked for nearby results: the next search may ask for the
+/// location permission again.
+void allowLocationPrompt() => _askedForLocation = false;
 
 Future<Position?> _lookupPosition() async {
   final at = _cachedPositionAt;
@@ -211,7 +216,9 @@ Future<Position?> _lookupPosition() async {
     final enabled = await Geolocator.isLocationServiceEnabled();
     if (!enabled) return null;
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.denied && !_askedForLocation) {
+      // Ask once per app run: the next search must not ask again after a no.
+      _askedForLocation = true;
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied ||

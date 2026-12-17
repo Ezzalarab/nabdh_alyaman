@@ -9,6 +9,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/extensions/extension.dart';
+import '../../../data/datasources/remote/search_remote_datasource.dart'
+    show allowLocationPrompt;
 import '../../../domain/entities/blood_center.dart';
 import '../../../domain/entities/blood_types.dart';
 import '../../../domain/entities/donor.dart';
@@ -113,6 +115,7 @@ class _SearchResultState extends State<SearchResult>
       return;
     }
     if (!mounted) return;
+    allowLocationPrompt();
     context.read<SearchBloc>().add(
       SearchRequested(
         bloodType: state.bloodType,
