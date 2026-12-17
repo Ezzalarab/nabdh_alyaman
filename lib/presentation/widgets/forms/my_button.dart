@@ -1,76 +1,75 @@
 import 'package:flutter/material.dart';
 
-import '../../../presentation/resources/values_manager.dart';
-import '../../resources/color_manageer.dart';
-import '../../resources/font_manager.dart';
+import '../../resources/values_manager.dart';
+import 'button_styles.dart';
+
+/// The three button levels of the app. Colours and text come from the theme.
+enum MyButtonVariant { primary, secondary, text }
 
 class MyButton extends StatelessWidget {
   const MyButton({
     super.key,
     required this.title,
     required this.onPressed,
+    this.variant = MyButtonVariant.primary,
+    this.destructive = false,
     this.icon,
-    this.isPrefexIcon = false,
-    this.color = ColorManager.primary,
-    this.contentPadding = const EdgeInsets.all(0.0),
-    this.height = 50,
-    this.radius = 10,
     this.minWidth = 200,
-    this.titleStyle = const TextStyle(
-      fontSize: FontSize.s15,
-      color: ColorManager.white,
-      fontFamily: FontConstants.fontFamily,
-    ),
   });
-  final Color color;
-  final double height, radius, minWidth;
+
   final String title;
-  final VoidCallback onPressed;
-  final TextStyle? titleStyle;
-  final EdgeInsetsGeometry contentPadding;
-  final bool isPrefexIcon;
-  final Widget? icon;
+  final VoidCallback? onPressed;
+  final MyButtonVariant variant;
+
+  /// Cancelling or deleting something: outlined in the error colour.
+  final bool destructive;
+  final IconData? icon;
+  final double minWidth;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
-      child: MaterialButton(
-        elevation: AppSize.s2,
-        color: color,
-        disabledColor: ColorManager.grey1,
-        disabledTextColor: ColorManager.grey,
+    final label = Text(title, textAlign: TextAlign.center);
+    final size = Size(minWidth.isFinite ? minWidth : 64, AppSize.s48);
+    final sizeStyle = ButtonStyle(
+      // An infinite minWidth means "fill the parent".
+      minimumSize: WidgetStatePropertyAll(size),
+    );
+    final glyph = icon == null ? null : Icon(icon, size: AppSize.s20);
+    final Widget button;
+    if (destructive) {
+      button = OutlinedButton.icon(
+        style: destructiveOutlinedStyle(context).merge(sizeStyle),
         onPressed: onPressed,
-        minWidth: minWidth,
-        height: height,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(radius)),
+        icon: glyph,
+        label: label,
+      );
+    } else {
+      button = switch (variant) {
+        MyButtonVariant.primary => FilledButton.icon(
+          style: sizeStyle,
+          onPressed: onPressed,
+          icon: glyph,
+          label: label,
         ),
-        child: Padding(
-          padding: contentPadding,
-          child: icon == null
-              ? Text(title, textAlign: TextAlign.center, style: titleStyle)
-              : Flex(
-                  direction: Axis.horizontal,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    isPrefexIcon
-                        ? FittedBox(fit: BoxFit.contain, child: icon!)
-                        : const SizedBox(),
-                    Flexible(
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: titleStyle,
-                      ),
-                    ),
-                    isPrefexIcon
-                        ? const SizedBox()
-                        : FittedBox(fit: BoxFit.contain, child: icon!),
-                  ],
-                ),
+        MyButtonVariant.secondary => OutlinedButton.icon(
+          style: sizeStyle,
+          onPressed: onPressed,
+          icon: glyph,
+          label: label,
         ),
-      ),
+        MyButtonVariant.text => TextButton.icon(
+          style: sizeStyle,
+          onPressed: onPressed,
+          icon: glyph,
+          label: label,
+        ),
+      };
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSize.s10),
+      child: minWidth.isFinite
+          ? button
+          : SizedBox(width: double.infinity, child: button),
     );
   }
 }

@@ -78,9 +78,6 @@ class HomeWelcome extends StatelessWidget {
                     child: MyButton(
                       title: 'سجّل كمتبرع',
                       minWidth: double.infinity,
-                      height: AppSize.s48,
-                      titleStyle: Theme.of(context).textTheme.titleLarge,
-                      color: Theme.of(context).primaryColor,
                       onPressed: () {
                         Navigator.push<void>(
                           context,

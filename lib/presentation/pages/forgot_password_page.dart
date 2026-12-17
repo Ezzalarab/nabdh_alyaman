@@ -207,8 +207,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           const SizedBox(height: AppSize.s30),
           MyButton(
             title: 'متابعة',
-            color: Theme.of(context).primaryColor,
-            titleStyle: Theme.of(context).textTheme.titleLarge,
             onPressed: _submitIdentifier,
             minWidth: double.infinity,
           ),
@@ -243,8 +241,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           const SizedBox(height: AppSize.s30),
           MyButton(
             title: 'تأكيد',
-            color: Theme.of(context).primaryColor,
-            titleStyle: Theme.of(context).textTheme.titleLarge,
             onPressed: _submitOtp,
             minWidth: double.infinity,
           ),
@@ -304,8 +300,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           const SizedBox(height: AppSize.s30),
           MyButton(
             title: 'حفظ',
-            color: Theme.of(context).primaryColor,
-            titleStyle: Theme.of(context).textTheme.titleLarge,
             onPressed: _submitNewPassword,
             minWidth: double.infinity,
           ),

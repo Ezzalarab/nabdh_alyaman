@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/error/failures.dart';
 import '../../../di.dart' as di;
 import '../../../domain/usecases/blood_request_use_case.dart';
+import '../../resources/values_manager.dart';
 
 /// أسباب البلاغ كما يقبلها الخادم (`POST /blood-requests/:id/report`).
 const bloodRequestReportReasons = <String, String>{
@@ -162,11 +163,7 @@ class _ReportBloodRequestSheetState extends State<ReportBloodRequestSheet> {
             FilledButton(
               onPressed: _reason == null || _sending ? null : _submit,
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.red.shade700,
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                minimumSize: const Size.fromHeight(AppSize.s48),
               ),
               child: _sending
                   ? const SizedBox(

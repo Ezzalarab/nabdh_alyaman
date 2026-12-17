@@ -173,9 +173,6 @@ class _SearchPageState extends State<SearchPage> {
               onPressed: _onDistressPressed,
               icon: const Icon(Icons.emergency_outlined, size: 20),
               label: const Text('استغاثة'),
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).primaryColor,
-              ),
             ),
             const SizedBox(width: 8),
           ],

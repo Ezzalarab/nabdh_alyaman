@@ -15,28 +15,10 @@ class SelectPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
+    return OutlinedButton.icon(
       onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        elevation: 10,
-        backgroundColor: Colors.grey.shade200,
-        shape: const StadiumBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          // crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(icon, color: Colors.black),
-            const SizedBox(width: 14),
-            Text(
-              textLabel,
-              style: const TextStyle(fontSize: 18, color: Colors.black),
-            ),
-          ],
-        ),
-      ),
+      icon: Icon(icon),
+      label: Text(textLabel),
     );
   }
 }

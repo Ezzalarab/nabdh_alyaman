@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/error/failures.dart';
 import '../../../di.dart' as di;
 import '../../../domain/usecases/report_donor_uc.dart';
+import '../../resources/values_manager.dart';
 
 const donorReportSuccessMessage = 'تم إرسال البلاغ، شكرًا لك. سيراجعه فريقنا.';
 const donorReportAlreadyMessage = 'سبق أن أبلغت عن هذا المتبرع، شكرًا لك.';
@@ -157,11 +158,7 @@ class _ReportDonorSheetState extends State<ReportDonorSheet> {
             FilledButton(
               onPressed: _reason == null || _sending ? null : _submit,
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.red.shade700,
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                minimumSize: const Size.fromHeight(AppSize.s48),
               ),
               child: _sending
                   ? const SizedBox(

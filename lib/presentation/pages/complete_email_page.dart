@@ -122,8 +122,6 @@ class _CompleteEmailPageState extends State<CompleteEmailPage> {
                     const SizedBox(height: AppSize.s30),
                     MyButton(
                       title: 'حفظ البريد',
-                      color: Theme.of(context).primaryColor,
-                      titleStyle: Theme.of(context).textTheme.titleLarge,
                       onPressed: _submit,
                       minWidth: double.infinity,
                     ),

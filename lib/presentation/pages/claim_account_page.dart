@@ -221,7 +221,6 @@ class _IdentifierStep extends StatelessWidget {
             const SizedBox(height: 20),
             MyButton(
               title: 'بحث عن بياناتي',
-              color: Theme.of(context).primaryColor,
               onPressed: onLookup,
               minWidth: double.infinity,
             ),
@@ -314,7 +313,6 @@ class _CodeStepState extends State<_CodeStep> {
             MyButton(
               key: const Key('claim_verify'),
               title: 'تحقق',
-              color: Theme.of(context).primaryColor,
               onPressed: _submit,
               minWidth: double.infinity,
             ),
@@ -560,10 +558,10 @@ class _ClaimFormState extends State<_ClaimForm> {
             ),
             gap,
             DropdownButtonFormField<String>(
-      borderRadius: kDropdownRadius,
-      elevation: 3,
-      menuMaxHeight: 320,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+              borderRadius: kDropdownRadius,
+              elevation: 3,
+              menuMaxHeight: 320,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded),
               key: const Key('claim_blood'),
               // ignore: deprecated_member_use
               value: _bloodType,
@@ -577,10 +575,10 @@ class _ClaimFormState extends State<_ClaimForm> {
             ),
             gap,
             DropdownButtonFormField<String>(
-      borderRadius: kDropdownRadius,
-      elevation: 3,
-      menuMaxHeight: 320,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+              borderRadius: kDropdownRadius,
+              elevation: 3,
+              menuMaxHeight: 320,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded),
               key: const Key('claim_gender'),
               // ignore: deprecated_member_use
               value: _gender,
@@ -665,7 +663,6 @@ class _ClaimFormState extends State<_ClaimForm> {
             const SizedBox(height: 22),
             MyButton(
               title: 'إكمال وتسجيل الدخول',
-              color: theme.primaryColor,
               onPressed: _submit,
               minWidth: double.infinity,
             ),

@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../../common/app_list_tile.dart';
+
 class HomeDrawerMenuItem extends StatelessWidget {
   const HomeDrawerMenuItem({
     required this.title,
     required this.icon,
     required this.onTap,
+    this.destructive = false,
     super.key,
   });
 
   final String title;
   final IconData icon;
   final VoidCallback onTap;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+    return AppListTile(
+      title: title,
+      icon: icon,
       onTap: onTap,
+      destructive: destructive,
     );
   }
 }

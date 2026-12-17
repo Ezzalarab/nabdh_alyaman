@@ -11,6 +11,8 @@ import '../widgets/common/loading_widget.dart';
 import '../widgets/notifications/notification_date.dart';
 import '../widgets/notifications/notification_tips.dart';
 import 'notification_settings_page.dart';
+import '../widgets/common/app_list_tile.dart';
+import '../resources/values_manager.dart';
 
 class NotificationPage extends StatefulWidget {
   const NotificationPage({super.key});
@@ -221,39 +223,42 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: onTap,
-      trailing: PopupMenuButton<void>(
-        itemBuilder: (_) => [
-          PopupMenuItem<void>(
-            onTap: onMute,
-            child: const Text('لا أريد هذا النوع'),
-          ),
-        ],
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppPadding.p12,
+        vertical: AppSize.s4,
       ),
-      tileColor: item.isRead
-          ? null
-          : ColorManager.primary.withValues(alpha: 0.05),
-      title: Text(
-        item.title.isNotEmpty ? item.title : 'إشعار',
-        style: TextStyle(
-          fontWeight: item.isRead ? FontWeight.normal : FontWeight.bold,
-        ),
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (item.body.isNotEmpty) Text(item.body),
-          if (item.createdAt.isNotEmpty)
-            Text(
-              formatNotificationDate(item.createdAt),
-              style: Theme.of(context).textTheme.bodySmall,
+      elevation: AppSize.s0,
+      clipBehavior: Clip.antiAlias,
+      child: AppListTile(
+        onTap: onTap,
+        trailing: PopupMenuButton<void>(
+          itemBuilder: (_) => [
+            PopupMenuItem<void>(
+              onTap: onMute,
+              child: const Text('لا أريد هذا النوع'),
             ),
-        ],
-      ),
-      leading: Icon(
-        item.isRead ? Icons.notifications_none : Icons.notifications_active,
-        color: ColorManager.primary,
+          ],
+        ),
+        tileColor: item.isRead
+            ? null
+            : ColorManager.primary.withValues(alpha: 0.05),
+        title: item.title.isNotEmpty ? item.title : 'إشعار',
+        emphasized: !item.isRead,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (item.body.isNotEmpty) Text(item.body),
+            if (item.createdAt.isNotEmpty)
+              Text(
+                formatNotificationDate(item.createdAt),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
+        icon: item.isRead
+            ? Icons.notifications_none
+            : Icons.notifications_active,
       ),
     );
   }

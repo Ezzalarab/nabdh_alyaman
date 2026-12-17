@@ -71,6 +71,7 @@ class DeleteAccountDrawerItem extends StatelessWidget {
     return HomeDrawerMenuItem(
       title: 'حذف الحساب',
       icon: Icons.person_remove_outlined,
+      destructive: true,
       onTap: () {
         Navigator.of(context).pop();
         Navigator.push<void>(

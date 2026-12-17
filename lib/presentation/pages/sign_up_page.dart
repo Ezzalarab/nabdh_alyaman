@@ -136,7 +136,6 @@ class _SignUpPageState extends State<SignUpPage> {
         actions: [
           MyButton(
             title: 'سماح',
-            color: ColorManager.success,
             minWidth: 100,
             onPressed: () async {
               Navigator.of(dialogContext).pop();
@@ -151,7 +150,7 @@ class _SignUpPageState extends State<SignUpPage> {
           ),
           MyButton(
             title: 'رفض',
-            color: ColorManager.error,
+            variant: MyButtonVariant.secondary,
             minWidth: 100,
             onPressed: () => Navigator.pop(dialogContext),
           ),
@@ -361,15 +360,9 @@ class _SignUpPageState extends State<SignUpPage> {
                           Expanded(
                             child: MyButton(
                               title: AppStrings.signUpPreviousButton,
-                              color: ColorManager.grey1,
-                              titleStyle: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(color: ColorManager.primary),
                               onPressed: () => setState(() => _step--),
-                              icon: const Icon(
-                                Icons.arrow_back_ios,
-                                color: ColorManager.primary,
-                              ),
-                              isPrefexIcon: true,
+                              icon: Icons.arrow_back_ios,
+                              variant: MyButtonVariant.secondary,
                             ),
                           ),
                         if (_step > 0) const SizedBox(width: 12),
@@ -379,8 +372,6 @@ class _SignUpPageState extends State<SignUpPage> {
                             title: _step == 2
                                 ? AppStrings.signUpCreateButton
                                 : AppStrings.signUpNextButton,
-                            color: Theme.of(context).primaryColor,
-                            titleStyle: Theme.of(context).textTheme.titleLarge,
                             onPressed: () => advance(),
                           ),
                         ),
@@ -409,14 +400,7 @@ class _SignUpPageState extends State<SignUpPage> {
                                   builder: (_) => const SignInPage(),
                                 ),
                               ),
-                              child: Text(
-                                AppStrings.signUpSignInLink,
-                                style: const TextStyle(
-                                  color: ColorManager.link,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                              child: const Text(AppStrings.signUpSignInLink),
                             ),
                           ],
                         ),
@@ -430,14 +414,7 @@ class _SignUpPageState extends State<SignUpPage> {
                               builder: (_) => const SignUpCenter(),
                             ),
                           ),
-                          child: Text(
-                            AppStrings.signUpAsCenterLink,
-                            style: TextStyle(
-                              color: ColorManager.link,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          child: const Text(AppStrings.signUpAsCenterLink),
                         ),
                       ),
                     ],

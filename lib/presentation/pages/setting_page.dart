@@ -22,6 +22,7 @@ import '../widgets/setting/profile_body.dart';
 import '../widgets/setting/select_photo_options_screen.dart';
 import 'delete_account_page.dart';
 import 'notification_settings_page.dart';
+import '../widgets/common/app_list_tile.dart';
 
 class SettingPage extends StatefulWidget {
   static const String routeName = "setting";
@@ -149,32 +150,31 @@ class _SettingPageState extends State<SettingPage> {
                     )
                   else
                     const LoadingWidget(),
-                  const Divider(height: 32),
-                  ListTile(
-                    leading: const Icon(Icons.notifications_outlined),
-                    title: const Text('الإشعارات'),
-                    onTap: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const NotificationSettingsPage(),
+                  AppListSection(
+                    title: 'الحساب',
+                    children: [
+                      AppListTile(
+                        icon: Icons.notifications_outlined,
+                        title: 'الإشعارات',
+                        onTap: () => Navigator.push<void>(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NotificationSettingsPage(),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.person_remove_outlined,
-                      color: ColorManager.error,
-                    ),
-                    title: const Text(
-                      'حذف الحساب',
-                      style: TextStyle(color: ColorManager.error),
-                    ),
-                    onTap: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const DeleteAccountPage(),
+                      AppListTile(
+                        icon: Icons.person_remove_outlined,
+                        title: 'حذف الحساب',
+                        destructive: true,
+                        onTap: () => Navigator.push<void>(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const DeleteAccountPage(),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: AppSize.s20),
                 ],

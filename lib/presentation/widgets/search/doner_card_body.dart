@@ -9,6 +9,7 @@ import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_state.dart';
 import '../../pages/sign_in_page.dart';
 import 'report_donor_sheet.dart';
+import '../forms/button_styles.dart';
 
 class DonerCardBody extends StatelessWidget {
   const DonerCardBody({
@@ -65,25 +66,26 @@ class DonerCardBody extends StatelessWidget {
               children: [
                 Expanded(
                   child: _actionButton(
-                    color: Colors.green,
+                    primary: true,
                     icon: Icons.phone,
                     scheme: 'tel',
+                    tooltip: 'اتصال',
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _actionButton(
-                    color: Colors.amber,
                     icon: Icons.message,
                     scheme: 'sms',
+                    tooltip: 'رسالة',
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _actionButton(
-                    color: const Color(0xFF25D366),
                     icon: Icons.chat,
                     scheme: 'whatsapp',
+                    tooltip: 'واتساب',
                   ),
                 ),
               ],
@@ -128,7 +130,7 @@ class DonerCardBody extends StatelessWidget {
               onPressed: () => _report(context),
               icon: const Icon(Icons.flag_outlined, size: 18),
               label: const Text('إبلاغ عن هذا المتبرع'),
-              style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+              style: destructiveTextStyle(context),
             ),
         ],
       ),
@@ -136,32 +138,27 @@ class DonerCardBody extends StatelessWidget {
   }
 
   Widget _actionButton({
-    required Color color,
     required IconData icon,
     required String scheme,
+    required String tooltip,
+    bool primary = false,
   }) {
-    return Material(
-      color: color,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () async {
-          // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
-          if (scheme == 'whatsapp') {
-            await launchUrl(
-              Uri.parse('https://wa.me/${_whatsappNumber(phone)}'),
-              mode: LaunchMode.externalApplication,
-            );
-            return;
-          }
-          await launchUrl(Uri(scheme: scheme, path: phone));
-        },
-        child: SizedBox(
-          height: 48,
-          child: Icon(icon, color: Colors.white, size: 28),
-        ),
-      ),
-    );
+    Future<void> open() async {
+      // universalLinksOnly broke tel:/sms: on iOS; plain launchUrl works.
+      if (scheme == 'whatsapp') {
+        await launchUrl(
+          Uri.parse('https://wa.me/${_whatsappNumber(phone)}'),
+          mode: LaunchMode.externalApplication,
+        );
+        return;
+      }
+      await launchUrl(Uri(scheme: scheme, path: phone));
+    }
+
+    final child = Tooltip(message: tooltip, child: Icon(icon));
+    return primary
+        ? FilledButton(onPressed: open, child: child)
+        : OutlinedButton(onPressed: open, child: child);
   }
 }
 

@@ -288,10 +288,6 @@ class _SearchMapViewState extends State<_SearchMapView> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ColorManager.primary,
-                    foregroundColor: ColorManager.white,
-                  ),
                   onPressed: () {
                     Navigator.pop(sheetContext);
                     _callDonor(p);
