@@ -30,7 +30,9 @@ Failure mapDioExceptionToFailure(DioException e) {
     claim = data['claim']?.toString();
   }
 
-  if (data is Map && data['fields'] is Map && (status == 400 || status == 409)) {
+  if (data is Map &&
+      data['fields'] is Map &&
+      (status == 400 || status == 409)) {
     final f = <String, String>{};
     (data['fields'] as Map).forEach((k, v) {
       final t = v?.toString() ?? '';

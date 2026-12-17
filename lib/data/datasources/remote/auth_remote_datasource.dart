@@ -103,6 +103,13 @@ abstract class AuthRemoteDataSource {
   /// `POST auth/claim/send-code` — إعادة إرسال الرمز.
   Future<void> claimSendCode({required String identifier});
 
+  /// `POST auth/claim/email-code` — code to the new email of a record
+  /// that has none.
+  Future<void> claimEmailCode({
+    required String identifier,
+    required String email,
+  });
+
   /// `POST auth/claim/complete` — يعيد الجلسة كالتسجيل.
   Future<AuthTokensResult> claimComplete(ClaimCompleteParams params);
 }
@@ -476,6 +483,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       await _api.post<dynamic>(
         ApiEndpoints.authClaimSendCode,
         data: {'identifier': identifier},
+      );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<void> claimEmailCode({
+    required String identifier,
+    required String email,
+  }) async {
+    try {
+      await _api.post<dynamic>(
+        ApiEndpoints.authClaimEmailCode,
+        data: {'identifier': identifier, 'email': email},
       );
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
