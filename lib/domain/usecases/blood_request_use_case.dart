@@ -39,4 +39,7 @@ class BloodRequestUseCase {
     required String reason,
     String? details,
   }) => _repository.report(id: id, reason: reason, details: details);
+
+  Future<Either<Failure, String>> contactPhone(String id) =>
+      _repository.contactPhone(id);
 }

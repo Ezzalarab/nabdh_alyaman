@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../di.dart' as di;
+import '../../../domain/usecases/blood_request_use_case.dart';
 
 import '../../../domain/entities/blood_request.dart';
 import '../../blocs/auth/auth_bloc.dart';
@@ -48,6 +52,10 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
   /// Last loaded request, kept on screen while a status update runs or fails.
   BloodRequest? _request;
 
+  /// The requester's phone; null unless the server allowed it for this user.
+  String? _phone;
+  bool _contactAsked = false;
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +74,22 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
       BloodRequestDetailLoadRequested(id: widget.requestId),
     );
   }
+
+  Future<void> _loadContact(BloodRequest request) async {
+    // Only a signed-in user who is not the requester can be one of the donors.
+    final auth = context.read<AuthBloc>().state;
+    if (!request.isOpen ||
+        auth is! AuthAuthenticated ||
+        _isOwner(request, auth)) {
+      return;
+    }
+    final result = await di.gi<BloodRequestUseCase>().contactPhone(request.id);
+    if (!mounted) return;
+    setState(() => _phone = result.fold((_) => null, (p) => p));
+  }
+
+  Future<void> _contact(Uri uri) =>
+      launchUrl(uri, mode: LaunchMode.externalApplication);
 
   Future<void> _confirmStatus(String status, String label) async {
     final ok = await showDialog<bool>(
@@ -141,7 +165,13 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
           }
         },
         builder: (context, state) {
-          if (state is BloodRequestDetailLoaded) _request = state.request;
+          if (state is BloodRequestDetailLoaded) {
+            _request = state.request;
+            if (!_contactAsked) {
+              _contactAsked = true;
+              _loadContact(state.request);
+            }
+          }
           final request = _request;
           if (request == null) {
             if (state is BloodRequestFailure) {
@@ -195,7 +225,7 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                           bold: true,
                         ),
                         _DetailRow(
-                          label: 'المستشفى',
+                          label: 'مكان اللقاء',
                           value: request.hospitalName,
                         ),
                         if (request.patientName != null &&
@@ -205,11 +235,7 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                             value: request.patientName!,
                           ),
                         _DetailRow(
-                          label: 'عدد الوحدات',
-                          value: request.unitsNeeded.toString(),
-                        ),
-                        _DetailRow(
-                          label: 'درجة الإلحاح',
+                          label: 'نوع الطلب',
                           value: urgencyLabel(request.urgency),
                           valueColor: request.urgency == 'CRITICAL'
                               ? ColorManager.error
@@ -237,6 +263,27 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
                       ],
                     ),
                   ),
+                  if (_phone != null) ...[
+                    const SizedBox(height: 16),
+                    MyButton(
+                      title: 'اتصال بطالب الدم',
+                      icon: Icons.call,
+                      onPressed: () =>
+                          _contact(Uri(scheme: 'tel', path: _phone)),
+                    ),
+                    const SizedBox(height: 8),
+                    MyButton(
+                      title: 'واتساب',
+                      variant: MyButtonVariant.secondary,
+                      icon: Icons.chat_outlined,
+                      onPressed: () => _contact(
+                        Uri.https(
+                          'wa.me',
+                          '/${_phone!.replaceAll(RegExp(r'[^0-9]'), '')}',
+                        ),
+                      ),
+                    ),
+                  ],
                   if (showActions) ...[
                     const SizedBox(height: 24),
                     MyButton(

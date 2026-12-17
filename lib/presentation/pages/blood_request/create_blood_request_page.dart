@@ -6,7 +6,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../core/notifications/visible_screen.dart';
-import '../../../core/digits.dart';
 import '../../../domain/entities/blood_request.dart';
 import '../../../domain/entities/blood_types.dart';
 import '../../blocs/blood_request/blood_request_bloc.dart';
@@ -42,10 +41,11 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
   final _formKey = GlobalKey<FormState>();
   final _hospitalController = TextEditingController();
   final _patientController = TextEditingController();
-  final _unitsController = TextEditingController(text: '1');
 
   String? _bloodType;
-  String _urgency = 'NORMAL';
+  String? _urgency;
+  bool _sharePhone = true;
+  bool _urgencyMissing = false;
   int? _stateId;
   int? _districtId;
   double? _lat;
@@ -63,7 +63,6 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
     VisibleScreen.leaveCreate();
     _hospitalController.dispose();
     _patientController.dispose();
-    _unitsController.dispose();
     super.dispose();
   }
 
@@ -97,7 +96,9 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
   }
 
   void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+    final valid = _formKey.currentState!.validate();
+    setState(() => _urgencyMissing = _urgency == null);
+    if (!valid || _urgency == null) return;
     if (_bloodType == null) {
       Fluttertoast.showToast(msg: 'اختر فصيلة الدم');
       return;
@@ -110,7 +111,6 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
       Fluttertoast.showToast(msg: 'حدّد موقعك الحالي أولًا');
       return;
     }
-    final units = int.parse(toAsciiDigits(_unitsController.text.trim()));
     context.read<BloodRequestBloc>().add(
       BloodRequestCreateSubmitted(
         BloodRequestCreateParams(
@@ -119,11 +119,11 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
           hospitalName: _hospitalController.text.trim(),
           lat: _lat!,
           lon: _lon!,
-          unitsNeeded: units,
           patientName: _patientController.text.trim().isEmpty
               ? null
               : _patientController.text.trim(),
-          urgency: _urgency,
+          urgency: _urgency!,
+          sharePhone: _sharePhone,
         ),
       ),
     );
@@ -199,15 +199,28 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                       HospitalFormFields(
                         hospitalController: _hospitalController,
                         patientController: _patientController,
-                        unitsController: _unitsController,
                       ),
                       const SizedBox(height: 16),
                       UrgencySelector(
-                        // ignore: deprecated_member_use
                         value: _urgency,
+                        errorText: _urgencyMissing && _urgency == null
+                            ? 'اختر نوع الطلب'
+                            : null,
                         onChanged: loading
                             ? (_) {}
-                            : (v) => setState(() => _urgency = v),
+                            : (v) => setState(() {
+                                _urgency = v;
+                                _urgencyMissing = false;
+                              }),
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('أظهر رقمي لمن يصله الطلب ليتصل بي'),
+                        value: _sharePhone,
+                        onChanged: loading
+                            ? null
+                            : (v) => setState(() => _sharePhone = v),
                       ),
                       const SizedBox(height: 16),
                       OutlinedButton.icon(

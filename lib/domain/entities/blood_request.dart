@@ -6,9 +6,9 @@ class BloodRequest {
     required this.hospitalName,
     required this.lat,
     required this.lon,
-    required this.unitsNeeded,
     required this.urgency,
     required this.status,
+    this.unitsNeeded = 1,
     this.patientName,
     this.expiresAt,
     this.createdAt,
@@ -39,9 +39,9 @@ class BloodRequestCreateParams {
     required this.hospitalName,
     required this.lat,
     required this.lon,
-    required this.unitsNeeded,
     this.patientName,
-    this.urgency = 'NORMAL',
+    required this.urgency,
+    this.sharePhone = true,
   });
 
   final String bloodType;
@@ -49,9 +49,11 @@ class BloodRequestCreateParams {
   final String hospitalName;
   final double lat;
   final double lon;
-  final int unitsNeeded;
   final String? patientName;
   final String urgency;
+
+  /// Let the donors who receive the request see the phone and call.
+  final bool sharePhone;
 }
 
 class BloodRequestPageResult {

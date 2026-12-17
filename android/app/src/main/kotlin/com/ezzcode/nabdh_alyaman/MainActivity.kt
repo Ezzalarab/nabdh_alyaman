@@ -20,15 +20,16 @@ class MainActivity : FlutterActivity() {
         val high = NotificationManager.IMPORTANCE_HIGH
         val normal = NotificationManager.IMPORTANCE_DEFAULT
         val low = NotificationManager.IMPORTANCE_LOW
+        // Quiet hours are gone: this channel is no longer used.
+        manager.deleteNotificationChannel("sos_silent")
         manager.createNotificationChannels(
             listOf(
-                NotificationChannel("sos_critical", "استغاثة عاجلة جداً", high).apply {
+                NotificationChannel("sos_critical", "طلب دم عاجل", high).apply {
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0, 500, 250, 500, 250, 500)
                 },
-                NotificationChannel("sos_urgent", "استغاثة عاجلة", high),
-                NotificationChannel("sos", "طلبات الدم", normal),
-                NotificationChannel("sos_silent", "طلبات الدم في ساعات الهدوء", low),
+                NotificationChannel("sos_urgent", "طلب دم عاجل (قديم)", high),
+                NotificationChannel("sos", "تعويض دم", normal),
                 NotificationChannel("system", "إشعارات التطبيق", low),
             )
         )

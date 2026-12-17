@@ -89,7 +89,7 @@ class DistressIntroPage extends StatelessWidget {
                     icon: Icons.visibility_outlined,
                     title: 'ما الذي يُنشر؟',
                     body:
-                        'الفصيلة وعدد الوحدات والمستشفى والموقع ودرجة الاستعجال، واسم المريض إن كتبته. ويُنسب الطلب إلى حسابك.',
+                        'الفصيلة ونوع الطلب (عاجل أو تعويض) والمستشفى والموقع، واسم المريض إن كتبته. وإن سمحت، يظهر رقمك لمن وصله الطلب ليتصل بك. ويُنسب الطلب إلى حسابك.',
                   ),
                   const _Point(
                     icon: Icons.verified_user_outlined,
