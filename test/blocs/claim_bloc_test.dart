@@ -281,6 +281,12 @@ void main() {
         'prefill': {'fullName': 'leak'},
       });
       expect(s.prefill, isNull);
+      final open = claimStartFromJson({
+        'claimable': true,
+        'verification': 'none',
+        'prefill': {'fullName': 'أحمد', 'bloodType': 'O+', 'gender': 'MALE'},
+      });
+      expect(open.prefill?.fullName, 'أحمد');
       expect(claimVerifiedFromJson({'claimToken': 't'}), isNull);
       expect(
         claimVerifiedFromJson({

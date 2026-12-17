@@ -70,15 +70,20 @@ ClaimVerification _verification(dynamic v) => switch (v) {
   _ => ClaimVerification.none,
 };
 
-/// ردّ `claim/start`: بلا prefill. غير القابل للمطالبة `claimable:false`.
+/// ردّ `claim/start`: prefill فقط للسجل بلا بريد (verification none). غير القابل للمطالبة `claimable:false`.
 ClaimLookup claimStartFromJson(dynamic data) {
   if (data is! Map || data['claimable'] != true) {
     return const ClaimLookup.notClaimable();
   }
+  final verification = _verification(data['verification']);
   return ClaimLookup(
     claimable: true,
-    verification: _verification(data['verification']),
+    verification: verification,
     masked: _str(data['masked']) ?? _str(data['maskedEmail']),
+    // A record with an email shows its data only after the code.
+    prefill: verification == ClaimVerification.none
+        ? claimPrefillFromJson(data['prefill'])
+        : null,
   );
 }
 
