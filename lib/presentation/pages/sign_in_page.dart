@@ -24,6 +24,7 @@ import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import 'claim_account_page.dart';
+import 'email_change/email_change_request_page.dart';
 import 'forgot_password_page.dart';
 import 'home_page.dart';
 import 'sign_up_page.dart';
@@ -432,14 +433,39 @@ class _SignInPageState extends State<SignInPage> {
         vertical: AppPadding.p10,
       ),
       alignment: Alignment.centerRight,
-      child: GestureDetector(
-        onTap: _openForgotPassword,
-        child: Text(
-          AppStrings.signInForgetPasswordTextButton,
-          style: Theme.of(
-            context,
-          ).textTheme.labelMedium!.copyWith(color: ColorManager.link),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTap: _openForgotPassword,
+            child: Text(
+              AppStrings.signInForgetPasswordTextButton,
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium!.copyWith(color: ColorManager.link),
+            ),
+          ),
+          const SizedBox(height: 10),
+          GestureDetector(
+            key: const Key('open_email_change_request_signin'),
+            onTap: () {
+              final id = identifierController.text.trim();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => EmailChangeRequestPage(
+                    initialPhone: id.contains('@') ? null : id,
+                  ),
+                ),
+              );
+            },
+            child: Text(
+              'طلب تغيير البريد',
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium!.copyWith(color: ColorManager.link),
+            ),
+          ),
+        ],
       ),
     );
   }
