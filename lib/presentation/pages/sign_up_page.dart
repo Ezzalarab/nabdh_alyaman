@@ -37,6 +37,7 @@ import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_dropdown_button_form_field.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import 'claim_account_page.dart';
+import 'email_change/email_change_request_page.dart';
 import 'sign_in_page.dart';
 import 'sing_up_center_page.dart';
 
@@ -670,6 +671,21 @@ class _SignUpPageState extends State<SignUpPage> {
                               child: const Text(AppStrings.signUpSignInLink),
                             ),
                           ],
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.center,
+                        child: TextButton(
+                          key: const Key('open_email_change_request_signup'),
+                          onPressed: () => Navigator.push<void>(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => EmailChangeRequestPage(
+                                initialPhone: phoneController.text.trim(),
+                              ),
+                            ),
+                          ),
+                          child: const Text('طلب تغيير البريد'),
                         ),
                       ),
                       Align(
