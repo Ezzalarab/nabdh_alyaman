@@ -345,7 +345,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   };
 
   static String _mapRegisterFailureMessage(Failure f) {
-    if (f is ValidationFailure) {
+    // 409 only: a 400 is a validation problem and must show its own message.
+    if (f is ConflictFailure) {
       return 'هذا الرقم أو البريد مسجّل مسبقًا. سجّل الدخول أو استخدم «نسيت كلمة المرور».';
     }
     return _mapFailureMessage(f);

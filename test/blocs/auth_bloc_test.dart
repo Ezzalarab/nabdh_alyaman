@@ -83,7 +83,7 @@ void main() {
   );
 
   blocTest<AuthBloc, AuthState>(
-    'register ValidationFailure suggests sign-in or forgot password',
+    'register 409 conflict suggests sign-in or forgot password',
     build: buildBloc,
     act: (bloc) => bloc.add(
       AuthRegisterDonorSubmitted(
@@ -106,7 +106,7 @@ void main() {
       AuthUnauthenticated(),
     ],
     setUp: () {
-      authRepo.registerResult = Left(ValidationFailure());
+      authRepo.registerResult = Left(ConflictFailure());
     },
   );
 
