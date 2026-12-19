@@ -79,7 +79,6 @@ class HomeDrawerDonorBody extends StatelessWidget {
                 );
               },
             ),
-            const PrivacyPolicyDrawerItem(),
             const ReportProblemDrawerItem(),
           ],
         ),

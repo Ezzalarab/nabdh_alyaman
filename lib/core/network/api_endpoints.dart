@@ -42,8 +42,6 @@ class ApiEndpoints {
   static const donorsMe = '/donors/me';
   static const donorsMeDonations = '/donors/me/donations';
 
-  static const filesUpload = '/files/upload';
-
   static String fileById(int fileId) => '/files/$fileId';
 
   /// POST `{ reason, details? }` — بلاغ عن متبرع (مستخدم مسجّل).

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/urls.dart';
 
 import '../../data/data_sources/local_data.dart';
 import '../../domain/entities/global_app_data.dart';
@@ -88,6 +91,18 @@ class _AboutPageState extends State<AboutPage> {
                   ),
                 ),
                 const SizedBox(height: AppSize.s50),
+                TextButton(
+                  key: const Key('about_privacy_policy'),
+                  onPressed: () => launchUrl(
+                    Uri.parse(Urls.privacyPolicy),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  child: Text(
+                    'سياسة الخصوصية',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: AppSize.s20),
               ],
             ),
           );

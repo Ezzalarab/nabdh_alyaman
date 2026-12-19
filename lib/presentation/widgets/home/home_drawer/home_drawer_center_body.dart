@@ -110,7 +110,6 @@ class HomeDrawerCenterBody extends StatelessWidget {
                 );
               },
             ),
-            const PrivacyPolicyDrawerItem(),
             const ReportProblemDrawerItem(),
           ],
         ),

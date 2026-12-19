@@ -23,7 +23,6 @@ import 'data/datasources/local/session_local_datasource_impl.dart';
 import 'data/datasources/remote/auth_remote_datasource.dart';
 import 'core/files/file_url_resolver.dart';
 import 'data/datasources/remote/donor_remote_datasource.dart';
-import 'data/datasources/remote/files_remote_datasource.dart';
 import 'data/datasources/remote/locations_remote_datasource.dart';
 import 'data/models/locations_tree.dart';
 import 'core/notifications/fcm_service.dart';
@@ -114,9 +113,6 @@ Future<void> initApp() async {
   gi.registerLazySingleton<DonorRemoteDataSource>(
     () => DonorRemoteDataSourceImpl(gi()),
   );
-  gi.registerLazySingleton<FilesRemoteDataSource>(
-    () => FilesRemoteDataSourceImpl(gi()),
-  );
   gi.registerLazySingleton<CenterRemoteDataSource>(
     () => CenterRemoteDataSourceImpl(gi()),
   );
@@ -168,7 +164,6 @@ Future<void> initApp() async {
     () => ProfileReopsitoryImpl(
       networkInfo: gi(),
       donorRemote: gi(),
-      filesRemote: gi(),
       sessionLocal: gi(),
     ),
   );
