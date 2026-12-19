@@ -10,6 +10,9 @@ class Donor {
   String password;
   String name;
   String phone;
+
+  /// رقم تواصل ثانٍ اختياري.
+  String secondaryPhone;
   String bloodType;
   String state;
   String district;
@@ -45,6 +48,7 @@ class Donor {
     this.password = '',
     required this.name,
     required this.phone,
+    this.secondaryPhone = '',
     required this.bloodType,
     required this.state,
     required this.district,

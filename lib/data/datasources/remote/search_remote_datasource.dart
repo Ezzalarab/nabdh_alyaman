@@ -43,7 +43,8 @@ abstract class SearchRemoteDataSource {
     List<int> districtIds = const [],
   });
 
-  Future<String?> donorPhone(String donorId);
+  /// Primary number first; empty when the numbers are not given.
+  Future<List<String>> donorPhones(String donorId);
 
   Future<bool> reportDonor({
     required String donorId,
@@ -182,13 +183,17 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
   }
 
   @override
-  Future<String?> donorPhone(String donorId) async {
+  Future<List<String>> donorPhones(String donorId) async {
     try {
       final res = await _api.get<dynamic>(
         ApiEndpoints.donorSearchPhone(donorId),
       );
       final data = res.data;
-      return data is Map ? data['phone']?.toString() : null;
+      if (data is! Map) return const [];
+      return [
+        for (final key in ['phone', 'secondaryPhone'])
+          if (data[key]?.toString() case final String n when n.isNotEmpty) n,
+      ];
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

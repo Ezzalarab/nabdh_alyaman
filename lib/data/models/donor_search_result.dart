@@ -6,6 +6,7 @@ class DonorSearchResult {
     required this.fullName,
     required this.bloodType,
     this.phone,
+    this.secondaryPhone,
     this.imageFileId,
     this.distanceKm,
     this.lat,
@@ -20,6 +21,7 @@ class DonorSearchResult {
   final String fullName;
   final String bloodType;
   final String? phone;
+  final String? secondaryPhone;
   final String? imageFileId;
   final double? distanceKm;
   final double? lat;
@@ -43,6 +45,7 @@ class DonorSearchResult {
       fullName: json['fullName']?.toString() ?? '',
       bloodType: json['bloodType']?.toString() ?? '',
       phone: json['phone']?.toString(),
+      secondaryPhone: json['secondaryPhone']?.toString(),
       imageFileId: json['imageUrl']?.toString(),
       distanceKm: readDouble(json['distanceKm'] ?? json['distance_km']),
       lat: readDouble(json['lat']),
@@ -74,6 +77,7 @@ class DonorSearchResult {
       email: '',
       name: fullName,
       phone: phone ?? '',
+      secondaryPhone: phone == null ? '' : secondaryPhone ?? '',
       bloodType: bloodType,
       state: '',
       district: '',

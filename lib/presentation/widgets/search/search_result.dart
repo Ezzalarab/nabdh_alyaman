@@ -89,6 +89,7 @@ class _SearchResultState extends State<SearchResult>
           },
           body: DonerCardBody(
             phone: donor.phone,
+            secondaryPhone: donor.secondaryPhone,
             donorId: donor.id,
             phoneHiddenReason: donor.phoneHiddenReason,
           ),

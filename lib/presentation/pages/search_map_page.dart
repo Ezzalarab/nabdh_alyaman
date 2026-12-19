@@ -130,6 +130,7 @@ class _SearchMapViewState extends State<_SearchMapView> {
               name: d.name,
               bloodType: d.bloodType,
               phone: d.phone,
+              secondaryPhone: d.secondaryPhone,
               hasPhone: d.phone.isNotEmpty,
             ),
       ];
@@ -147,18 +148,19 @@ class _SearchMapViewState extends State<_SearchMapView> {
         );
         all.fold((_) {}, (map) {
           // Phones already on the list screen need not be asked for again.
-          final known = {for (final d in widget.donors) d.id: d.phone};
+          final known = {for (final d in widget.donors) d.id: d};
           points = [
             for (final p in map.points)
               if (compatible.contains(p.bloodType))
-                (known[p.id]?.isNotEmpty ?? false)
+                (known[p.id]?.phone.isNotEmpty ?? false)
                     ? DonorPoint(
                         id: p.id,
                         lat: p.lat,
                         lon: p.lon,
                         name: p.name,
                         bloodType: p.bloodType,
-                        phone: known[p.id]!,
+                        phone: known[p.id]!.phone,
+                        secondaryPhone: known[p.id]!.secondaryPhone,
                         hasPhone: true,
                       )
                     : p,
@@ -386,11 +388,14 @@ class _SearchMapViewState extends State<_SearchMapView> {
   }
 
   Future<void> _callDonor(DonorPoint p) async {
-    var phone = p.phone;
-    if (phone.isEmpty) {
-      final res = await di.gi<SearchRepo>().donorPhone(p.id);
-      phone = res.fold((_) => null, (v) => v) ?? '';
-      if (phone.isEmpty) {
+    var numbers = [
+      if (p.phone.isNotEmpty) p.phone,
+      if (p.phone.isNotEmpty && p.secondaryPhone.isNotEmpty) p.secondaryPhone,
+    ];
+    if (numbers.isEmpty) {
+      final res = await di.gi<SearchRepo>().donorPhones(p.id);
+      numbers = res.fold((_) => const <String>[], (v) => v);
+      if (numbers.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -400,6 +405,25 @@ class _SearchMapViewState extends State<_SearchMapView> {
         }
         return;
       }
+    }
+    var phone = numbers.first;
+    if (numbers.length > 1) {
+      if (!mounted) return;
+      final chosen = await showDialog<String>(
+        context: context,
+        builder: (ctx) => SimpleDialog(
+          title: const Text('اختر الرقم'),
+          children: [
+            for (final n in numbers)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(ctx, n),
+                child: Text(n, textDirection: TextDirection.ltr),
+              ),
+          ],
+        ),
+      );
+      if (chosen == null) return;
+      phone = chosen;
     }
     final uri = Uri(scheme: 'tel', path: phone);
     await _launcher.launch(

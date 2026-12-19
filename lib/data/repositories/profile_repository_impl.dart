@@ -115,6 +115,9 @@ class ProfileReopsitoryImpl implements ProfileRepository {
       if (profileLocalData.areaText != null) {
         body['areaText'] = profileLocalData.areaText!.trim();
       }
+      if (profileLocalData.secondaryPhone != null) {
+        body['secondaryPhone'] = profileLocalData.secondaryPhone!.trim();
+      }
       if (body.isEmpty) {
         return Left(ValidationFailure(message: 'لا توجد بيانات للتحديث'));
       }
