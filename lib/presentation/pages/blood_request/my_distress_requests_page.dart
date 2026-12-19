@@ -9,9 +9,9 @@ import '../../blocs/blood_request/blood_request_scope.dart';
 import '../../resources/color_manageer.dart';
 import '../../widgets/blood_request/urgency_selector.dart';
 import '../../widgets/common/error_retry_view.dart';
-import '../../widgets/common/loading_widget.dart';
 import 'blood_request_detail_page.dart';
 import 'distress_intro_page.dart';
+import '../../widgets/common/loading.dart';
 
 /// The user's own distress calls: what happened to each, how many donors were
 /// notified, and the two ways to close an open one.
@@ -104,7 +104,7 @@ class _MyDistressRequestsPageState extends State<MyDistressRequestsPage> {
       body: items == null
           ? (_error != null
                 ? ErrorRetryView(message: _error!, onRetry: _load)
-                : const Center(child: LoadingWidget()))
+                : const SkeletonList())
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

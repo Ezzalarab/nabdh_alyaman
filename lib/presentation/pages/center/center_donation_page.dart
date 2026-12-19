@@ -6,9 +6,9 @@ import '../../../core/utils.dart';
 import '../../blocs/center/center_bloc.dart';
 import '../../resources/color_manageer.dart';
 import '../../resources/values_manager.dart';
-import '../../widgets/common/loading_widget.dart';
 import '../../widgets/forms/my_button.dart';
 import '../../widgets/forms/my_text_form_field.dart';
+import '../../widgets/common/loading.dart';
 
 class CenterDonationPage extends StatefulWidget {
   const CenterDonationPage({super.key});
@@ -54,62 +54,62 @@ class _CenterDonationPageState extends State<CenterDonationPage> {
           }
         },
         builder: (context, state) {
-          if (state is CenterLoading) {
-            return const Center(child: LoadingWidget());
-          }
-          return Padding(
-            padding: const EdgeInsets.all(AppPadding.p20),
-            child: Form(
-              key: _formKey,
-              child: ListView(
-                children: [
-                  const Text(
-                    'أدخل معرّف المتبرع (رقم المستخدم) كما يظهر في نتائج البحث.',
-                  ),
-                  const SizedBox(height: AppSize.s16),
-                  MyTextFormField(
-                    controller: _donorIdController,
-                    hint: 'معرّف المتبرع',
-                    keyBoardType: TextInputType.number,
-                    validator: (value) {
-                      final id = int.tryParse(
-                        toAsciiDigits(value?.trim() ?? ''),
-                      );
-                      if (id == null || id <= 0) {
-                        return 'أدخل معرّفًا صحيحًا';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: AppSize.s16),
-                  TextFormField(
-                    controller: _notesController,
-                    maxLines: 3,
-                    textAlign: TextAlign.center,
-                    decoration: const InputDecoration(
-                      hintText: 'ملاحظات (اختياري)',
-                      border: OutlineInputBorder(),
+          return BusyOverlay(
+            busy: state is CenterLoading,
+            child: Padding(
+              padding: const EdgeInsets.all(AppPadding.p20),
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  children: [
+                    const Text(
+                      'أدخل معرّف المتبرع (رقم المستخدم) كما يظهر في نتائج البحث.',
                     ),
-                  ),
-                  const SizedBox(height: AppSize.s24),
-                  MyButton(
-                    title: 'تسجيل التبرع',
-                    onPressed: () {
-                      if (!_formKey.currentState!.validate()) return;
-                      final donorId = int.parse(
-                        toAsciiDigits(_donorIdController.text.trim()),
-                      );
-                      context.read<CenterBloc>().add(
-                        CenterDonationRecordSubmitted(
-                          donorId: donorId,
-                          notes: _notesController.text.trim().isEmpty
-                              ? null
-                              : _notesController.text.trim(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                    const SizedBox(height: AppSize.s16),
+                    MyTextFormField(
+                      controller: _donorIdController,
+                      hint: 'معرّف المتبرع',
+                      keyBoardType: TextInputType.number,
+                      validator: (value) {
+                        final id = int.tryParse(
+                          toAsciiDigits(value?.trim() ?? ''),
+                        );
+                        if (id == null || id <= 0) {
+                          return 'أدخل معرّفًا صحيحًا';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppSize.s16),
+                    TextFormField(
+                      controller: _notesController,
+                      maxLines: 3,
+                      textAlign: TextAlign.center,
+                      decoration: const InputDecoration(
+                        hintText: 'ملاحظات (اختياري)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: AppSize.s24),
+                    MyButton(
+                      title: 'تسجيل التبرع',
+                      onPressed: () {
+                        if (!_formKey.currentState!.validate()) return;
+                        final donorId = int.parse(
+                          toAsciiDigits(_donorIdController.text.trim()),
+                        );
+                        context.read<CenterBloc>().add(
+                          CenterDonationRecordSubmitted(
+                            donorId: donorId,
+                            notes: _notesController.text.trim().isEmpty
+                                ? null
+                                : _notesController.text.trim(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           );

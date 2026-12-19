@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/utils.dart';
 import '../../domain/entities/blood_center.dart';
@@ -15,7 +14,7 @@ import '../../presentation/resources/strings_manager.dart';
 import '../../presentation/resources/values_manager.dart';
 import '../../presentation/widgets/forms/my_button.dart';
 import '../widgets/common/error_retry_view.dart';
-import '../widgets/common/loading_widget.dart';
+import '../widgets/common/loading.dart';
 
 class ProfileCenterPage extends StatefulWidget {
   static const String routeName = "profileCenter";
@@ -121,12 +120,10 @@ class _ProfileCenterPageState extends State<ProfileCenterPage> {
                 ),
               );
             }
-            return const Center(child: LoadingWidget());
+            return const SkeletonList();
           }
-          return ModalProgressHUD(
-            inAsyncCall:
-                state is CenterLoading || state is CenterLoadingBeforeFetch,
-            progressIndicator: const LoadingWidget(),
+          return BusyOverlay(
+            busy: state is CenterLoading || state is CenterLoadingBeforeFetch,
             // Re-create the stock cards when fresh data arrives from the server.
             child: KeyedSubtree(
               key: ObjectKey(center),

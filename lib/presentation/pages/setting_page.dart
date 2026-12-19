@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/files/file_url_resolver.dart';
 import '../../core/utils.dart';
@@ -15,7 +14,6 @@ import '../resources/color_manageer.dart';
 import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
 import '../widgets/common/error_retry_view.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/setting/display_image.dart';
 import '../widgets/setting/email_verification_section.dart';
 import '../widgets/setting/pending_email_change_list.dart';
@@ -23,6 +21,7 @@ import '../widgets/setting/profile_body.dart';
 import '../widgets/setting/select_photo_options_screen.dart';
 import 'delete_account_page.dart';
 import '../widgets/common/app_list_tile.dart';
+import '../widgets/common/loading.dart';
 
 class SettingPage extends StatefulWidget {
   static const String routeName = "setting";
@@ -41,7 +40,20 @@ class _SettingPageState extends State<SettingPage> {
   @override
   void initState() {
     super.initState();
-    context.read<ProfileBloc>().add(ProfileLoadRequested());
+    final bloc = context.read<ProfileBloc>();
+    // What was loaded before stays on screen while it is refreshed.
+    _donor = bloc.lastDonor;
+    bloc.add(ProfileLoadRequested());
+  }
+
+  Future<void> _refresh() async {
+    final bloc = context.read<ProfileBloc>();
+    final done = bloc.stream.firstWhere(
+      (s) => s is ProfileGetData || s is ProfileFailure,
+      orElse: () => bloc.state,
+    );
+    bloc.add(ProfileLoadRequested());
+    await done;
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -118,57 +130,63 @@ class _SettingPageState extends State<SettingPage> {
           final imageUrl = donor != null && donor.image.isNotEmpty
               ? resolver.resolve(donor.image)
               : null;
-          return ModalProgressHUD(
-            inAsyncCall:
+          // A refresh leaves the page usable; only an upload or a save of the
+          // whole profile holds it.
+          return BusyOverlay(
+            busy:
                 state is ProfileLoading ||
                 (state is ProfileLoadingBeforFetch && donor != null),
-            progressIndicator: const LoadingWidget(),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: AppPadding.p10),
-                  ),
-                  GestureDetector(
-                    onTap: () => _showSelectPhotoOptions(context),
-                    child: DisplayImage(
-                      imageFile: _pickedImage,
-                      imageUrl: imageUrl,
-                      onPressed: () => _showSelectPhotoOptions(context),
+            blocking: state is ProfileLoading,
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: AppPadding.p10),
                     ),
-                  ),
-                  const SizedBox(height: AppSize.s10),
-                  if (donor != null) ...[
-                    EmailVerificationSection(donor: donor),
-                    const PendingEmailChangeList(),
-                    ProfileBody(donor: donor),
-                  ] else if (state is ProfileFailure)
-                    ErrorRetryView(
-                      message: state.error,
-                      onRetry: () => context.read<ProfileBloc>().add(
-                        ProfileLoadRequested(),
+                    GestureDetector(
+                      onTap: () => _showSelectPhotoOptions(context),
+                      child: DisplayImage(
+                        imageFile: _pickedImage,
+                        imageUrl: imageUrl,
+                        onPressed: () => _showSelectPhotoOptions(context),
                       ),
-                    )
-                  else
-                    const LoadingWidget(),
-                  AppListSection(
-                    title: 'الحساب',
-                    children: [
-                      AppListTile(
-                        icon: Icons.person_remove_outlined,
-                        title: 'حذف الحساب',
-                        destructive: true,
-                        onTap: () => Navigator.push<void>(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const DeleteAccountPage(),
+                    ),
+                    const SizedBox(height: AppSize.s10),
+                    if (donor != null) ...[
+                      EmailVerificationSection(donor: donor),
+                      const PendingEmailChangeList(),
+                      ProfileBody(donor: donor),
+                    ] else if (state is ProfileFailure)
+                      ErrorRetryView(
+                        message: state.error,
+                        onRetry: () => context.read<ProfileBloc>().add(
+                          ProfileLoadRequested(),
+                        ),
+                      )
+                    else
+                      const SkeletonList(items: 4),
+                    AppListSection(
+                      title: 'الحساب',
+                      children: [
+                        AppListTile(
+                          icon: Icons.person_remove_outlined,
+                          title: 'حذف الحساب',
+                          destructive: true,
+                          onTap: () => Navigator.push<void>(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => const DeleteAccountPage(),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSize.s20),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSize.s20),
+                  ],
+                ),
               ),
             ),
           );

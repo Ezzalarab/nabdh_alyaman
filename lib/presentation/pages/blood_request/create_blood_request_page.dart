@@ -25,10 +25,10 @@ import '../../blocs/blood_request/blood_request_scope.dart';
 import '../../resources/color_manageer.dart';
 import '../../widgets/blood_request/hospital_form.dart';
 import '../../widgets/blood_request/urgency_selector.dart';
-import '../../widgets/common/loading_widget.dart';
 import '../../widgets/forms/my_button.dart';
 import '../../widgets/locations/state_district_picker.dart';
 import 'blood_request_detail_page.dart';
+import '../../widgets/common/loading.dart';
 
 class CreateBloodRequestPage extends StatelessWidget {
   const CreateBloodRequestPage({super.key});
@@ -381,9 +381,13 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
                 ),
               ),
               if (loading)
-                const ColoredBox(
-                  color: Colors.black26,
-                  child: Center(child: LoadingWidget()),
+                const Positioned.fill(
+                  child: AbsorbPointer(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: LinearProgressIndicator(minHeight: 3),
+                    ),
+                  ),
                 ),
             ],
           );
@@ -435,7 +439,7 @@ class _LocationCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: locating
-                    ? const CircularProgressIndicator()
+                    ? const InlineSpinner(size: 24)
                     : const Text('لم يُحدَّد الموقع بعد'),
               ),
             if (placeName.isNotEmpty)

@@ -6,7 +6,7 @@ import '../../../core/utils.dart';
 import '../../blocs/center/center_bloc.dart';
 import '../../resources/color_manageer.dart';
 import '../../widgets/common/error_retry_view.dart';
-import '../../widgets/common/loading_widget.dart';
+import '../../widgets/common/loading.dart';
 
 class CenterStockHistoryPage extends StatefulWidget {
   const CenterStockHistoryPage({super.key});
@@ -75,7 +75,7 @@ class _CenterStockHistoryPageState extends State<CenterStockHistoryPage> {
             if (state is CenterFailure) {
               return ErrorRetryView(message: state.message, onRetry: _load);
             }
-            return const Center(child: LoadingWidget());
+            return const SkeletonList();
           }
           if (history.items.isEmpty) {
             return RefreshIndicator(
@@ -101,7 +101,7 @@ class _CenterStockHistoryPageState extends State<CenterStockHistoryPage> {
                   if (_loadingMore) {
                     return const Padding(
                       padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(child: InlineSpinner(size: 24)),
                     );
                   }
                   return TextButton(

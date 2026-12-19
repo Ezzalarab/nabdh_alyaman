@@ -7,9 +7,9 @@ import '../../domain/usecases/notifications_use_case.dart';
 import '../cubit/notification_settings_cubit.dart';
 import '../resources/color_manageer.dart';
 import '../widgets/common/error_retry_view.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/notifications/notification_date.dart';
 import '../widgets/notifications/notification_permission_banner.dart';
+import '../widgets/common/loading.dart';
 
 class NotificationSettingsPage extends StatelessWidget {
   const NotificationSettingsPage({super.key});
@@ -59,7 +59,7 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
                 onRetry: context.read<NotificationSettingsCubit>().load,
               );
             }
-            return const Center(child: LoadingWidget());
+            return const SkeletonList();
           }
           return Column(
             children: [

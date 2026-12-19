@@ -1,7 +1,6 @@
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/utils.dart';
 import '../../domain/entities/auth_session.dart';
@@ -10,10 +9,10 @@ import '../blocs/auth/auth_event.dart';
 import '../blocs/auth/auth_state.dart';
 import '../resources/color_manageer.dart';
 import '../resources/values_manager.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import '../auth/auth_navigation.dart';
+import '../widgets/common/loading.dart';
 
 class CompleteEmailPage extends StatefulWidget {
   const CompleteEmailPage({super.key, required this.session});
@@ -83,9 +82,8 @@ class _CompleteEmailPageState extends State<CompleteEmailPage> {
           }
         },
         builder: (context, state) {
-          return ModalProgressHUD(
-            inAsyncCall: state is AuthLoading,
-            progressIndicator: const LoadingWidget(),
+          return BusyOverlay(
+            busy: state is AuthLoading,
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Form(

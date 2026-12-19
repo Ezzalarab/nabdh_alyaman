@@ -3,7 +3,6 @@ import '../../../core/notifications/visible_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -22,9 +21,9 @@ import '../../resources/values_manager.dart';
 import '../../widgets/blood_request/report_request_sheet.dart';
 import '../../widgets/blood_request/urgency_selector.dart';
 import '../../widgets/common/error_retry_view.dart';
-import '../../widgets/common/loading_widget.dart';
 import '../../widgets/forms/my_button.dart';
 import '../../widgets/forms/button_styles.dart';
+import '../../widgets/common/loading.dart';
 
 class BloodRequestDetailPage extends StatelessWidget {
   const BloodRequestDetailPage({super.key, required this.requestId});
@@ -180,14 +179,13 @@ class _BloodRequestDetailViewState extends State<_BloodRequestDetailView> {
             if (state is BloodRequestFailure) {
               return ErrorRetryView(message: state.message, onRetry: _load);
             }
-            return const Center(child: LoadingWidget());
+            return const SkeletonList();
           }
           final auth = context.watch<AuthBloc>().state;
           final showActions = request.isOpen && _isOwner(request, auth);
 
-          return ModalProgressHUD(
-            inAsyncCall: state is BloodRequestLoading,
-            progressIndicator: const LoadingWidget(),
+          return BusyOverlay(
+            busy: state is BloodRequestLoading,
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(

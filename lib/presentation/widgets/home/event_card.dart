@@ -6,7 +6,7 @@ import '../../../core/content/slide_image_resolver.dart';
 import '../../../domain/entities/event_card_data.dart';
 import '../../resources/color_manageer.dart';
 import '../../resources/values_manager.dart';
-import '../common/loading_widget.dart';
+import '../common/loading.dart';
 
 class EventCard extends StatelessWidget {
   const EventCard({super.key, required this.eventData});
@@ -110,10 +110,8 @@ class EventCard extends StatelessWidget {
         imageUrl: image,
         height: height,
         fit: BoxFit.contain,
-        progressIndicatorBuilder: (_, _, _) => const SizedBox(
-          height: height,
-          child: Center(child: LoadingWidget()),
-        ),
+        progressIndicatorBuilder: (_, _, _) =>
+            const Skeleton(height: height, radius: 0),
         errorWidget: (_, _, _) => missing,
       );
     }

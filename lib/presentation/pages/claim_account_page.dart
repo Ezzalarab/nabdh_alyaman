@@ -3,7 +3,6 @@ import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:flutter/material.dart';
 import '../../core/phone.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/digits.dart';
 import '../../core/extensions/extension.dart';
@@ -22,11 +21,11 @@ import '../blocs/claim/claim_event.dart';
 import '../blocs/claim/claim_state.dart';
 import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/locations/state_district_picker.dart';
 import 'forgot_password_page.dart';
 import 'sign_up_page.dart';
+import '../widgets/common/loading.dart';
 
 const claimTitle = 'لدينا بياناتك كمتبرع، راجعها وأكملها';
 
@@ -136,9 +135,8 @@ class _ClaimViewState extends State<_ClaimView> {
                 state is ClaimLookingUp ||
                 state is ClaimSubmitting ||
                 state is ClaimSuccess;
-            return ModalProgressHUD(
-              inAsyncCall: busy,
-              progressIndicator: const LoadingWidget(),
+            return BusyOverlay(
+              busy: busy,
               child: switch (state) {
                 ClaimCodeStep() => _CodeStep(
                   key: ValueKey('code-${state.identifier}'),

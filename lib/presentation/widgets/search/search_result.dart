@@ -19,11 +19,11 @@ import '../../../presentation/widgets/search/result_tabs.dart';
 import '../../blocs/search/search_bloc.dart';
 import '../../widgets/search/doner_card_details.dart';
 import '../../widgets/search/my_expansion_panel.dart';
-import '../common/loading_widget.dart';
 import '../../pages/blood_request/distress_intro_page.dart';
 import '../forms/my_button.dart';
 import 'doner_card_body.dart';
 import '../common/app_list_tile.dart';
+import '../common/loading.dart';
 
 class SearchResult extends StatefulWidget {
   const SearchResult({super.key});
@@ -358,9 +358,8 @@ class _SearchResultState extends State<SearchResult>
                                           padding: const EdgeInsets.all(8),
                                           child: OutlinedButton(
                                             key: const Key('load_more_donors'),
-                                            onPressed: () => context
-                                                .read<SearchBloc>()
-                                                .add(
+                                            onPressed: () =>
+                                                context.read<SearchBloc>().add(
                                                   const SearchLoadMoreRequested(),
                                                 ),
                                             child: const Text('عرض المزيد'),
@@ -471,10 +470,7 @@ class _SearchResultState extends State<SearchResult>
                 ),
               );
             } else if (state is SearchLoading) {
-              return const SizedBox(
-                height: 400,
-                child: Center(child: LoadingWidget()),
-              );
+              return const SizedBox(height: 400, child: SkeletonList(items: 5));
             } else if (state is SearchFailure) {
               if (kDebugMode) {
                 print('state.error');

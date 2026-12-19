@@ -27,8 +27,22 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   /// Bumped on reset so that late replies for the previous account are dropped.
   int _session = 0;
 
+  /// The last donor the server sent, so that a page opened during a refresh
+  /// has something to show.
+  Donor? get lastDonor => _lastDonor;
+  Donor? _lastDonor;
+
+  @override
+  void onChange(Change<ProfileState> change) {
+    super.onChange(change);
+    if (change.nextState case ProfileGetData(:final donors)) {
+      _lastDonor = donors;
+    }
+  }
+
   void _onReset(ProfileResetRequested event, Emitter<ProfileState> emit) {
     _session++;
+    _lastDonor = null;
     emit(ProfileInitial());
   }
 

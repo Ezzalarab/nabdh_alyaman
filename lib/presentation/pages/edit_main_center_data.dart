@@ -1,7 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/utils.dart';
 import '../../domain/models/center_profile_form.dart';
@@ -10,10 +9,10 @@ import '../../presentation/resources/color_manageer.dart';
 import '../../presentation/resources/strings_manager.dart';
 import '../../presentation/resources/values_manager.dart';
 import '../widgets/common/error_retry_view.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import '../widgets/locations/state_district_picker.dart';
+import '../widgets/common/loading.dart';
 
 class EditMainCenterDataPage extends StatefulWidget {
   const EditMainCenterDataPage({super.key});
@@ -78,12 +77,10 @@ class _EditMainCenterDataPageState extends State<EditMainCenterDataPage> {
                 ),
               );
             }
-            return const Center(child: LoadingWidget());
+            return const SkeletonList();
           }
-          return ModalProgressHUD(
-            inAsyncCall:
-                state is CenterLoading || state is CenterLoadingBeforeFetch,
-            progressIndicator: const LoadingWidget(),
+          return BusyOverlay(
+            busy: state is CenterLoading || state is CenterLoadingBeforeFetch,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppPadding.p20),
               child: ListView(
