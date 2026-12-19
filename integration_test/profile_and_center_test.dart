@@ -4,8 +4,6 @@
 //   --dart-define=E2E_PASSWORD=<any test password>
 // Needed before the run: the CENTER account PHONE_CENTER (centers are created
 // by the administration, not in the app).
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +16,6 @@ import 'package:nabdh_alyaman/core/locations/locations_loader.dart';
 import 'package:nabdh_alyaman/di.dart' as di;
 import 'package:nabdh_alyaman/main.dart' as app;
 import 'package:nabdh_alyaman/presentation/blocs/auth/auth_state.dart';
-import 'package:nabdh_alyaman/presentation/blocs/profile/profile_bloc.dart';
 import 'package:nabdh_alyaman/presentation/blocs/search/search_bloc.dart';
 import 'package:nabdh_alyaman/presentation/pages/about_page.dart';
 import 'package:nabdh_alyaman/presentation/pages/center/center_donation_page.dart';
@@ -29,26 +26,12 @@ import 'package:nabdh_alyaman/presentation/pages/edit_main_data_page.dart';
 import 'package:nabdh_alyaman/presentation/pages/profile_center.dart';
 import 'package:nabdh_alyaman/presentation/pages/search_page.dart';
 import 'package:nabdh_alyaman/presentation/pages/setting_page.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/driver.dart';
 
 const phoneDonor = '771000021';
 const phoneCenter = '771000050'; // PHONE_CENTER
-
-Future<File> testPhoto() async {
-  final recorder = ui.PictureRecorder();
-  Canvas(recorder).drawRect(
-    const Rect.fromLTWH(0, 0, 600, 600),
-    Paint()..color = const Color(0xFF2266AA),
-  );
-  final image = await recorder.endRecording().toImage(600, 600);
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  final dir = await getTemporaryDirectory();
-  return File('${dir.path}/e2e-photo.png')
-    ..writeAsBytesSync(bytes!.buffer.asUint8List());
-}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -121,26 +104,6 @@ void main() {
         await tap(find.byType(Switch).first);
         await settle(2500);
         expect(find.byType(CircularProgressIndicator), findsNothing);
-      });
-
-      await step('profile photo upload', () async {
-        await home();
-        nav.pushNamed(SettingPage.routeName);
-        await settle(4000);
-        // ignore: use_build_context_synchronously
-        final bloc = nav.context.read<ProfileBloc>();
-        // The system picker cannot be driven; hand the bloc a file as it does.
-        bloc.add(ProfileImageUploadRequested(await testPhoto()));
-        await settle(8000);
-        final state = bloc.state;
-        expect(state, isNot(isA<ProfileFailure>()));
-        bloc.add(ProfileLoadRequested());
-        await settle(5000);
-        expect((bloc.state as ProfileGetData).donors.image, isNotEmpty);
-        // Open the page again so the stored photo is downloaded and decoded.
-        nav.pop();
-        nav.pushNamed(SettingPage.routeName);
-        await settle(6000);
       });
 
       await step('map opens from search', () async {

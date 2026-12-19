@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
@@ -18,7 +16,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ProfileLoadRequested>(_onLoad);
     on<ProfileSettingsChanged>(_onSettings);
     on<ProfileBasicDataUpdateSubmitted>(_onBasicData);
-    on<ProfileImageUploadRequested>(_onImageUpload);
     on<ProfileResetRequested>(_onReset);
   }
 
@@ -72,27 +69,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     result.fold(
       (failure) => emit(ProfileFailure(error: getFailureMessage(failure))),
       (donor) => emit(ProfileGetData(donors: donor)),
-    );
-  }
-
-  Future<void> _onImageUpload(
-    ProfileImageUploadRequested event,
-    Emitter<ProfileState> emit,
-  ) async {
-    final session = _session;
-    emit(ProfileLoading());
-    final result = await _profileUseCase.uploadDonorProfileImage(
-      file: event.file,
-    );
-    if (session != _session) return;
-    await result.fold(
-      (failure) async {
-        emit(ProfileFailure(error: getFailureMessage(failure)));
-      },
-      (donor) async {
-        emit(ProfileGetData(donors: donor));
-        emit(ProfileSuccess());
-      },
     );
   }
 

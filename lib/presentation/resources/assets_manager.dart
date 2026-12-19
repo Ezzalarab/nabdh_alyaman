@@ -12,7 +12,6 @@ class ImageAssets {
   static const String leftArrowIc = "$imagePath/left_arrow_ic.svg";
   static const String rightArrowIc = "$imagePath/right_arrow_ic.svg";
   static const String bloodDrop = "$imagePath/blood_drop.svg";
-  static const String profileImage = "$imagePath/1.jpg";
 }
 
 class JsonAssets {

@@ -1,5 +1,4 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
-import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 
@@ -25,9 +24,5 @@ class ProfileUseCase {
     return profileRepository.sendBasicDataProfileSectionOne(
       profileLocalData: profileLocalData,
     );
-  }
-
-  Future<Either<Failure, Donor>> uploadDonorProfileImage({required File file}) {
-    return profileRepository.uploadDonorProfileImage(file: file);
   }
 }

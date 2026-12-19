@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,31 +57,6 @@ class FakeProfileRepository implements ProfileRepository {
   }) async {
     lastBasicPatch = profileLocalData;
     return const Right(unit);
-  }
-
-  @override
-  Future<Either<Failure, Donor>> uploadDonorProfileImage({
-    required File file,
-  }) async {
-    donor = Donor(
-      id: donor.id,
-      email: donor.email,
-      name: donor.name,
-      phone: donor.phone,
-      bloodType: donor.bloodType,
-      state: donor.state,
-      district: donor.district,
-      neighborhood: donor.neighborhood,
-      lat: donor.lat,
-      lon: donor.lon,
-      brithDate: donor.brithDate,
-      image: '42',
-      isShown: donor.isShown,
-      isShownPhone: donor.isShownPhone,
-      isGpsOn: donor.isGpsOn,
-      token: donor.token,
-    );
-    return Right(donor);
   }
 }
 
@@ -159,15 +132,5 @@ void main() {
     setUp: () => repo.settingsFailure = OffLineFailure(),
     act: (bloc) => bloc.add(ProfileSettingsChanged({'isShown': false})),
     expect: () => [isA<ProfileFailure>()],
-  );
-
-  blocTest<ProfileBloc, ProfileState>(
-    'ProfileImageUploadRequested sets image file id',
-    build: () => ProfileBloc(profileUseCase: useCase),
-    act: (bloc) => bloc.add(ProfileImageUploadRequested(File('/tmp/x.jpg'))),
-    verify: (bloc) {
-      expect(bloc.state, isA<ProfileSuccess>());
-      expect(repo.donor.image, '42');
-    },
   );
 }
