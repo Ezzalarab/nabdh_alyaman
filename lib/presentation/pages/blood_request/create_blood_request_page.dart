@@ -1,3 +1,6 @@
+import '../../blocs/auth/auth_bloc.dart';
+import '../../blocs/auth/auth_state.dart';
+import '../../widgets/auth/email_verify_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:flutter/services.dart';
@@ -270,6 +273,13 @@ class _CreateBloodRequestViewState extends State<_CreateBloodRequestView> {
           }
           if (state is BloodRequestFailure) {
             Fluttertoast.showToast(msg: state.message);
+            if (state.needsEmailVerification) {
+              final auth = context.read<AuthBloc>().state;
+              showEmailVerifyDialog(
+                context,
+                email: auth is AuthAuthenticated ? auth.session.email : null,
+              );
+            }
           }
         },
         builder: (context, state) {

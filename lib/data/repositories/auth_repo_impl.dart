@@ -99,11 +99,13 @@ class AuthRepositoryImpl implements AuthRepo {
   Future<Either<Failure, AuthenticatedSession>> registerDonor(
     DonorRegistrationParams params, {
     String? registrationToken,
+    bool unverified = false,
   }) async {
     return _online(() async {
       final result = await _remote.registerDonor(
         params,
         registrationToken: registrationToken,
+        unverified: unverified,
       );
       await _persistSession(result);
       return result.session;

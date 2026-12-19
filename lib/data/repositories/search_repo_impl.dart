@@ -5,6 +5,7 @@ import '../../core/locations/locations_loader.dart';
 import '../../core/network/network_info.dart';
 import '../../data/datasources/remote/search_remote_datasource.dart';
 import '../../domain/entities/blood_center.dart';
+import '../../domain/entities/donor_point.dart';
 import '../../domain/entities/donors_page.dart';
 import '../../domain/repositories/search_repo.dart';
 
@@ -57,10 +58,41 @@ class SearchRepoImpl implements SearchRepo {
         DonorsPage(
           donors: donors,
           nextCursor: page.nextCursor,
+          typeTotals: page.typeTotals,
           nearby: page.nearby.map((r) => r.toDonor()).toList(),
           locationKnown: cursor != null || position != null,
         ),
       );
+    } on Failure catch (f) {
+      return Left(f);
+    } catch (_) {
+      return Left(UnknownFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, MapDonors>> mapDonors({
+    required String bloodType,
+    required int stateId,
+    List<int> districtIds = const [],
+  }) => _guard(
+    () => remote.mapDonors(
+      bloodType: bloodType,
+      stateId: stateId,
+      districtIds: districtIds,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, String?>> donorPhone(String donorId) =>
+      _guard(() => remote.donorPhone(donorId));
+
+  Future<Either<Failure, T>> _guard<T>(Future<T> Function() call) async {
+    if (!await networkInfo.isConnected) {
+      return Left(OffLineFailure());
+    }
+    try {
+      return Right(await call());
     } on Failure catch (f) {
       return Left(f);
     } catch (_) {

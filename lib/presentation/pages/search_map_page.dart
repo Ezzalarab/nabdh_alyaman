@@ -15,6 +15,7 @@ import '../../domain/entities/blood_types.dart';
 import '../../domain/entities/donor.dart';
 import '../../domain/entities/donor_point.dart';
 import '../../domain/entities/global_app_data.dart';
+import '../../domain/repositories/search_repo.dart';
 import '../blocs/app_config/app_config_bloc.dart';
 import '../resources/color_manageer.dart';
 import '../widgets/common/loading_widget.dart';
@@ -25,12 +26,17 @@ class SearchMapPage extends StatelessWidget {
     required this.donors,
     required this.nearby,
     required this.selectedBloodType,
+    this.stateId,
+    this.districtIds = const [],
   });
 
-  /// The same lists the results screen shows: the map draws exactly these.
+  /// The lists the results screen shows. The map asks the server for every
+  /// donor of the same area (the list is paged), and uses these if it cannot.
   final List<Donor> donors;
   final List<Donor> nearby;
   final String selectedBloodType;
+  final int? stateId;
+  final List<int> districtIds;
 
   static const String routeName = 'search_map';
 
@@ -40,6 +46,8 @@ class SearchMapPage extends StatelessWidget {
       donors: donors,
       nearby: nearby,
       selectedBloodType: selectedBloodType,
+      stateId: stateId,
+      districtIds: districtIds,
     );
   }
 }
@@ -49,11 +57,15 @@ class _SearchMapView extends StatefulWidget {
     required this.donors,
     required this.nearby,
     required this.selectedBloodType,
+    required this.stateId,
+    required this.districtIds,
   });
 
   final List<Donor> donors;
   final List<Donor> nearby;
   final String selectedBloodType;
+  final int? stateId;
+  final List<int> districtIds;
 
   @override
   State<_SearchMapView> createState() => _SearchMapViewState();
@@ -68,6 +80,18 @@ class _SearchMapViewState extends State<_SearchMapView> {
   /// Shown when neither the user nor any donor has a position.
   static const _yemen = LatLng(15.5, 46.5);
   List<DonorPoint> _points = [];
+
+  /// Positions are rounded to about a kilometre, so donors share places: one
+  /// marker per place, with the number of donors on it.
+  List<List<DonorPoint>> _groups = [];
+
+  static List<List<DonorPoint>> _groupByPlace(List<DonorPoint> points) {
+    final places = <(double, double), List<DonorPoint>>{};
+    for (final p in points) {
+      places.putIfAbsent((p.lat, p.lon), () => []).add(p);
+    }
+    return places.values.toList(growable: false);
+  }
 
   /// Donors of the compatible types in the results (with or without a
   /// position): the map's counter is measured against this.
@@ -94,26 +118,56 @@ class _SearchMapViewState extends State<_SearchMapView> {
       final compatible = BloodTypes.canReceiveFrom(
         bloodType: widget.selectedBloodType,
       );
-      final all = [
-        ...widget.donors,
-        ...widget.nearby,
-      ].where((d) => compatible.contains(d.bloodType)).toList(growable: false);
-      final points = <DonorPoint>[];
-      for (final donor in all) {
-        final lat = double.tryParse(donor.lat);
-        final lon = double.tryParse(donor.lon);
-        if (lat == null || lon == null || lat == 0 || lon == 0) continue;
-        points.add(
-          DonorPoint(
-            lat: lat,
-            lon: lon,
-            name: donor.name,
-            phone: donor.phone,
-            bloodType: donor.bloodType,
-            token: donor.token,
-          ),
+      List<DonorPoint> toPoints(Iterable<Donor> donors) => [
+        for (final d in donors)
+          if (compatible.contains(d.bloodType) &&
+              (double.tryParse(d.lat) ?? 0) != 0 &&
+              (double.tryParse(d.lon) ?? 0) != 0)
+            DonorPoint(
+              id: d.id,
+              lat: double.parse(d.lat),
+              lon: double.parse(d.lon),
+              name: d.name,
+              bloodType: d.bloodType,
+              phone: d.phone,
+              hasPhone: d.phone.isNotEmpty,
+            ),
+      ];
+      int countOf(List<Donor> list) =>
+          list.where((d) => compatible.contains(d.bloodType)).length;
+
+      var points = toPoints(widget.donors);
+      var total = countOf(widget.donors);
+      final stateId = widget.stateId;
+      if (stateId != null) {
+        final all = await di.gi<SearchRepo>().mapDonors(
+          bloodType: widget.selectedBloodType,
+          stateId: stateId,
+          districtIds: widget.districtIds,
         );
+        all.fold((_) {}, (map) {
+          // Phones already on the list screen need not be asked for again.
+          final known = {for (final d in widget.donors) d.id: d.phone};
+          points = [
+            for (final p in map.points)
+              if (compatible.contains(p.bloodType))
+                (known[p.id]?.isNotEmpty ?? false)
+                    ? DonorPoint(
+                        id: p.id,
+                        lat: p.lat,
+                        lon: p.lon,
+                        name: p.name,
+                        bloodType: p.bloodType,
+                        phone: known[p.id]!,
+                        hasPhone: true,
+                      )
+                    : p,
+          ];
+          total = map.total;
+        });
       }
+      points = [...points, ...toPoints(widget.nearby)];
+      total += countOf(widget.nearby);
       final donorsCentre = _donorsCentre(points);
       final centre = position != null
           ? LatLng(position.latitude, position.longitude)
@@ -129,7 +183,8 @@ class _SearchMapViewState extends State<_SearchMapView> {
         _hasPosition = position != null;
         _zoom = zoom;
         _points = points;
-        _totalDonors = all.length;
+        _totalDonors = total;
+        _groups = _groupByPlace(points);
         _loading = false;
       });
     } catch (e) {
@@ -191,11 +246,13 @@ class _SearchMapViewState extends State<_SearchMapView> {
   void _onMapCreated(MapLibreMapController controller) {
     _mapController = controller;
     controller.onCircleTapped.add(_onCircleTapped);
+    controller.onSymbolTapped.add(_onSymbolTapped);
   }
 
   @override
   void dispose() {
     _mapController?.onCircleTapped.remove(_onCircleTapped);
+    _mapController?.onSymbolTapped.remove(_onSymbolTapped);
     super.dispose();
   }
 
@@ -229,14 +286,34 @@ class _SearchMapViewState extends State<_SearchMapView> {
     final controller = _mapController;
     if (controller == null) return;
     await controller.clearCircles();
+    await controller.clearSymbols();
     final options = <CircleOptions>[];
     final data = <Map<String, dynamic>>[];
-    for (var i = 0; i < _points.length; i++) {
-      final p = _points[i];
-      options.add(_circle(LatLng(p.lat, p.lon), _donorColor));
-      data.add({'kind': 'donor', 'index': i});
+    final labels = <SymbolOptions>[];
+    final labelData = <Map<String, dynamic>>[];
+    for (var i = 0; i < _groups.length; i++) {
+      final group = _groups[i];
+      final at = LatLng(group.first.lat, group.first.lon);
+      options.add(_circle(at, _donorColor, many: group.length > 1));
+      data.add({'group': i});
+      if (group.length > 1) {
+        labels.add(
+          SymbolOptions(
+            geometry: at,
+            textField: '${group.length}',
+            textSize: 13,
+            textColor: '#FFFFFF',
+            fontNames: const ['Noto Sans Regular'],
+          ),
+        );
+        labelData.add({'group': i});
+      }
     }
     if (options.isNotEmpty) await controller.addCircles(options, data);
+    if (labels.isNotEmpty) {
+      await controller.setSymbolTextAllowOverlap(true);
+      await controller.addSymbols(labels, labelData);
+    }
     // Without the user's position, frame every donor that has one.
     if (!_hasPosition && _points.length > 1) {
       final lats = _points.map((p) => p.lat);
@@ -256,22 +333,75 @@ class _SearchMapViewState extends State<_SearchMapView> {
     }
   }
 
-  CircleOptions _circle(LatLng at, String color) => CircleOptions(
+  CircleOptions _circle(LatLng at, String color, {bool many = false}) =>
+      CircleOptions(
     geometry: at,
-    circleRadius: 9,
+    circleRadius: many ? 15 : 9,
     circleColor: color,
     circleStrokeColor: '#FFFFFF',
     circleStrokeWidth: 2,
   );
 
-  void _onCircleTapped(Circle circle) {
-    final data = circle.data;
+  void _onCircleTapped(Circle circle) => _showGroup(circle.data);
+
+  void _onSymbolTapped(Symbol symbol) => _showGroup(symbol.data);
+
+  void _showGroup(Map? data) {
     if (data == null || !mounted) return;
-    _showDonor(_points[data['index'] as int]);
+    final group = _groups[data['group'] as int];
+    if (group.length == 1) {
+      _showDonor(group.first);
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: ColorManager.white,
+      constraints: const BoxConstraints(minWidth: double.infinity),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text('متبرعون في هذا الموقع (${group.length})'),
+            ),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: group.length,
+                itemBuilder: (_, i) => ListTile(
+                  title: Text(group[i].name),
+                  trailing: Text(group[i].bloodType.bloodLtr),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _showDonor(group[i]);
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _callDonor(DonorPoint p) async {
-    final uri = Uri(scheme: 'tel', path: p.phone);
+    var phone = p.phone;
+    if (phone.isEmpty) {
+      final res = await di.gi<SearchRepo>().donorPhone(p.id);
+      phone = res.fold((_) => null, (v) => v) ?? '';
+      if (phone.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('تعذّر عرض الرقم الآن، حاول لاحقاً'),
+            ),
+          );
+        }
+        return;
+      }
+    }
+    final uri = Uri(scheme: 'tel', path: phone);
     await _launcher.launch(
       uri.toString(),
       useSafariVC: false,
@@ -303,6 +433,9 @@ class _SearchMapViewState extends State<_SearchMapView> {
                 ),
               ),
               const SizedBox(height: 16),
+              if (!p.hasPhone)
+                const Text('هذا المتبرع لا يعرض رقمه')
+              else
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
@@ -311,7 +444,7 @@ class _SearchMapViewState extends State<_SearchMapView> {
                     _callDonor(p);
                   },
                   icon: const Icon(Icons.phone),
-                  label: Text('اتصال ${p.phone}'),
+                  label: Text(p.phone.isEmpty ? 'اتصال' : 'اتصال ${p.phone}'),
                 ),
               ),
             ],
@@ -355,9 +488,12 @@ class _SearchMapViewState extends State<_SearchMapView> {
   String get _counter {
     final onMap = _points.length;
     if (_totalDonors == 0) return 'لا يوجد متبرعون لهذه الفصيلة';
-    if (onMap == _totalDonors) return '🔵 متبرعون ($onMap)';
+    final shared = _groups.any((g) => g.length > 1)
+        ? '\nالرقم داخل الدائرة = متبرعون في الموقع نفسه، اضغط لعرضهم'
+        : '';
+    if (onMap >= _totalDonors) return '🔵 متبرعون ($onMap)$shared';
     return '🔵 على الخريطة $onMap من $_totalDonors متبرعاً '
-        '(الباقون لم يحدّدوا موقعهم)';
+        '(الباقون لم يحدّدوا موقعهم)$shared';
   }
 
   @override

@@ -8,6 +8,7 @@ class ApiEndpoints {
   static const authRegister = '/auth/register';
   static const authRegisterCheck = '/auth/register/check';
   static const authRegisterStart = '/auth/register/start';
+  static const authRegisterPending = '/auth/register/pending';
   static const authRegisterVerify = '/auth/register/verify';
   static const authRegisterComplete = '/auth/register/complete';
   static const authRefresh = '/auth/refresh';
@@ -50,6 +51,8 @@ class ApiEndpoints {
 
   static const donorSearch = '/donor-search';
   static const donorSearchManual = '/donor-search/manual';
+  static const donorSearchMap = '/donor-search/map';
+  static String donorSearchPhone(String id) => '/donor-search/phone/$id';
   static const centers = '/centers';
   static const centersMe = '/centers/me';
   static const centersMeStock = '/centers/me/stock';

@@ -11,6 +11,9 @@ import 'package:nabdh_alyaman/domain/usecases/search_donors_uc.dart';
 import 'package:nabdh_alyaman/presentation/blocs/search/search_bloc.dart';
 
 class FakeSearchRepo implements SearchRepo {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   Either<Failure, DonorsPage>? donorsResult;
   final cursors = <int?>[];
   Either<Failure, List<BloodCenter>>? centersResult;

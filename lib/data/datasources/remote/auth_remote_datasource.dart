@@ -19,6 +19,7 @@ abstract class AuthRemoteDataSource {
   Future<AuthTokensResult> registerDonor(
     DonorRegistrationParams p, {
     String? registrationToken,
+    bool unverified = false,
   });
 
   /// `POST auth/register/check` — validates one step without saving.
@@ -200,6 +201,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<AuthTokensResult> registerDonor(
     DonorRegistrationParams p, {
     String? registrationToken,
+    bool unverified = false,
   }) async {
     final body = <String, dynamic>{
       'fullName': p.fullName,
@@ -225,6 +227,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final res = await _api.post<Map<String, dynamic>>(
         registrationToken != null
             ? ApiEndpoints.authRegisterComplete
+            : unverified
+            ? ApiEndpoints.authRegisterPending
             : ApiEndpoints.authRegister,
         data: body,
       );

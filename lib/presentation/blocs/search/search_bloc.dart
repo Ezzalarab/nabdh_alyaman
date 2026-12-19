@@ -141,6 +141,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
               nearby: page.nearby,
               nextCursor: page.nextCursor,
               locationKnown: page.locationKnown,
+              typeTotals: page.typeTotals,
               centers: centers,
               // The map shows both the chosen area and the nearby donors.
               stateDonors: [...donors, ...page.nearby],

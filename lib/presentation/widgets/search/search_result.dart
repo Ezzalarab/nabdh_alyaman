@@ -259,7 +259,11 @@ class _SearchResultState extends State<SearchResult>
                                         maxScaleFactor: 1.3,
                                         child: const ResultTabs(),
                                       ),
-                                      (compatibleDonors.isEmpty)
+                                      // More of this type are on later pages.
+                                      (compatibleDonors.isEmpty &&
+                                              state.nextCursor != null)
+                                          ? const SizedBox.shrink()
+                                          : (compatibleDonors.isEmpty)
                                           ? SizedBox(
                                               height: 260,
                                               child: Column(
@@ -345,6 +349,20 @@ class _SearchResultState extends State<SearchResult>
                                                 strokeWidth: 2,
                                               ),
                                             ),
+                                          ),
+                                        ),
+                                      if (state.nextCursor != null &&
+                                          !state.loadingMore)
+                                        Padding(
+                                          padding: const EdgeInsets.all(8),
+                                          child: OutlinedButton(
+                                            key: const Key('load_more_donors'),
+                                            onPressed: () => context
+                                                .read<SearchBloc>()
+                                                .add(
+                                                  const SearchLoadMoreRequested(),
+                                                ),
+                                            child: const Text('عرض المزيد'),
                                           ),
                                         ),
                                       if (nearbyDonors.isNotEmpty)

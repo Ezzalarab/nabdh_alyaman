@@ -97,8 +97,10 @@ class DonorSearchPageResult {
     required this.items,
     this.nextCursor,
     this.nearby = const [],
+    this.typeTotals = const {},
   });
 
+  final Map<String, int> typeTotals;
   final List<DonorSearchResult> items;
   final int? nextCursor;
   final List<DonorSearchResult> nearby;
@@ -120,6 +122,11 @@ class DonorSearchPageResult {
         items: read(data['items'] ?? data['data']),
         nextCursor: next == null ? null : int.tryParse(next.toString()),
         nearby: read(data['nearby']),
+        typeTotals: {
+          if (data['byBloodType'] case final Map counts)
+            for (final e in counts.entries)
+              e.key.toString(): (e.value as num).toInt(),
+        },
       );
     }
     return const DonorSearchPageResult(items: []);

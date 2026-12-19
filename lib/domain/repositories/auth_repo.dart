@@ -12,9 +12,11 @@ abstract class AuthRepo {
     required String password,
   });
 
+  /// [unverified] saves the account now; its email is confirmed later.
   Future<Either<Failure, AuthenticatedSession>> registerDonor(
     DonorRegistrationParams params, {
     String? registrationToken,
+    bool unverified = false,
   });
 
   /// Validates one sign-up step on the server (nothing is saved). An older

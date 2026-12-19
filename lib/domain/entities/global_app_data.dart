@@ -45,7 +45,27 @@ class GlobalAppData {
     this.mapStyleUrl = defaultMapStyleUrl,
     this.shareMessage = defaultShareMessage,
     this.centerSignupLink = '',
+    this.creditText = defaultCreditText,
+    this.creditUrl = defaultCreditUrl,
   });
+
+  /// Line at the bottom of the drawer and the link it opens; app-config keys
+  /// `credit_text` (spaces only hide it) and `credit_url`.
+  String creditText;
+  String creditUrl;
+
+  static const String defaultCreditText = 'بواسطة عزالعرب';
+  static const String defaultCreditUrl = 'https://wa.me/967714296685';
+
+  static String creditTextOrDefault(dynamic raw) {
+    final value = raw?.toString() ?? '';
+    return value.isEmpty ? defaultCreditText : value.trim();
+  }
+
+  static String creditUrlOrDefault(dynamic raw) {
+    final value = raw?.toString().trim() ?? '';
+    return value.startsWith('https://') ? value : defaultCreditUrl;
+  }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -61,6 +81,8 @@ class GlobalAppData {
       GlobalAppDataFields.mapStyleUrl: mapStyleUrl,
       GlobalAppDataFields.shareMessage: shareMessage,
       GlobalAppDataFields.centerSignupLink: centerSignupLink,
+      GlobalAppDataFields.creditText: creditText.isEmpty ? ' ' : creditText,
+      GlobalAppDataFields.creditUrl: creditUrl,
     };
   }
 
@@ -95,6 +117,8 @@ class GlobalAppData {
       ),
       centerSignupLink:
           map[GlobalAppDataFields.centerSignupLink]?.toString().trim() ?? '',
+      creditText: creditTextOrDefault(map[GlobalAppDataFields.creditText]),
+      creditUrl: creditUrlOrDefault(map[GlobalAppDataFields.creditUrl]),
     );
   }
 
@@ -130,4 +154,6 @@ class GlobalAppDataFields {
   static const String mapStyleUrl = "map_style_url";
   static const String shareMessage = "share_message";
   static const String centerSignupLink = "center_signup_link";
+  static const String creditText = "credit_text";
+  static const String creditUrl = "credit_url";
 }

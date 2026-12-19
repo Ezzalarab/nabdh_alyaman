@@ -79,6 +79,8 @@ class _SearchPageState extends State<SearchPage> {
           donors: state.donors,
           nearby: state.nearby,
           selectedBloodType: state.bloodType,
+          stateId: state.stateId,
+          districtIds: state.districtIds,
         ),
       ),
     );
