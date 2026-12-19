@@ -19,7 +19,6 @@ import '../widgets/common/loading_widget.dart';
 import '../widgets/setting/display_image.dart';
 import '../widgets/setting/email_verification_section.dart';
 import '../widgets/setting/pending_email_change_list.dart';
-import '../widgets/setting/phone_edit_section.dart';
 import '../widgets/setting/profile_body.dart';
 import '../widgets/setting/select_photo_options_screen.dart';
 import 'delete_account_page.dart';
@@ -142,7 +141,6 @@ class _SettingPageState extends State<SettingPage> {
                   if (donor != null) ...[
                     EmailVerificationSection(donor: donor),
                     const PendingEmailChangeList(),
-                    PhoneEditSection(donor: donor),
                     ProfileBody(donor: donor),
                   ] else if (state is ProfileFailure)
                     ErrorRetryView(

@@ -84,8 +84,8 @@ class SearchRepoImpl implements SearchRepo {
   );
 
   @override
-  Future<Either<Failure, String?>> donorPhone(String donorId) =>
-      _guard(() => remote.donorPhone(donorId));
+  Future<Either<Failure, List<String>>> donorPhones(String donorId) =>
+      _guard(() => remote.donorPhones(donorId));
 
   Future<Either<Failure, T>> _guard<T>(Future<T> Function() call) async {
     if (!await networkInfo.isConnected) {

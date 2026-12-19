@@ -6,6 +6,7 @@ class DonorProfileDto {
     required this.userId,
     required this.fullName,
     required this.phone,
+    this.secondaryPhone = '',
     required this.bloodType,
     this.email = '',
     this.emailMissing = false,
@@ -31,6 +32,7 @@ class DonorProfileDto {
   final String userId;
   final String fullName;
   final String phone;
+  final String secondaryPhone;
   final String email;
   final bool emailMissing;
   final bool emailVerified;
@@ -68,6 +70,7 @@ class DonorProfileDto {
           ? readString('fullName')
           : (userMap?['fullName']?.toString() ?? ''),
       phone: userMap?['phone']?.toString() ?? readString('phone'),
+      secondaryPhone: readString('secondaryPhone'),
       email: userMap?['email']?.toString() ?? readString('email'),
       emailMissing: _readBool(userMap?['emailMissing'], defaultValue: false),
       emailVerified: _readBool(userMap?['emailVerified'], defaultValue: false),
@@ -106,6 +109,7 @@ class DonorProfileDto {
       emailVerified: emailVerified,
       name: fullName,
       phone: phone,
+      secondaryPhone: secondaryPhone,
       bloodType: bloodType,
       state: stateValue,
       district: districtValue,

@@ -200,6 +200,9 @@ class ProfileLocalData {
   String? neighborhood;
   String? gender;
   String? areaText;
+
+  /// Empty clears the saved number; null leaves it.
+  String? secondaryPhone;
   int? stateId;
   int? districtId;
   int? locationId;
@@ -210,6 +213,7 @@ class ProfileLocalData {
     this.neighborhood,
     this.gender,
     this.areaText,
+    this.secondaryPhone,
     this.stateId,
     this.districtId,
     this.locationId,

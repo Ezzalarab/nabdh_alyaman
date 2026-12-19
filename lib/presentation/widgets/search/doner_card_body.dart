@@ -16,11 +16,13 @@ class DonerCardBody extends StatelessWidget {
   const DonerCardBody({
     super.key,
     required this.phone,
+    this.secondaryPhone = '',
     this.donorId = '',
     this.phoneHiddenReason,
   });
 
   final String phone;
+  final String secondaryPhone;
 
   /// معرّف المتبرع للإبلاغ عنه؛ فارغ يُخفي زر البلاغ.
   final String donorId;
@@ -125,6 +127,17 @@ class DonerCardBody extends StatelessWidget {
                       child: const Text('تسجيل الدخول'),
                     ),
                 ],
+              ),
+            ),
+          if (hasPhone && secondaryPhone.trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                key: const Key('second_phone_call'),
+                onPressed: () =>
+                    launchUrl(Uri(scheme: 'tel', path: secondaryPhone)),
+                icon: const Icon(Icons.phone_forwarded_outlined, size: 18),
+                label: const Text('اتصال بالرقم الآخر'),
               ),
             ),
           if (donorId.isNotEmpty)

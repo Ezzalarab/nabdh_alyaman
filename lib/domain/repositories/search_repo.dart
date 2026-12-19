@@ -24,7 +24,7 @@ abstract class SearchRepo {
 
   /// One donor's phone, asked for when the user wants to call. Null if hidden
   /// (hidden by the donor, or the daily limit was reached).
-  Future<Either<Failure, String?>> donorPhone(String donorId);
+  Future<Either<Failure, List<String>>> donorPhones(String donorId);
 
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,

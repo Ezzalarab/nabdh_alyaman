@@ -160,10 +160,7 @@ class _PhoneEditSectionState extends State<PhoneEditSection> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppPadding.p20,
-        vertical: AppPadding.p8,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: AppPadding.p8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

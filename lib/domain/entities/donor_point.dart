@@ -7,6 +7,7 @@ class DonorPoint {
     required this.name,
     required this.bloodType,
     this.phone = '',
+    this.secondaryPhone = '',
     this.hasPhone = false,
   });
 
@@ -18,6 +19,7 @@ class DonorPoint {
 
   /// Empty until asked for when [hasPhone] is true.
   final String phone;
+  final String secondaryPhone;
   final bool hasPhone;
 }
 

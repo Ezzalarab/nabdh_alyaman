@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/utils.dart';
+import '../../core/phone.dart';
 import '../../domain/entities/blood_types.dart';
+import '../../domain/entities/donor.dart';
 import '../../presentation/blocs/profile/profile_bloc.dart';
 import '../../presentation/resources/color_manageer.dart';
 import '../../presentation/resources/strings_manager.dart';
@@ -16,6 +18,7 @@ import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_dropdown_button_form_field.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import '../widgets/locations/state_district_picker.dart';
+import '../widgets/setting/phone_edit_section.dart';
 
 class EditMainDataPage extends StatefulWidget {
   const EditMainDataPage({super.key});
@@ -27,12 +30,16 @@ class EditMainDataPage extends StatefulWidget {
 
 class _EditMainDataPageState extends State<EditMainDataPage> {
   final GlobalKey<FormState> _formState = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formStatePhone = GlobalKey<FormState>();
   final GlobalKey<FormState> _formStateBloodType = GlobalKey<FormState>();
   String? bloodType;
 
   /// Form data, filled once from the loaded donor. Rebuilding it on every
   /// build reset the user's choices (blood type, state, district).
   ProfileLocalData? profileLocalData;
+
+  /// Latest loaded donor, for the phone number (saved on its own, with a code).
+  Donor? _donor;
 
   Future<void> _pickBirthDate() async {
     final now = DateTime.now();
@@ -84,6 +91,7 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
         },
         buildWhen: (previous, current) => current is! ProfileSuccess,
         builder: (context, state) {
+          if (state is ProfileGetData) _donor = state.donors;
           if (state is ProfileGetData && profileLocalData == null) {
             final donor = state.donors;
             profileLocalData = ProfileLocalData(
@@ -95,6 +103,8 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
               locationId: ProfileLocalData.parseId(donor.neighborhood),
               gender: donor.gender.isEmpty ? null : donor.gender,
               areaText: donor.areaText,
+              secondaryPhone:
+                  yemenLocalPhone(donor.secondaryPhone) ?? donor.secondaryPhone,
               neighborhood: ProfileLocalData.parseId(donor.neighborhood) == null
                   ? donor.neighborhood
                   : null,
@@ -117,8 +127,11 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
             progressIndicator: const LoadingWidget(),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppPadding.p20),
-              child: ListView(
-                children: [
+              // Not a lazy list: the forms must still be there at Save.
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                   const Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: AppPadding.p10,
@@ -145,6 +158,35 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                       onSave: ((newValue) {
                         profileLocalData!.name = newValue;
                       }),
+                    ),
+                  ),
+                  const SizedBox(height: AppSize.s14),
+                  if (_donor case final donor?) PhoneEditSection(donor: donor),
+                  Form(
+                    key: _formStatePhone,
+                    child: TextFormField(
+                      key: const Key('profile_second_phone'),
+                      initialValue: profileLocalData!.secondaryPhone,
+                      keyboardType: TextInputType.phone,
+                      textDirection: TextDirection.ltr,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      decoration: const InputDecoration(
+                        labelText: 'رقم هاتف آخر (اختياري)',
+                        helperText: 'يظهر للباحثين مع رقمك الأساسي',
+                        prefixIcon: Icon(Icons.phone_forwarded_outlined),
+                      ),
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) return null;
+                        final typed = yemenLocalPhone(v);
+                        if (typed == null) {
+                          return 'أدخل رقماً يمنياً صحيحاً (مثل 771234567)';
+                        }
+                        if (typed == yemenLocalPhone(_donor?.phone ?? '')) {
+                          return 'يجب أن يختلف عن رقمك الأساسي';
+                        }
+                        return null;
+                      },
+                      onChanged: (v) => profileLocalData!.secondaryPhone = v,
                     ),
                   ),
                   const SizedBox(height: AppSize.s14),
@@ -271,7 +313,8 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                     title: AppStrings.profileButtonSave,
                     onPressed: (() {
                       if (_formState.currentState!.validate() &&
-                          _formStateBloodType.currentState!.validate()) {
+                          _formStateBloodType.currentState!.validate() &&
+                          _formStatePhone.currentState!.validate()) {
                         _formState.currentState!.save();
                         _formStateBloodType.currentState!.save();
                         profileLocalData!.bloodType =
@@ -291,7 +334,8 @@ class _EditMainDataPageState extends State<EditMainDataPage> {
                       }
                     }),
                   ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
