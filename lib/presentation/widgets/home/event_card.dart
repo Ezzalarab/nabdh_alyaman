@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/content/slide_image_resolver.dart';
+import '../../../core/content/tap_link.dart';
 import '../../../domain/entities/event_card_data.dart';
 import '../../resources/color_manageer.dart';
 import '../../resources/values_manager.dart';
@@ -17,8 +18,7 @@ class EventCard extends StatelessWidget {
 
   /// The link of the card, or a WhatsApp chat with its phone.
   Uri? get _target {
-    final link = eventData.link.trim();
-    if (link.isNotEmpty) return Uri.tryParse(link);
+    if (eventData.link.trim().isNotEmpty) return tapLink(eventData.link);
     final phone = eventData.phone.replaceAll(RegExp(r'[^0-9]'), '');
     return phone.isEmpty ? null : Uri.parse('https://wa.me/$phone');
   }
@@ -67,7 +67,15 @@ class EventCard extends StatelessWidget {
                   _detail(context, Icons.place_outlined, eventData.place),
                   if (target != null) ...[
                     const SizedBox(height: AppSize.s8),
-                    Text('لمعرفة المزيد', style: theme.textTheme.labelMedium),
+                    const Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Icon(
+                        Icons.open_in_new,
+                        size: AppSize.s18,
+                        color: ColorManager.grey,
+                        semanticLabel: 'فتح الرابط',
+                      ),
+                    ),
                   ],
                 ],
               ),

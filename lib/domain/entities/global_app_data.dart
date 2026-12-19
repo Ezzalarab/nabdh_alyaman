@@ -11,6 +11,10 @@ class GlobalAppData {
   String reportLink;
   List<String> infoList;
   List<String> homeSlides;
+
+  /// What a tap on a slide opens, by the slide's resolved path; app-config key
+  /// `home_slide_links`.
+  Map<String, String> slideLinks;
   List<EventCardData> eventsCardsData;
 
   /// MapLibre style URL for the map screen; switchable from the backend
@@ -45,6 +49,7 @@ class GlobalAppData {
     this.mapStyleUrl = defaultMapStyleUrl,
     this.shareMessage = defaultShareMessage,
     this.centerSignupLink = '',
+    this.slideLinks = const {},
     this.creditText = defaultCreditText,
     this.creditUrl = defaultCreditUrl,
   });
@@ -77,6 +82,7 @@ class GlobalAppData {
       GlobalAppDataFields.reportLink: reportLink,
       GlobalAppDataFields.infoList: infoList,
       GlobalAppDataFields.homeSlides: homeSlides,
+      GlobalAppDataFields.slideLinks: slideLinks,
       GlobalAppDataFields.eventsCardsData: eventsCardsData,
       GlobalAppDataFields.mapStyleUrl: mapStyleUrl,
       GlobalAppDataFields.shareMessage: shareMessage,
@@ -110,6 +116,11 @@ class GlobalAppData {
       reportLink: map[GlobalAppDataFields.reportLink]?.toString() ?? "",
       infoList: newInfoList,
       homeSlides: homeSileds,
+      slideLinks:
+          (map[GlobalAppDataFields.slideLinks] as Map?)?.map(
+            (k, v) => MapEntry(k.toString(), v.toString()),
+          ) ??
+          const {},
       eventsCardsData: eventCardsData,
       mapStyleUrl: mapStyleUrlOrDefault(map[GlobalAppDataFields.mapStyleUrl]),
       shareMessage: shareMessageOrDefault(
@@ -150,6 +161,7 @@ class GlobalAppDataFields {
   static const String reportLink = "report_link";
   static const String infoList = "info_list";
   static const String homeSlides = "home_slides";
+  static const String slideLinks = "home_slide_links";
   static const String eventsCardsData = "events_cards_data";
   static const String mapStyleUrl = "map_style_url";
   static const String shareMessage = "share_message";
