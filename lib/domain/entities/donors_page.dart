@@ -7,7 +7,11 @@ class DonorsPage {
     this.nextCursor,
     this.nearby = const [],
     this.locationKnown = true,
+    this.typeTotals = const {},
   });
+
+  /// First page only: donors of each blood type in the whole chosen area.
+  final Map<String, int> typeTotals;
 
   /// Donors of the chosen governorate and districts.
   final List<Donor> donors;

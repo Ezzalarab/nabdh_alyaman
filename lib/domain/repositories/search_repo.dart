@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../core/error/failures.dart';
 import '../entities/blood_center.dart';
+import '../entities/donor_point.dart';
 import '../entities/donors_page.dart';
 
 abstract class SearchRepo {
@@ -13,6 +14,17 @@ abstract class SearchRepo {
     List<int> districtIds = const [],
     int? cursor,
   });
+
+  /// The same search as [searchDonors], all pages at once, without phones.
+  Future<Either<Failure, MapDonors>> mapDonors({
+    required String bloodType,
+    required int stateId,
+    List<int> districtIds = const [],
+  });
+
+  /// One donor's phone, asked for when the user wants to call. Null if hidden
+  /// (hidden by the donor, or the daily limit was reached).
+  Future<Either<Failure, String?>> donorPhone(String donorId);
 
   Future<Either<Failure, List<BloodCenter>>> searchCenters({
     required int stateId,

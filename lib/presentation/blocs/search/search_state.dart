@@ -41,9 +41,15 @@ class SearchSuccess extends SearchState {
     this.nextCursor,
     this.locationKnown = true,
     this.loadingMore = false,
+    this.typeTotals = const {},
   });
 
+  /// Donors of each blood type in the whole chosen area (all pages).
+  final Map<String, int> typeTotals;
   final List<Donor> donors;
+
+  int countOf(String type) =>
+      typeTotals[type] ?? donors.where((d) => d.bloodType == type).length;
 
   /// Donors from areas near the searcher, when the chosen one had too few.
   final List<Donor> nearby;
@@ -76,6 +82,7 @@ class SearchSuccess extends SearchState {
       nearby: nearby ?? this.nearby,
       nextCursor: clearCursor ? null : (nextCursor ?? this.nextCursor),
       locationKnown: locationKnown,
+      typeTotals: typeTotals,
       loadingMore: loadingMore ?? this.loadingMore,
       donors: donors ?? this.donors,
       centers: centers ?? this.centers,

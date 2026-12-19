@@ -50,6 +50,8 @@ class ApiEndpoints {
 
   static const donorSearch = '/donor-search';
   static const donorSearchManual = '/donor-search/manual';
+  static const donorSearchMap = '/donor-search/map';
+  static String donorSearchPhone(String id) => '/donor-search/phone/$id';
   static const centers = '/centers';
   static const centersMe = '/centers/me';
   static const centersMeStock = '/centers/me/stock';

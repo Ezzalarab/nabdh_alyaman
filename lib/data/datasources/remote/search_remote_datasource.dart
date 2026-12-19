@@ -5,6 +5,7 @@ import '../../../core/error/failures.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception_mapper.dart';
+import '../../../domain/entities/donor_point.dart';
 import '../../models/center_json_mapper.dart';
 import '../../models/donor_search_result.dart';
 import '../../../domain/entities/blood_center.dart';
@@ -36,6 +37,14 @@ abstract class SearchRemoteDataSource {
   });
 
   /// `POST /donors/:id/report`. يعيد `true` إن كان المستخدم قد أبلغ سابقًا.
+  Future<MapDonors> mapDonors({
+    required String bloodType,
+    required int stateId,
+    List<int> districtIds = const [],
+  });
+
+  Future<String?> donorPhone(String donorId);
+
   Future<bool> reportDonor({
     required String donorId,
     required String reason,
@@ -124,6 +133,62 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
         },
       );
       return DonorSearchPageResult.fromJson(res.data);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<MapDonors> mapDonors({
+    required String bloodType,
+    required int stateId,
+    List<int> districtIds = const [],
+  }) async {
+    try {
+      final res = await _api.get<dynamic>(
+        ApiEndpoints.donorSearchMap,
+        queryParameters: {
+          'bloodType': bloodType,
+          'stateId': stateId,
+          if (districtIds.isNotEmpty) 'districtIds': districtIds.join(','),
+          'includeCompatible': true,
+          'phones': false,
+        },
+      );
+      final data = Map<String, dynamic>.from(res.data as Map);
+      final points = <DonorPoint>[];
+      for (final raw in _extractList(data)) {
+        final lat = raw['lat'], lon = raw['lon'];
+        if (lat is! num || lon is! num) continue;
+        points.add(
+          DonorPoint(
+            id: raw['userId'].toString(),
+            lat: lat.toDouble(),
+            lon: lon.toDouble(),
+            name: raw['fullName']?.toString() ?? '',
+            bloodType: raw['bloodType']?.toString() ?? '',
+            hasPhone: raw['hasPhone'] == true,
+          ),
+        );
+      }
+      final total = (data['counts'] as Map?)?['total'];
+      return MapDonors(
+        points: points,
+        total: total is num ? total.toInt() : points.length,
+      );
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<String?> donorPhone(String donorId) async {
+    try {
+      final res = await _api.get<dynamic>(
+        ApiEndpoints.donorSearchPhone(donorId),
+      );
+      final data = res.data;
+      return data is Map ? data['phone']?.toString() : null;
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);
     }

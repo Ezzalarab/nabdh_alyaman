@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/extensions/extension.dart';
 import '../../../domain/entities/blood_types.dart';
-import '../../../domain/entities/donor.dart';
 import '../../../presentation/resources/color_manageer.dart';
 import '../../resources/font_manager.dart';
 import '../../blocs/search/search_bloc.dart';
@@ -34,9 +33,6 @@ class ResultTabs extends StatelessWidget {
               itemCount: compatibleTypes.length,
               scrollDirection: Axis.horizontal,
               itemBuilder: (ctx, index) {
-                final List<Donor> compatibleDonors = state.donors
-                    .where((donor) => donor.bloodType == compatibleTypes[index])
-                    .toList();
                 return Column(
                   children: [
                     GestureDetector(
@@ -71,7 +67,7 @@ class ResultTabs extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              compatibleDonors.length.toString(),
+                              state.countOf(compatibleTypes[index]).toString(),
                               style: TextStyle(
                                 color: state.selectedTabIndex == index
                                     ? ColorManager.white
