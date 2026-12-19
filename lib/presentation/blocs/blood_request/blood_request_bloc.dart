@@ -27,7 +27,14 @@ class BloodRequestBloc extends Bloc<BloodRequestEvent, BloodRequestState> {
     emit(const BloodRequestLoading());
     final result = await _useCase.create(event.params);
     result.fold(
-      (failure) => emit(BloodRequestFailure(_messageForCreateFailure(failure))),
+      (failure) => emit(
+        BloodRequestFailure(
+          _messageForCreateFailure(failure),
+          needsEmailVerification:
+              failure is ForbiddenFailure &&
+              failure.apiCode == 'EMAIL_VERIFICATION_REQUIRED',
+        ),
+      ),
       (request) =>
           emit(BloodRequestSuccess(request: request, createdId: request.id)),
     );

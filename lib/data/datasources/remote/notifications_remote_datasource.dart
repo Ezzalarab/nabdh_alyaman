@@ -72,6 +72,7 @@ class NotificationsRemoteDataSourceImpl
       requestId:
           dataMap?['requestId']?.toString() ??
           dataMap?['request_id']?.toString(),
+      requestStatus: json['requestStatus']?.toString(),
     );
   }
 

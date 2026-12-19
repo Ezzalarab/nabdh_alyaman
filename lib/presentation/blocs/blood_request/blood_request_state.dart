@@ -44,10 +44,14 @@ class BloodRequestSuccess extends BloodRequestState {
 }
 
 class BloodRequestFailure extends BloodRequestState {
-  const BloodRequestFailure(this.message);
+  const BloodRequestFailure(
+    this.message, {
+    this.needsEmailVerification = false,
+  });
 
   final String message;
+  final bool needsEmailVerification;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, needsEmailVerification];
 }

@@ -58,6 +58,7 @@ class FakeAuthRepo implements AuthRepo {
   Future<Either<Failure, AuthenticatedSession>> registerDonor(
     DonorRegistrationParams params, {
     String? registrationToken,
+    bool unverified = false,
   }) async {
     return registerResult ??
         const Right(AuthenticatedSession(userId: '2', role: 'DONOR'));

@@ -8,6 +8,7 @@ class ApiEndpoints {
   static const authRegister = '/auth/register';
   static const authRegisterCheck = '/auth/register/check';
   static const authRegisterStart = '/auth/register/start';
+  static const authRegisterPending = '/auth/register/pending';
   static const authRegisterVerify = '/auth/register/verify';
   static const authRegisterComplete = '/auth/register/complete';
   static const authRefresh = '/auth/refresh';

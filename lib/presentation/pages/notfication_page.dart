@@ -286,6 +286,14 @@ class _NotificationTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (item.body.isNotEmpty) Text(item.body),
+            if (item.closedLabel case final label?)
+              Text(
+                label,
+                style: const TextStyle(
+                  color: ColorManager.grey,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             if (item.createdAt.isNotEmpty)
               Text(
                 formatNotificationDate(item.createdAt),

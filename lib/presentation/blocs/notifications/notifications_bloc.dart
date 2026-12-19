@@ -86,6 +86,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
                     isRead: true,
                     type: n.type,
                     requestId: n.requestId,
+                    requestStatus: n.requestStatus,
                   )
                 : n,
           )

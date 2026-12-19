@@ -7,6 +7,7 @@ class AppNotification {
     required this.isRead,
     this.type,
     this.requestId,
+    this.requestStatus,
   });
 
   final int id;
@@ -16,6 +17,17 @@ class AppNotification {
   final bool isRead;
   final String? type;
   final String? requestId;
+
+  /// Current status of the blood request this row is about.
+  final String? requestStatus;
+
+  /// Shown on the original alert instead of sending another one.
+  String? get closedLabel => switch (requestStatus) {
+    'CANCELLED' => 'أُلغي هذا الطلب',
+    'FULFILLED' => 'تم توفير الدم لهذا الطلب',
+    'EXPIRED' => 'انتهى هذا الطلب',
+    _ => null,
+  };
 }
 
 class NotificationPageResult {

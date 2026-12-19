@@ -50,6 +50,12 @@ class AppConfigMapper {
         map[GlobalAppDataFields.shareMessage],
       ),
       centerSignupLink: _string(map, GlobalAppDataFields.centerSignupLink),
+      creditText: GlobalAppData.creditTextOrDefault(
+        map[GlobalAppDataFields.creditText],
+      ),
+      creditUrl: GlobalAppData.creditUrlOrDefault(
+        map[GlobalAppDataFields.creditUrl],
+      ),
     );
   }
 

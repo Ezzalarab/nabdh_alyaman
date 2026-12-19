@@ -421,8 +421,33 @@ class _SignUpPageState extends State<SignUpPage> {
     final repo = di.gi<AuthRepo>();
     final bloc = context.read<AuthBloc>();
 
-    // The account is created only after the email code is confirmed.
+    // The data is saved at once; the email is confirmed later, from the app.
+    // The server answers REGISTER_VERIFY_REQUIRED (or an older one 404) when
+    // the code has to come first.
     setState(() => _busy = true);
+    final saved = await repo.registerDonor(params, unverified: true);
+    if (!mounted) return;
+    final needsCodeFirst = saved.fold<bool>(
+      (failure) {
+        if (failure is NotFoundFailure ||
+            (failure is ConflictFailure &&
+                failure.apiCode == 'REGISTER_VERIFY_REQUIRED')) {
+          return true;
+        }
+        setState(() => _busy = false);
+        Utils.showFalureSnackBar(
+          context: context,
+          msg: getFailureMessage(failure),
+        );
+        return false;
+      },
+      (session) {
+        setState(() => _busy = false);
+        bloc.add(AuthClaimCompleted(session));
+        return false;
+      },
+    );
+    if (!needsCodeFirst) return;
     final started = await repo.startRegistration(
       phone: phoneNorm,
       email: emailTrim,
