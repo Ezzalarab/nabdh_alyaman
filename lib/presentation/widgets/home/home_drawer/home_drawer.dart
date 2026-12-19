@@ -17,24 +17,32 @@ class HomeDrower extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       backgroundColor: ColorManager.primaryBg,
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            const HomeDrawerHeader(),
-            BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, authState) {
-                if (authState is AuthAuthenticated) {
-                  if (authState.session.role == 'CENTER') {
-                    return const HomeDrawerCenterBody();
-                  }
-                  return const HomeDrawerDonorBody();
-                }
-                return const HomeDrawerBody();
-              },
+      // The credit line stays at the bottom of the screen; the menu scrolls
+      // above it.
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const HomeDrawerHeader(),
+                  BlocBuilder<AuthBloc, AuthState>(
+                    builder: (context, authState) {
+                      if (authState is AuthAuthenticated) {
+                        if (authState.session.role == 'CENTER') {
+                          return const HomeDrawerCenterBody();
+                        }
+                        return const HomeDrawerDonorBody();
+                      }
+                      return const HomeDrawerBody();
+                    },
+                  ),
+                ],
+              ),
             ),
-            const SafeArea(top: false, child: DrawerCredit()),
-          ],
-        ),
+          ),
+          const SafeArea(top: false, child: DrawerCredit()),
+        ],
       ),
     );
   }
