@@ -24,8 +24,8 @@ class _HomeCarouselState extends State<HomeCarousel> {
 
   int _current = 0;
 
-  List<Widget> getImageSliders(List<String> list) =>
-      list.map((item) => CarouselItem(item: item)).toList();
+  List<Widget> getImageSliders(List<String> list, Map<String, String> links) =>
+      list.map((item) => CarouselItem(item: item, link: links[item])).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -38,12 +38,18 @@ class _HomeCarouselState extends State<HomeCarousel> {
           _ => context.read<AppConfigBloc>().data.homeSlides,
         };
         if (slides.isNotEmpty) imgList = slides;
+        final links = switch (state) {
+          AppConfigLoaded(:final data) => data.slideLinks,
+          AppUpdateRequired(:final data) => data.slideLinks,
+          AppConfigFailure(:final data) => data.slideLinks,
+          _ => context.read<AppConfigBloc>().data.slideLinks,
+        };
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             CarouselSlider(
-              items: getImageSliders(imgList),
+              items: getImageSliders(imgList, links),
               options: CarouselOptions(
                 viewportFraction: 0.9,
                 autoPlay: true,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../core/content/slide_image_resolver.dart';
 import '../../core/files/file_url_resolver.dart';
+import '../../core/content/tap_link.dart';
 import '../../core/urls.dart';
 import '../../domain/entities/app_update_policy.dart';
 import '../../domain/entities/event_card_data.dart';
@@ -42,6 +43,7 @@ class AppConfigMapper {
       reportLink: _string(map, GlobalAppDataFields.reportLink),
       infoList: _parseStringList(map[GlobalAppDataFields.infoList]),
       homeSlides: resolvedSlides,
+      slideLinks: _parseSlideLinks(map[GlobalAppDataFields.slideLinks]),
       eventsCardsData: events,
       mapStyleUrl: GlobalAppData.mapStyleUrlOrDefault(
         map[GlobalAppDataFields.mapStyleUrl],
@@ -57,6 +59,22 @@ class AppConfigMapper {
         map[GlobalAppDataFields.creditUrl],
       ),
     );
+  }
+
+  /// `[{slide, link}]`, keyed by the path the slide is shown with.
+  Map<String, String> _parseSlideLinks(dynamic raw) {
+    try {
+      final list = raw is String ? jsonDecode(raw) : raw;
+      if (list is! List) return const {};
+      return {
+        for (final item in list)
+          if (item is Map && tapLink(item['link']?.toString()) != null)
+            _slideResolver.resolve(item['slide']?.toString() ?? ''):
+                item['link'].toString().trim(),
+      };
+    } catch (_) {
+      return const {};
+    }
   }
 
   AppUpdatePolicy parseUpdatePolicy(
