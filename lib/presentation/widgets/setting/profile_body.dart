@@ -11,6 +11,7 @@ import '../../pages/notification_settings_page.dart';
 import '../../resources/color_manageer.dart';
 import '../../resources/strings_manager.dart';
 import '../common/app_list_tile.dart';
+import '../common/loading.dart';
 
 /// Basic data, notifications and the visibility switches. Every switch is
 /// saved the moment it is flipped, and goes back if the save fails.
@@ -153,18 +154,16 @@ class _SwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
-      title: Text(title),
+      title: Row(
+        children: [
+          Flexible(child: Text(title)),
+          if (saving) ...const [SizedBox(width: 8), InlineSpinner()],
+        ],
+      ),
       subtitle: subtitle == null ? null : Text(subtitle!),
       value: value,
       // Held while the save is on its way, so two taps cannot cross.
       onChanged: saving ? null : onChanged,
-      secondary: saving
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : null,
     );
   }
 }

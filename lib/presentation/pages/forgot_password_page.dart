@@ -1,7 +1,6 @@
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/auth/auth_identifier.dart';
 import '../../core/digits.dart';
@@ -14,11 +13,11 @@ import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
 import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import 'email_change/email_change_request_page.dart';
 import 'sign_in_page.dart';
+import '../widgets/common/loading.dart';
 
 enum _ForgotStep { identifier, otp, newPassword }
 
@@ -155,9 +154,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           }
         },
         builder: (context, state) {
-          return ModalProgressHUD(
-            inAsyncCall: state is AuthLoading,
-            progressIndicator: const LoadingWidget(),
+          return BusyOverlay(
+            busy: state is AuthLoading,
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: switch (_step) {

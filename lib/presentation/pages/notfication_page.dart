@@ -12,13 +12,13 @@ import 'blood_request/blood_request_detail_page.dart';
 import '../../core/utils.dart';
 import '../resources/color_manageer.dart';
 import '../widgets/common/error_retry_view.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/notifications/notification_date.dart';
 import '../widgets/notifications/notification_permission_banner.dart';
 import '../widgets/notifications/notification_tips.dart';
 import 'notification_settings_page.dart';
 import '../widgets/common/app_list_tile.dart';
 import '../resources/values_manager.dart';
+import '../widgets/common/loading.dart';
 
 class NotificationPage extends StatefulWidget {
   const NotificationPage({super.key});
@@ -135,7 +135,7 @@ class _NotificationPageState extends State<NotificationPage> {
       },
       builder: (context, state) {
         if (state is NotificationsLoading) {
-          return const Center(child: LoadingWidget());
+          return const SkeletonList();
         }
         if (state is NotificationsFailure) {
           return ErrorRetryView(
@@ -197,7 +197,7 @@ class _NotificationPageState extends State<NotificationPage> {
                       if (index >= items.length) {
                         return const Padding(
                           padding: EdgeInsets.all(16),
-                          child: Center(child: LoadingWidget()),
+                          child: Center(child: InlineSpinner(size: 24)),
                         );
                       }
                       final item = items[index];

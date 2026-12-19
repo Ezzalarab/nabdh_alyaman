@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/auth/auth_identifier.dart';
 import '../../core/error/failures.dart';
@@ -30,7 +29,6 @@ import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
 import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/common/my_stepper.dart' as my_stepper;
 import '../widgets/forms/legal_consent_text.dart';
 import '../widgets/forms/my_button.dart';
@@ -40,6 +38,7 @@ import 'claim_account_page.dart';
 import 'email_change/email_change_request_page.dart';
 import 'sign_in_page.dart';
 import 'sing_up_center_page.dart';
+import '../widgets/common/loading.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key, this.initialIdentifier});
@@ -625,12 +624,11 @@ class _SignUpPageState extends State<SignUpPage> {
           }
         },
         builder: (context, state) {
-          return ModalProgressHUD(
-            inAsyncCall:
+          return BusyOverlay(
+            busy:
                 _busy ||
                 state is AuthLoading ||
                 _identify.state is IdentifyLoading,
-            progressIndicator: const LoadingWidget(),
             child: my_stepper.Stepper(
               svgPictureAsset: ImageAssets.bloodDrop,
               iconColor: Theme.of(context).primaryColor,

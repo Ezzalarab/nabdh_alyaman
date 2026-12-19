@@ -6,7 +6,6 @@ import '../../../blocs/auth/auth_bloc.dart';
 import '../../../blocs/auth/auth_state.dart';
 import '../../../../core/urls.dart';
 import '../../../../core/utils.dart';
-import '../../../blocs/profile/profile_bloc.dart';
 import '../../../pages/about_page.dart';
 import '../../../pages/setting_page.dart';
 import '../../../pages/sign_in_page.dart';
@@ -32,7 +31,6 @@ class HomeDrawerDonorBody extends StatelessWidget {
               onTap: () {
                 final authed =
                     context.read<AuthBloc>().state is AuthAuthenticated;
-                context.read<ProfileBloc>().add(ProfileLoadRequested());
                 if (authed) {
                   Navigator.of(context).pop();
                   Navigator.push<void>(

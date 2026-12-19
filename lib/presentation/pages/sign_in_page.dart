@@ -2,7 +2,6 @@ import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../core/error/failures.dart';
 import '../../core/digits.dart';
@@ -20,7 +19,6 @@ import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
 import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
-import '../widgets/common/loading_widget.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import 'claim_account_page.dart';
@@ -28,6 +26,7 @@ import 'email_change/email_change_request_page.dart';
 import 'forgot_password_page.dart';
 import 'home_page.dart';
 import 'sign_up_page.dart';
+import '../widgets/common/loading.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key, this.initialIdentifier});
@@ -250,10 +249,9 @@ class _SignInPageState extends State<SignInPage> {
               }
             },
             builder: (context, state) {
-              return ModalProgressHUD(
-                inAsyncCall:
+              return BusyOverlay(
+                busy:
                     state is AuthLoading || _identify.state is IdentifyLoading,
-                progressIndicator: const LoadingWidget(),
                 child: SingleChildScrollView(
                   child: Column(
                     children: [

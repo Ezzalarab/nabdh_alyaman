@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/content/slide_image_resolver.dart';
 import '../../../resources/color_manageer.dart';
-import '../../common/loading_widget.dart';
+import '../../common/loading.dart';
 
 class CarouselItem extends StatelessWidget {
   const CarouselItem({required this.item, super.key});
@@ -34,7 +34,11 @@ class CarouselItem extends StatelessWidget {
                 fit: BoxFit.fill,
                 width: 900,
                 progressIndicatorBuilder: (context, url, progress) =>
-                    const Center(child: LoadingWidget()),
+                    const Skeleton(
+                      width: 900,
+                      height: double.infinity,
+                      radius: 20,
+                    ),
               )
             : Image.asset(
                 item,
