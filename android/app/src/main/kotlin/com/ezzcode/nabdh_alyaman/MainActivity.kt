@@ -30,7 +30,8 @@ class MainActivity : FlutterActivity() {
                 },
                 NotificationChannel("sos_urgent", "طلب دم عاجل (قديم)", high),
                 NotificationChannel("sos", "تعويض دم", normal),
-                NotificationChannel("system", "إشعارات التطبيق", low),
+                NotificationChannel("system", "إشعارات التطبيق (صامتة)", low),
+                NotificationChannel("system_sound", "إشعارات التطبيق", normal),
             )
         )
     }
