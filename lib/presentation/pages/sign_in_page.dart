@@ -274,6 +274,12 @@ class _SignInPageState extends State<SignInPage> {
                         key: _formState,
                         child: Column(
                           children: [
+                            const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppMargin.m40,
+                              ),
+                              child: GoogleSignInButton(),
+                            ),
                             _buildIdentifierField(),
                             if (_showPassword) ...[
                               const SizedBox(height: AppSize.s20),
@@ -296,42 +302,6 @@ class _SignInPageState extends State<SignInPage> {
                               ),
                             ),
                             const SizedBox(height: AppSize.s16),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppMargin.m40,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                    child: Divider(
-                                      color: ColorManager.grey2.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                    ),
-                                  ),
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: AppMargin.m20,
-                                    ),
-                                    child: Text('أو'),
-                                  ),
-                                  Expanded(
-                                    child: Divider(
-                                      color: ColorManager.grey2.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: AppMargin.m40,
-                              ),
-                              child: GoogleSignInButton(),
-                            ),
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppMargin.m40,

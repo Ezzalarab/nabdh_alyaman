@@ -558,7 +558,6 @@ class _SignUpPageState extends State<SignUpPage> {
                     ),
                     if (_step == 2) const LegalConsentText(),
                     if (_step == 0) ...[
-                      const GoogleSignInButton(),
                       Center(
                         child: Wrap(
                           alignment: WrapAlignment.center,
@@ -630,58 +629,65 @@ class _SignUpPageState extends State<SignUpPage> {
           : my_stepper.StepState.complete,
       isActive: _step >= 0,
       title: Text(AppStrings.signUpFirstStepTitle),
-      content: SizedBox(
-        height: signUpStepHight,
-        child: Form(
-          key: _firstForm,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              MyTextFormField(
-                hint: AppStrings.signUpPhoneHint,
-                controller: phoneController,
-                validator: RegistrationValidators.phone,
-                keyBoardType: TextInputType.number,
-                suffixIcon: true,
-                blurrBorderColor: ColorManager.lightGrey,
-                focusBorderColor: ColorManager.lightSecondary,
-                fillColor: ColorManager.white,
-                icon: const Icon(Icons.phone_android),
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-              MyTextFormField(
-                hint: 'البريد الإلكتروني',
-                controller: emailController,
-                validator: _emailValidator,
-                keyBoardType: TextInputType.emailAddress,
-                suffixIcon: true,
-                blurrBorderColor: ColorManager.lightGrey,
-                focusBorderColor: ColorManager.lightSecondary,
-                fillColor: ColorManager.white,
-                icon: const Icon(Icons.email),
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-              MyTextFormField(
-                hint: AppStrings.signUpPasswordHint,
-                controller: passwordController,
-                isPassword: obscurePass,
-                validator: _passValidator,
-                suffixIcon: true,
-                blurrBorderColor: ColorManager.lightGrey,
-                focusBorderColor: ColorManager.lightSecondary,
-                fillColor: ColorManager.white,
-                icon: IconButton(
-                  icon: Icon(
-                    obscurePass
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+      content: Column(
+        children: [
+          // The quick way in, above the fields.
+          const GoogleSignInButton(),
+          SizedBox(
+            height: signUpStepHight,
+            child: Form(
+              key: _firstForm,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  MyTextFormField(
+                    hint: AppStrings.signUpPhoneHint,
+                    controller: phoneController,
+                    validator: RegistrationValidators.phone,
+                    keyBoardType: TextInputType.number,
+                    suffixIcon: true,
+                    blurrBorderColor: ColorManager.lightGrey,
+                    focusBorderColor: ColorManager.lightSecondary,
+                    fillColor: ColorManager.white,
+                    icon: const Icon(Icons.phone_android),
                   ),
-                  onPressed: () => setState(() => obscurePass = !obscurePass),
-                ),
+                  const SizedBox(height: signUpSpaceBetweenFields),
+                  MyTextFormField(
+                    hint: 'البريد الإلكتروني',
+                    controller: emailController,
+                    validator: _emailValidator,
+                    keyBoardType: TextInputType.emailAddress,
+                    suffixIcon: true,
+                    blurrBorderColor: ColorManager.lightGrey,
+                    focusBorderColor: ColorManager.lightSecondary,
+                    fillColor: ColorManager.white,
+                    icon: const Icon(Icons.email),
+                  ),
+                  const SizedBox(height: signUpSpaceBetweenFields),
+                  MyTextFormField(
+                    hint: AppStrings.signUpPasswordHint,
+                    controller: passwordController,
+                    isPassword: obscurePass,
+                    validator: _passValidator,
+                    suffixIcon: true,
+                    blurrBorderColor: ColorManager.lightGrey,
+                    focusBorderColor: ColorManager.lightSecondary,
+                    fillColor: ColorManager.white,
+                    icon: IconButton(
+                      icon: Icon(
+                        obscurePass
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () =>
+                          setState(() => obscurePass = !obscurePass),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
