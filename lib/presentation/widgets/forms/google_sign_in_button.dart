@@ -18,6 +18,11 @@ class GoogleSignInButton extends StatelessWidget {
   /// Overrides [googleSignInSupported] in tests.
   final bool? supported;
 
+  /// Whether the button takes any space, for forms that lay out around it.
+  static bool isShown(BuildContext context) =>
+      googleSignInSupported &&
+      context.read<AppConfigBloc>().data.googleSignInEnabled;
+
   @override
   Widget build(BuildContext context) {
     if (!(supported ?? googleSignInSupported)) return const SizedBox.shrink();
