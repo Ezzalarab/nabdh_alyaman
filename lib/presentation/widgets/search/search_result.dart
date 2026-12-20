@@ -84,6 +84,7 @@ class _SearchResultState extends State<SearchResult>
                 donerName: donor.name,
                 donerCity: donor.neighborhood,
                 donerPhone: donor.phone,
+                isExpanded: isExpanded,
               ),
             );
           },
