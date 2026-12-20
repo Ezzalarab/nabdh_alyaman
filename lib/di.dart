@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/auth/google_identity.dart';
 import 'core/config/app_config.dart';
 import 'core/locations/locations_loader.dart';
 import 'core/network/api_client.dart';
@@ -134,6 +135,7 @@ Future<void> initApp() async {
       remote: gi(),
       sessionLocal: gi(),
       prefs: gi(),
+      google: GoogleSignInIdentity(),
     ),
   );
 

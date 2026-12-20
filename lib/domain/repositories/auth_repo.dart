@@ -4,6 +4,7 @@ import '../../core/error/failures.dart';
 import '../entities/auth_session.dart';
 import '../entities/claim.dart';
 import '../entities/donor_registration_params.dart';
+import '../entities/google_sign_in.dart';
 import '../entities/blood_center.dart';
 
 abstract class AuthRepo {
@@ -11,6 +12,15 @@ abstract class AuthRepo {
     required String identifier,
     required String password,
   });
+
+  /// Google account picker, then the server. `Right(GoogleSignInCancelled)`
+  /// when the user closes the picker.
+  Future<Either<Failure, GoogleSignInOutcome>> signInWithGoogle();
+
+  /// Creates the account of a new Google user and saves the session.
+  Future<Either<Failure, AuthenticatedSession>> completeGoogleProfile(
+    GoogleProfileParams params,
+  );
 
   /// [unverified] saves the account now; its email is confirmed later.
   Future<Either<Failure, AuthenticatedSession>> registerDonor(

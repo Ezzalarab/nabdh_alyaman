@@ -44,9 +44,9 @@ Failure mapDioExceptionToFailure(DioException e) {
   switch (status) {
     case 400:
     case 422:
-      return ValidationFailure(message: message);
+      return ValidationFailure(message: message, apiCode: code);
     case 401:
-      return UnauthorizedFailure(message: message);
+      return UnauthorizedFailure(message: message, apiCode: code);
     case 403:
       return ForbiddenFailure(message: message, apiCode: code, claim: claim);
     case 404:

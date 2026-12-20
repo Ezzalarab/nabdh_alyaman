@@ -5,6 +5,7 @@ import 'package:nabdh_alyaman/domain/entities/auth_session.dart';
 import 'package:nabdh_alyaman/domain/entities/blood_center.dart';
 import 'package:nabdh_alyaman/domain/entities/claim.dart';
 import 'package:nabdh_alyaman/domain/entities/donor_registration_params.dart';
+import 'package:nabdh_alyaman/domain/entities/google_sign_in.dart';
 import 'package:nabdh_alyaman/domain/repositories/auth_repo.dart';
 
 class FakeAuthRepo implements AuthRepo {
@@ -60,8 +61,27 @@ class FakeAuthRepo implements AuthRepo {
     String? registrationToken,
     bool unverified = false,
   }) async {
+    registerCalls.add(params);
     return registerResult ??
         const Right(AuthenticatedSession(userId: '2', role: 'DONOR'));
+  }
+
+  final registerCalls = <DonorRegistrationParams>[];
+  Either<Failure, GoogleSignInOutcome>? googleResult;
+  Either<Failure, AuthenticatedSession>? googleCompleteResult;
+  final googleCompleteCalls = <GoogleProfileParams>[];
+
+  @override
+  Future<Either<Failure, GoogleSignInOutcome>> signInWithGoogle() async =>
+      googleResult ?? const Right(GoogleSignInCancelled());
+
+  @override
+  Future<Either<Failure, AuthenticatedSession>> completeGoogleProfile(
+    GoogleProfileParams params,
+  ) async {
+    googleCompleteCalls.add(params);
+    return googleCompleteResult ??
+        const Right(AuthenticatedSession(userId: '7', role: 'DONOR'));
   }
 
   @override

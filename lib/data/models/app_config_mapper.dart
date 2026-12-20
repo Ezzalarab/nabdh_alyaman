@@ -58,6 +58,8 @@ class AppConfigMapper {
       creditUrl: GlobalAppData.creditUrlOrDefault(
         map[GlobalAppDataFields.creditUrl],
       ),
+      googleSignInEnabled:
+          _string(map, GlobalAppDataFields.googleSignInEnabled) == 'true',
     );
   }
 

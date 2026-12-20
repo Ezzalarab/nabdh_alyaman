@@ -7,6 +7,7 @@ import '../../../core/error/failures.dart';
 import '../../../core/session/session_lifecycle.dart';
 import '../../../data/datasources/local/preferences_local_datasource.dart';
 import '../../../domain/entities/auth_session.dart';
+import '../../../domain/entities/google_sign_in.dart';
 import '../../../domain/repositories/auth_repo.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -24,6 +25,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthCheckRequested>(_onCheck);
     on<AuthLoginSubmitted>(_onLogin);
     on<AuthRegisterDonorSubmitted>(_onRegister);
+    on<GoogleSignInRequested>(_onGoogle);
     on<AuthLogoutRequested>(_onLogout);
     on<AuthDeleteAccountRequested>(_onDeleteAccount);
     on<AuthForgotPasswordSubmitted>(_onForgot);
@@ -117,9 +119,53 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(AuthUnauthenticated());
         return;
       }
+      if (failure is UnauthorizedFailure &&
+          failure.apiCode == 'USE_GOOGLE_SIGNIN') {
+        emit(AuthFailure(useGoogleSignInMessage));
+        emit(AuthUnauthenticated());
+        return;
+      }
       emit(AuthFailure(_mapFailureMessage(failure)));
       emit(AuthUnauthenticated());
     }, (session) async => _emitAfterAuth(emit, session));
+  }
+
+  Future<void> _onGoogle(
+    GoogleSignInRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final res = await _authRepo.signInWithGoogle();
+    await res.fold(
+      (failure) async {
+        // The record exists but its owner never set a password.
+        final claimable =
+            failure is ForbiddenFailure && failure.isAccountClaimable;
+        emit(
+          AuthFailure(
+            failure is UnauthorizedFailure
+                ? _arabicOr(
+                    failure.message,
+                    'تعذّر الدخول بجوجل، حاول مرة أخرى',
+                  )
+                : _mapFailureMessage(failure),
+            needsForgotPasswordRedirect: claimable,
+          ),
+        );
+        emit(AuthUnauthenticated());
+      },
+      (outcome) async {
+        switch (outcome) {
+          case GoogleSignedIn(:final session):
+            await _emitAfterAuth(emit, session);
+          case GoogleNeedsProfile(:final draft):
+            emit(AuthNeedsGoogleProfile(draft));
+            emit(AuthUnauthenticated());
+          case GoogleSignInCancelled():
+            emit(AuthUnauthenticated());
+        }
+      },
+    );
   }
 
   Future<void> _onRegister(
@@ -314,6 +360,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await _authRepo.logout();
     emit(AuthSessionEnded());
   }
+
+  /// A password login for an account that only has Google.
+  static const useGoogleSignInMessage =
+      'هذا الحساب يدخل بجوجل. استخدم «المتابعة بجوجل»، '
+      'أو عيّن كلمة مرور من «نسيت كلمة المرور».';
 
   /// Server messages are English (e.g. "Invalid credentials"); show them only
   /// when they are already Arabic, otherwise use the Arabic fallback.

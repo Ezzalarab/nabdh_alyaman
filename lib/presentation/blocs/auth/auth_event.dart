@@ -30,6 +30,9 @@ class AuthRegisterDonorSubmitted extends AuthEvent {
   List<Object?> get props => [params, registrationToken];
 }
 
+/// «المتابعة بجوجل».
+class GoogleSignInRequested extends AuthEvent {}
+
 class AuthLogoutRequested extends AuthEvent {}
 
 /// User confirmed permanent account deletion.
