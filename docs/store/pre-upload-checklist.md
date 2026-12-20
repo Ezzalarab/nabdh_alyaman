@@ -8,8 +8,9 @@
 - 🤖 R8 وتقليص الموارد وproguard مفعّلة، `allowBackup=false`، ولا صلاحيات تخزين، والموقع للمقدمة فقط.
 - 🤖 الحزمة: `build/app/outputs/bundle/release/app-release.aab` (62MB). الأمر لإعادة البناء:
 ```bash
-flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=config/release.json
 ```
+- ⚠️ بدون `--dart-define-from-file=config/release.json` يختفي زر «المتابعة بجوجل» من النسخة.
 - 👤 احفظ `build/symbols` مع كل إصدار (لقراءة الأعطال). ارفع أيضاً ملف رموز التشويش إن طلبه Play.
 - 🤖 جُرّب الإصدار الموقّع على محاكي أندرويد 14: يقلع، البحث يعمل، لا استثناءات.
 
