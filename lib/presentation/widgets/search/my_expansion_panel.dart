@@ -236,10 +236,11 @@ class _MyExpansionPanelListState extends State<MyExpansionPanelList> {
       );
 
       Widget expandIconContainer = Container(
-        margin: const EdgeInsetsDirectional.only(end: 8.0),
+        margin: const EdgeInsetsDirectional.only(end: 4.0),
         child: ExpandIcon(
           isExpanded: _isChildExpanded(index),
-          padding: const EdgeInsets.all(16.0),
+          // Narrow sides: the width belongs to the donor's name.
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
           onPressed: !child.canTapOnHeader
               ? (bool isExpanded) => _handlePressed(isExpanded, index)
               : null,
