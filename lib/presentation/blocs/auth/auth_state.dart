@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/auth_session.dart';
+import '../../../domain/entities/google_sign_in.dart';
 
 abstract class AuthState extends Equatable {
   @override
@@ -91,4 +92,13 @@ class AuthClaimRequired extends AuthState {
 
   @override
   List<Object?> get props => [identifier, message, claim];
+}
+
+/// A Google user with no account yet: the UI opens the complete-profile page.
+class AuthNeedsGoogleProfile extends AuthState {
+  AuthNeedsGoogleProfile(this.draft);
+  final GoogleProfileDraft draft;
+
+  @override
+  List<Object?> get props => [draft];
 }

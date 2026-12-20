@@ -23,8 +23,11 @@ class NetworkFailure extends Failure {}
 
 /// 401 — e.g. expired or invalid JWT after refresh attempt.
 class UnauthorizedFailure extends Failure {
-  UnauthorizedFailure({this.message});
+  UnauthorizedFailure({this.message, this.apiCode});
   final String? message;
+
+  /// e.g. `USE_GOOGLE_SIGNIN` from a password login.
+  final String? apiCode;
 }
 
 /// 403 — may include [apiCode] such as `BLOCKED` or `NEEDS_FIREBASE_PASSWORD`.
@@ -49,8 +52,11 @@ class FieldErrorsFailure extends Failure {
 
 /// 400 validation / bad request.
 class ValidationFailure extends Failure {
-  ValidationFailure({this.message});
+  ValidationFailure({this.message, this.apiCode});
   final String? message;
+
+  /// e.g. `REGISTER_TOKEN_EXPIRED`.
+  final String? apiCode;
 }
 
 /// 429 throttling.

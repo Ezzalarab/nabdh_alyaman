@@ -6,9 +6,23 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/api_exception_mapper.dart';
 import '../../../domain/entities/donor_registration_params.dart';
+import '../../../domain/entities/google_sign_in.dart';
 import '../../../domain/entities/claim.dart';
 import '../../models/auth_tokens_result.dart';
 import '../../models/claim_lookup_mapper.dart';
+
+/// Answer of `POST auth/google`.
+sealed class GoogleAuthResponse {}
+
+class GoogleAuthTokens extends GoogleAuthResponse {
+  GoogleAuthTokens(this.tokens);
+  final AuthTokensResult tokens;
+}
+
+class GoogleAuthNeedsProfile extends GoogleAuthResponse {
+  GoogleAuthNeedsProfile(this.draft);
+  final GoogleProfileDraft draft;
+}
 
 abstract class AuthRemoteDataSource {
   Future<AuthTokensResult> login({
@@ -21,6 +35,12 @@ abstract class AuthRemoteDataSource {
     String? registrationToken,
     bool unverified = false,
   });
+
+  /// `POST auth/google` — the session, or what a new user still has to fill.
+  Future<GoogleAuthResponse> googleLogin(String idToken);
+
+  /// `POST auth/google/complete` — creates the account.
+  Future<AuthTokensResult> googleComplete(GoogleProfileParams params);
 
   /// `POST auth/register/check` — validates one step without saving.
   /// Returns false when the server predates the endpoint (404).
@@ -137,6 +157,48 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       if (s != 201 && s != 200 || data == null) {
         throw WrongDataFailure();
       }
+      return parseAuthTokensResult(data);
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<GoogleAuthResponse> googleLogin(String idToken) async {
+    try {
+      final res = await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authGoogle,
+        data: {'idToken': idToken},
+      );
+      final data = res.data;
+      if (data == null) throw WrongDataFailure();
+      if (data['status'] == 'NEEDS_PROFILE') {
+        final token = data['registrationToken']?.toString() ?? '';
+        final email = data['email']?.toString() ?? '';
+        if (token.isEmpty || email.isEmpty) throw WrongDataFailure();
+        return GoogleAuthNeedsProfile(
+          GoogleProfileDraft(
+            registrationToken: token,
+            email: email,
+            fullName: data['fullName']?.toString(),
+          ),
+        );
+      }
+      return GoogleAuthTokens(parseAuthTokensResult(data));
+    } on DioException catch (e) {
+      throw mapDioExceptionToFailure(e);
+    }
+  }
+
+  @override
+  Future<AuthTokensResult> googleComplete(GoogleProfileParams params) async {
+    try {
+      final res = await _api.post<Map<String, dynamic>>(
+        ApiEndpoints.authGoogleComplete,
+        data: params.toJson(),
+      );
+      final data = res.data;
+      if (data == null) throw WrongDataFailure();
       return parseAuthTokensResult(data);
     } on DioException catch (e) {
       throw mapDioExceptionToFailure(e);

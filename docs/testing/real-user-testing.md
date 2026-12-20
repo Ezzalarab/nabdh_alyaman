@@ -5,7 +5,7 @@
 ## 1) قناة التوزيع
 1. Play Console ← Testing ← **Internal testing** ← Create release، وارفع `app-release.aab`. الاختبار الداخلي يقبل حتى 100 مختبر بالبريد ويظهر خلال دقائق.
 2. أضف قائمة مختبرين (بريد Gmail لكل شخص)، وانسخ رابط الانضمام وأرسله لهم.
-3. لمن لا يملك حساب Google مناسباً: سلّمهم ملف `app-release.apk` (يُبنى بـ `flutter build apk --release`) على أن يُحدَّث لاحقاً عبر Play.
+3. لمن لا يملك حساب Google مناسباً: سلّمهم ملف `app-release.apk` (يُبنى بـ `flutter build apk --release --dart-define-from-file=config/release.json`) على أن يُحدَّث لاحقاً عبر Play.
 4. بعد أسبوع بلا أعطال: Closed testing بمجموعة أوسع، ثم Production بنسبة تدريجية.
 
 ## 2) من تختار

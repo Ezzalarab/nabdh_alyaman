@@ -1,21 +1,15 @@
 import 'dart:async';
 
-import 'package:nabdh_alyaman/presentation/resources/theme_manager.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
-import '../../core/phone.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../core/auth/auth_identifier.dart';
 import '../../core/error/failures.dart';
 import '../../core/utils.dart';
-import '../../core/locations/locations_loader.dart';
-import '../../data/models/cached_location_row.dart';
 import '../../di.dart' as di;
-import '../../domain/entities/blood_types.dart';
 import '../../domain/entities/claim.dart';
 import '../../domain/entities/donor_registration_params.dart';
 import '../../domain/repositories/auth_repo.dart';
@@ -31,11 +25,17 @@ import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
 import '../widgets/common/my_stepper.dart' as my_stepper;
 import '../widgets/forms/legal_consent_text.dart';
-import '../widgets/forms/my_button.dart';
-import '../widgets/forms/my_dropdown_button_form_field.dart';
+import '../widgets/forms/google_sign_in_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
+import '../widgets/registration/location_selection.dart';
+import '../widgets/registration/location_step_fields.dart';
+import '../widgets/registration/profile_step_fields.dart';
+import '../widgets/registration/registration_gps.dart';
+import '../widgets/registration/registration_validators.dart';
+import '../widgets/registration/step_buttons.dart';
 import 'claim_account_page.dart';
 import 'email_change/email_change_request_page.dart';
+import 'google_complete_profile_page.dart';
 import 'sign_in_page.dart';
 import 'sing_up_center_page.dart';
 import '../widgets/common/loading.dart';
@@ -66,12 +66,9 @@ class _SignUpPageState extends State<SignUpPage> {
   int _step = 0;
   bool _busy = false;
   bool obscurePass = true;
-  String lon = '', lat = '';
 
-  List<CachedLocationState> _states = [];
-  List<CachedLocationDistrict> _districts = [];
-  int? _stateId;
-  int? _districtId;
+  final _location = LocationSelection();
+  final _gps = RegistrationGps();
 
   late final IdentifyCubit _identify;
 
@@ -94,109 +91,7 @@ class _SignUpPageState extends State<SignUpPage> {
             : initial;
       }
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadStates());
-  }
-
-  Future<void> _loadStates() async {
-    try {
-      final rows = await di.gi<LocationsLoader>().loadStates();
-      if (mounted) setState(() => _states = rows);
-    } catch (_) {
-      Fluttertoast.showToast(msg: 'تعذّر تحميل المحافظات');
-    }
-  }
-
-  Future<void> _onState(int? id) async {
-    setState(() {
-      _stateId = id;
-      _districtId = null;
-      _districts = [];
-    });
-    if (id == null) return;
-    try {
-      final list = await di.gi<LocationsLoader>().loadDistricts(id);
-      // Ignore a late reply for a governorate the user has since left.
-      if (mounted && id == _stateId) setState(() => _districts = list);
-    } catch (_) {
-      if (id != _stateId) return;
-      Fluttertoast.showToast(msg: 'تعذّر تحميل المديريات');
-    }
-  }
-
-  /// Asks for the location only when it was never granted: a user who already
-  /// allowed it is not asked again, we just read it.
-  Future<void> _maybeAskLocation() async {
-    try {
-      final permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always) {
-        await checkGps();
-        return;
-      }
-      if (permission == LocationPermission.deniedForever) return;
-    } catch (_) {
-      return;
-    }
-    if (!mounted) return;
-    await _gpsDialog();
-  }
-
-  Future<void> _gpsDialog() async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        content: const Text(
-          'يُستحسن السماح بالوصول إلى موقعك التقريبي ليتمكّن المحتاجون القريبون من الوصول إليك.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actionsAlignment: MainAxisAlignment.spaceEvenly,
-        actions: [
-          MyButton(
-            title: 'سماح',
-            minWidth: 100,
-            onPressed: () async {
-              Navigator.of(dialogContext).pop();
-              try {
-                await checkGps();
-              } catch (_) {
-                Fluttertoast.showToast(
-                  msg: 'تعذّر تحديد موقعك، يمكنك المتابعة بدونه',
-                );
-              }
-            },
-          ),
-          MyButton(
-            title: 'رفض',
-            variant: MyButtonVariant.secondary,
-            minWidth: 100,
-            onPressed: () => Navigator.pop(dialogContext),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> checkGps() async {
-    LocationPermission permission;
-    if (await Geolocator.isLocationServiceEnabled()) {
-      permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission != LocationPermission.denied &&
-          permission != LocationPermission.deniedForever) {
-        await getLocation();
-      }
-    }
-  }
-
-  Future<void> getLocation() async {
-    final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-    );
-    lon = position.longitude.toString();
-    lat = position.latitude.toString();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _location.loadStates());
   }
 
   FormState? formForStep() => _step == 0
@@ -210,17 +105,17 @@ class _SignUpPageState extends State<SignUpPage> {
   String? _stepError(int step) {
     switch (step) {
       case 0:
-        return _phoneValidator(phoneController.text) ??
+        return RegistrationValidators.phone(phoneController.text) ??
             _emailValidator(emailController.text) ??
             _passValidator(passwordController.text);
       case 1:
-        return _nameValidator(nameController.text) ??
-            _bloodValidator(bloodType);
+        return RegistrationValidators.name(nameController.text) ??
+            RegistrationValidators.bloodType(bloodType);
       default:
-        if (_stateId == null || _districtId == null) {
+        if (_location.stateId == null || _location.districtId == null) {
           return AppStrings.signUpStateCityValidator;
         }
-        return _areaValidator(areaController.text);
+        return RegistrationValidators.area(areaController.text);
     }
   }
 
@@ -232,8 +127,8 @@ class _SignUpPageState extends State<SignUpPage> {
     },
     1 => {'fullName': nameController.text.trim(), 'bloodType': bloodType},
     _ => {
-      'stateId': _stateId,
-      'districtId': _districtId,
+      'stateId': _location.stateId,
+      'districtId': _location.districtId,
       'areaText': areaController.text.trim(),
     },
   };
@@ -304,7 +199,7 @@ class _SignUpPageState extends State<SignUpPage> {
         await _identifyThenAdvance(target: to);
         return;
       }
-      if (_step == 1 && to == 2) unawaited(_maybeAskLocation());
+      if (_step == 1 && to == 2 && mounted) unawaited(_gps.maybeAsk(context));
       setState(() => _step = to);
       return;
     }
@@ -336,7 +231,7 @@ class _SignUpPageState extends State<SignUpPage> {
     final ok = await _serverCheck(_step);
     if (mounted) setState(() => _busy = false);
     if (!ok || !mounted) return;
-    if (_step == 1) unawaited(_maybeAskLocation());
+    if (_step == 1) unawaited(_gps.maybeAsk(context));
     setState(() => _step++);
   }
 
@@ -411,11 +306,11 @@ class _SignUpPageState extends State<SignUpPage> {
       bloodType: bloodType!,
       areaText: areaController.text.trim(),
       email: emailTrim,
-      stateId: _stateId!,
-      districtId: _districtId!,
-      locationId: _districtId!,
-      lat: lat.isEmpty ? null : double.tryParse(lat),
-      lon: lon.isEmpty ? null : double.tryParse(lon),
+      stateId: _location.stateId!,
+      districtId: _location.districtId!,
+      locationId: _location.districtId!,
+      lat: _gps.lat,
+      lon: _gps.lon,
     );
     final repo = di.gi<AuthRepo>();
     final bloc = context.read<AuthBloc>();
@@ -589,6 +484,7 @@ class _SignUpPageState extends State<SignUpPage> {
     nameController.dispose();
     phoneController.dispose();
     areaController.dispose();
+    _location.dispose();
     _identify.close();
     super.dispose();
   }
@@ -612,6 +508,15 @@ class _SignUpPageState extends State<SignUpPage> {
               msg: AppStrings.signUpSuccessMessage,
             );
             listenForRegisterSuccess(context, state);
+          } else if (state is AuthNeedsGoogleProfile) {
+            // Sign in may be under this page: only the visible one opens it.
+            if (ModalRoute.of(context)?.isCurrent ?? true) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => GoogleCompleteProfilePage(draft: state.draft),
+                ),
+              );
+            }
           } else if (state is AuthClaimRequired) {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -645,28 +550,11 @@ class _SignUpPageState extends State<SignUpPage> {
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: Column(
                   children: [
-                    Row(
-                      children: [
-                        if (_step > 0)
-                          Expanded(
-                            child: MyButton(
-                              title: AppStrings.signUpPreviousButton,
-                              onPressed: () => setState(() => _step--),
-                              icon: Icons.arrow_back_ios,
-                              variant: MyButtonVariant.secondary,
-                            ),
-                          ),
-                        if (_step > 0) const SizedBox(width: 12),
-                        Expanded(
-                          flex: _step > 0 ? 2 : 1,
-                          child: MyButton(
-                            title: _step == 2
-                                ? AppStrings.signUpCreateButton
-                                : AppStrings.signUpNextButton,
-                            onPressed: () => advance(),
-                          ),
-                        ),
-                      ],
+                    StepButtons(
+                      step: _step,
+                      lastStep: 2,
+                      onPrevious: () => setState(() => _step--),
+                      onNext: () => advance(),
                     ),
                     if (_step == 2) const LegalConsentText(),
                     if (_step == 0) ...[
@@ -741,17 +629,24 @@ class _SignUpPageState extends State<SignUpPage> {
           : my_stepper.StepState.complete,
       isActive: _step >= 0,
       title: Text(AppStrings.signUpFirstStepTitle),
-      content: SizedBox(
-        height: signUpStepHight,
+      // A minimum, not a fixed height: with the Google button on top, field
+      // errors have to be able to push the buttons down.
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: signUpStepHight),
         child: Form(
           key: _firstForm,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            // The fields follow the Google button directly, when it is there.
+            mainAxisAlignment: GoogleSignInButton.isShown(context)
+                ? MainAxisAlignment.start
+                : MainAxisAlignment.center,
             children: [
+              const GoogleSignInButton(),
               MyTextFormField(
                 hint: AppStrings.signUpPhoneHint,
                 controller: phoneController,
-                validator: _phoneValidator,
+                validator: RegistrationValidators.phone,
                 keyBoardType: TextInputType.number,
                 suffixIcon: true,
                 blurrBorderColor: ColorManager.lightGrey,
@@ -808,33 +703,10 @@ class _SignUpPageState extends State<SignUpPage> {
         height: signUpStepHight,
         child: Form(
           key: _secondForm,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              MyTextFormField(
-                hint: AppStrings.signUpNameHint,
-                controller: nameController,
-                validator: _nameValidator,
-                suffixIcon: false,
-                blurrBorderColor: ColorManager.lightGrey,
-                focusBorderColor: ColorManager.lightSecondary,
-                fillColor: ColorManager.white,
-                icon: const Icon(Icons.person, color: ColorManager.secondary),
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-              MyDropdownButtonFormField(
-                hint: AppStrings.signUpBloodTypeHint,
-                validator: _bloodValidator,
-                // ignore: deprecated_member_use
-                value: bloodType,
-                items: BloodTypes.bloodTypes,
-                blurrBorderColor: ColorManager.lightGrey,
-                focusBorderColor: ColorManager.lightSecondary,
-                fillColor: ColorManager.white,
-                icon: const Icon(Icons.bloodtype_outlined),
-                onChange: (v) => setState(() => bloodType = v),
-              ),
-            ],
+          child: ProfileStepFields(
+            nameController: nameController,
+            bloodType: bloodType,
+            onBloodTypeChanged: (v) => setState(() => bloodType = v),
           ),
         ),
       ),
@@ -852,76 +724,13 @@ class _SignUpPageState extends State<SignUpPage> {
         height: signUpStepHight,
         child: Form(
           key: _thirdForm,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              DropdownButtonFormField<int>(
-                // Items grow with the text size instead of clipping it.
-                itemHeight: null,
-                borderRadius: kDropdownRadius,
-                elevation: 3,
-                menuMaxHeight: 320,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                // ignore: deprecated_member_use
-                value: _stateId,
-                hint: const Text('المحافظة'),
-                items: _states
-                    .map(
-                      (s) => DropdownMenuItem(
-                        value: s.stateId,
-                        child: Text(s.nameAr, overflow: TextOverflow.ellipsis),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _onState,
-                validator: (v) =>
-                    v == null ? AppStrings.signUpStateCityValidator : null,
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-              DropdownButtonFormField<int>(
-                // Items grow with the text size instead of clipping it.
-                itemHeight: null,
-                borderRadius: kDropdownRadius,
-                elevation: 3,
-                menuMaxHeight: 320,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                // ignore: deprecated_member_use
-                value: _districtId,
-                hint: const Text('المديرية'),
-                items: _districts
-                    .where((d) => d.stateId == _stateId)
-                    .map(
-                      (d) => DropdownMenuItem(
-                        value: d.districtId,
-                        child: Text(d.nameAr, overflow: TextOverflow.ellipsis),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) => setState(() => _districtId = v),
-                validator: (v) =>
-                    v == null ? AppStrings.signUpStateCityValidator : null,
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-              MyTextFormField(
-                hint: 'المنطقة أو الحي (اختياري)',
-                controller: areaController,
-                validator: _areaValidator,
-                suffixIcon: false,
-                blurrBorderColor: ColorManager.lightGrey,
-                focusBorderColor: ColorManager.lightSecondary,
-                fillColor: ColorManager.white,
-                icon: const Icon(Icons.place_outlined),
-              ),
-              const SizedBox(height: signUpSpaceBetweenFields),
-            ],
+          child: LocationStepFields(
+            selection: _location,
+            areaController: areaController,
           ),
         ),
       ),
     );
-  }
-
-  String? _phoneValidator(String? v) {
-    return isYemenPhone(v) ? null : AppStrings.signUpPhoneValidator;
   }
 
   String? _emailValidator(String? v) {
@@ -932,22 +741,8 @@ class _SignUpPageState extends State<SignUpPage> {
         : AppStrings.signUpEmailValidator;
   }
 
-  String? _areaValidator(String? v) {
-    final t = (v ?? '').trim();
-    if (t.length > 80) return 'المنطقة طويلة (80 حرفًا كحد أقصى)';
-    return null;
-  }
-
   String? _passValidator(String? v) =>
       (v == null || v.length < minCharsOfPassword)
       ? AppStrings.firebasePasswordValidatorError
       : null;
-
-  String? _nameValidator(String? v) =>
-      ((v ?? '').trim().length < minCharsOfName)
-      ? AppStrings.signUpNameValidator
-      : null;
-
-  String? _bloodValidator(String? v) =>
-      v == null ? AppStrings.signUpBloodTypeValidator : null;
 }

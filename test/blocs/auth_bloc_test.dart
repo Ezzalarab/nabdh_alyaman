@@ -5,6 +5,7 @@ import 'package:nabdh_alyaman/core/error/failures.dart';
 import 'package:nabdh_alyaman/core/session/session_lifecycle.dart';
 import 'package:nabdh_alyaman/domain/entities/auth_session.dart';
 import 'package:nabdh_alyaman/domain/entities/donor_registration_params.dart';
+import 'package:nabdh_alyaman/domain/entities/google_sign_in.dart';
 import 'package:nabdh_alyaman/presentation/blocs/auth/auth_bloc.dart';
 import 'package:nabdh_alyaman/presentation/blocs/auth/auth_event.dart';
 import 'package:nabdh_alyaman/presentation/blocs/auth/auth_state.dart';
@@ -247,4 +248,73 @@ void main() {
     verify: (bloc) => expect(bloc.state, AuthAuthenticated(session)),
     setUp: () => authRepo.verifyEmailResult = Left(ValidationFailure()),
   );
+
+  group('Google sign-in', () {
+    const draft = GoogleProfileDraft(
+      registrationToken: 'reg',
+      email: 'a@gmail.com',
+      fullName: 'Ali',
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'existing account signs in',
+      build: buildBloc,
+      act: (bloc) => bloc.add(GoogleSignInRequested()),
+      setUp: () => authRepo.googleResult = const Right(GoogleSignedIn(session)),
+      expect: () => [AuthLoading(), AuthAuthenticated(session)],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'new user needs a profile',
+      build: buildBloc,
+      act: (bloc) => bloc.add(GoogleSignInRequested()),
+      setUp: () =>
+          authRepo.googleResult = const Right(GoogleNeedsProfile(draft)),
+      expect: () => [
+        AuthLoading(),
+        AuthNeedsGoogleProfile(draft),
+        AuthUnauthenticated(),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'closing the account picker shows no error',
+      build: buildBloc,
+      act: (bloc) => bloc.add(GoogleSignInRequested()),
+      expect: () => [AuthLoading(), AuthUnauthenticated()],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'claimable record offers the forgot-password route',
+      build: buildBloc,
+      act: (bloc) => bloc.add(GoogleSignInRequested()),
+      setUp: () => authRepo.googleResult = Left(
+        ForbiddenFailure(
+          apiCode: 'ACCOUNT_CLAIMABLE',
+          message: 'لدينا بياناتك',
+        ),
+      ),
+      expect: () => [
+        AuthLoading(),
+        AuthFailure('لدينا بياناتك', needsForgotPasswordRedirect: true),
+        AuthUnauthenticated(),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'password login of a Google-only account says to use Google',
+      build: buildBloc,
+      act: (bloc) => bloc.add(
+        AuthLoginSubmitted(identifier: '967771234567', password: 'secret1'),
+      ),
+      setUp: () => authRepo.loginResult = Left(
+        UnauthorizedFailure(apiCode: 'USE_GOOGLE_SIGNIN', message: 'x'),
+      ),
+      expect: () => [
+        AuthLoading(),
+        AuthFailure(AuthBloc.useGoogleSignInMessage),
+        AuthUnauthenticated(),
+      ],
+    );
+  });
 }

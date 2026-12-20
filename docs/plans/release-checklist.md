@@ -25,7 +25,7 @@
 
 | # | الإجراء | الأثر | من |
 |---|---|---|---|
-| 10 | ارفع **AAB** وليس APK: `flutter build appbundle --release --obfuscate --split-debug-info=build/symbols` | Play يرسل لكل جهاز ما يناسبه فقط (أصغر بكثير). التشويش يصعّب الهندسة العكسية ويصغّر الكود قليلاً. احفظ مجلد `build/symbols` لقراءة الأعطال لاحقاً. | 👤 التشغيل على جهازك (أو 🤖 عبر جلسة على جهازك) |
+| 10 | ارفع **AAB** وليس APK: `flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=config/release.json` | Play يرسل لكل جهاز ما يناسبه فقط (أصغر بكثير). التشويش يصعّب الهندسة العكسية ويصغّر الكود قليلاً. احفظ مجلد `build/symbols` لقراءة الأعطال لاحقاً. | 👤 التشغيل على جهازك (أو 🤖 عبر جلسة على جهازك) |
 | 11 | iOS: `flutter build ipa --release --obfuscate --split-debug-info=build/symbols-ios` | نفس الفائدة. | 👤 |
 | 12 | مكتبات Firebase أصلية غير مستخدمة في `android/app/build.gradle.kts`: `firebase-auth` و`firebase-analytics` و`play-services-base` و`multidex` (الكود يستخدم الإشعارات فقط، و`minSdk 23` لا يحتاج multidex). BOM قديم أيضاً (32.7.4). | تقليل عدة ميغابايت وإزالة جمع بيانات تحليلات لا تحتاجه (يبسّط نموذج Data Safety). | 🤖 |
 | 13 | حزم Dart غير مستخدمة في `pubspec.yaml`: `animated_splash_screen`, `cupertino_icons`, `flutter_datetime_picker`, `flutter_datetime_picker_plus`, `flutter_localization`. | حجم أقل وبناء أسرع. | 🤖 |

@@ -50,9 +50,13 @@ class GlobalAppData {
     this.shareMessage = defaultShareMessage,
     this.centerSignupLink = '',
     this.slideLinks = const {},
+    this.googleSignInEnabled = false,
     this.creditText = defaultCreditText,
     this.creditUrl = defaultCreditUrl,
   });
+
+  /// Shows «المتابعة بجوجل»; app-config key `google_signin_enabled`.
+  bool googleSignInEnabled;
 
   /// Line at the bottom of the drawer and the link it opens; app-config keys
   /// `credit_text` (spaces only hide it) and `credit_url`.
@@ -89,6 +93,7 @@ class GlobalAppData {
       GlobalAppDataFields.centerSignupLink: centerSignupLink,
       GlobalAppDataFields.creditText: creditText.isEmpty ? ' ' : creditText,
       GlobalAppDataFields.creditUrl: creditUrl,
+      GlobalAppDataFields.googleSignInEnabled: '$googleSignInEnabled',
     };
   }
 
@@ -130,6 +135,8 @@ class GlobalAppData {
           map[GlobalAppDataFields.centerSignupLink]?.toString().trim() ?? '',
       creditText: creditTextOrDefault(map[GlobalAppDataFields.creditText]),
       creditUrl: creditUrlOrDefault(map[GlobalAppDataFields.creditUrl]),
+      googleSignInEnabled:
+          map[GlobalAppDataFields.googleSignInEnabled]?.toString() == 'true',
     );
   }
 
@@ -168,4 +175,5 @@ class GlobalAppDataFields {
   static const String centerSignupLink = "center_signup_link";
   static const String creditText = "credit_text";
   static const String creditUrl = "credit_url";
+  static const String googleSignInEnabled = "google_signin_enabled";
 }

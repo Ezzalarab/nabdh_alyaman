@@ -12,6 +12,8 @@ class ApiEndpoints {
   static const authRegisterVerify = '/auth/register/verify';
   static const authRegisterComplete = '/auth/register/complete';
   static const authRefresh = '/auth/refresh';
+  static const authGoogle = '/auth/google';
+  static const authGoogleComplete = '/auth/google/complete';
   static const authLogout = '/auth/logout';
   static const authAccount = '/auth/account';
   static const authDevice = '/auth/device';

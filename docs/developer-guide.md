@@ -127,8 +127,8 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 # باكإند محلي — محاكي iOS
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:3000/api/v1
 
-# بناء إنتاج Android
-flutter build appbundle --dart-define=API_BASE_URL=https://nabdh.telqaia.com/api/v1
+# بناء إنتاج Android (الملف يحمل معرّف عميل جوجل العام؛ بدونه يختفي زر «المتابعة بجوجل»)
+flutter build appbundle --release --dart-define-from-file=config/release.json
 
 # بناء إنتاج iOS
 flutter build ios --dart-define=API_BASE_URL=https://nabdh.telqaia.com/api/v1

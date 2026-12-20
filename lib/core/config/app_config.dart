@@ -12,4 +12,11 @@ class AppConfig {
     // --dart-define=API_BASE_URL=http://127.0.0.1:3000/api/v1
     defaultValue: 'https://nabdh.telqaia.com/api/v1',
   );
+
+  /// Google **Web** client ID (the server checks the token against it):
+  /// `--dart-define=GOOGLE_SERVER_CLIENT_ID=….apps.googleusercontent.com`.
+  /// Empty hides the Google button.
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
 }

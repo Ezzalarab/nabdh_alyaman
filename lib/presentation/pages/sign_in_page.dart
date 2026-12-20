@@ -19,11 +19,13 @@ import '../resources/color_manageer.dart';
 import '../resources/constatns.dart';
 import '../resources/strings_manager.dart';
 import '../resources/values_manager.dart';
+import '../widgets/forms/google_sign_in_button.dart';
 import '../widgets/forms/my_button.dart';
 import '../widgets/forms/my_text_form_field.dart';
 import 'claim_account_page.dart';
 import 'email_change/email_change_request_page.dart';
 import 'forgot_password_page.dart';
+import 'google_complete_profile_page.dart';
 import 'home_page.dart';
 import 'sign_up_page.dart';
 import '../widgets/common/loading.dart';
@@ -215,6 +217,16 @@ class _SignInPageState extends State<SignInPage> {
                   msg: AppStrings.signInSuccessMessage,
                 );
                 listenForAuthNavigation(context, state);
+              } else if (state is AuthNeedsGoogleProfile) {
+                // Sign up may be on top: only the visible page opens it.
+                if (ModalRoute.of(context)?.isCurrent ?? true) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          GoogleCompleteProfilePage(draft: state.draft),
+                    ),
+                  );
+                }
               } else if (state is AuthClaimRequired) {
                 _openClaim(state.identifier);
               } else if (state is AuthFailure) {
@@ -262,6 +274,12 @@ class _SignInPageState extends State<SignInPage> {
                         key: _formState,
                         child: Column(
                           children: [
+                            const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppMargin.m40,
+                              ),
+                              child: GoogleSignInButton(),
+                            ),
                             _buildIdentifierField(),
                             if (_showPassword) ...[
                               const SizedBox(height: AppSize.s20),
@@ -284,36 +302,6 @@ class _SignInPageState extends State<SignInPage> {
                               ),
                             ),
                             const SizedBox(height: AppSize.s16),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppMargin.m40,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                    child: Divider(
-                                      color: ColorManager.grey2.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                    ),
-                                  ),
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: AppMargin.m20,
-                                    ),
-                                    child: Text('أو'),
-                                  ),
-                                  Expanded(
-                                    child: Divider(
-                                      color: ColorManager.grey2.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppMargin.m40,

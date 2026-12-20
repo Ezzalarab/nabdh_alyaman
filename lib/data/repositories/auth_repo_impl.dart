@@ -3,6 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../core/auth/google_identity.dart';
 import '../../core/error/failures.dart';
 import '../../core/network/network_info.dart';
 import '../../data/datasources/local/preferences_local_datasource.dart';
@@ -13,6 +14,7 @@ import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/blood_center.dart';
 import '../../domain/entities/claim.dart';
 import '../../domain/entities/donor_registration_params.dart';
+import '../../domain/entities/google_sign_in.dart';
 import '../../domain/repositories/auth_repo.dart';
 
 class AuthRepositoryImpl implements AuthRepo {
@@ -21,7 +23,9 @@ class AuthRepositoryImpl implements AuthRepo {
     required AuthRemoteDataSource remote,
     required SessionLocalDataSource sessionLocal,
     required PreferencesLocalDataSource prefs,
-  }) : _networkInfo = networkInfo,
+    required GoogleIdentity google,
+  }) : _google = google,
+       _networkInfo = networkInfo,
        _remote = remote,
        _sessionLocal = sessionLocal,
        _prefs = prefs;
@@ -30,6 +34,7 @@ class AuthRepositoryImpl implements AuthRepo {
   final AuthRemoteDataSource _remote;
   final SessionLocalDataSource _sessionLocal;
   final PreferencesLocalDataSource _prefs;
+  final GoogleIdentity _google;
 
   Future<Either<Failure, T>> _online<T>(Future<T> Function() run) async {
     if (!(await _networkInfo.isConnected)) return Left(OffLineFailure());
@@ -96,6 +101,29 @@ class AuthRepositoryImpl implements AuthRepo {
   }
 
   @override
+  Future<Either<Failure, GoogleSignInOutcome>> signInWithGoogle() =>
+      _online(() async {
+        final idToken = await _google.idToken();
+        if (idToken == null) return const GoogleSignInCancelled();
+        switch (await _remote.googleLogin(idToken)) {
+          case GoogleAuthTokens(:final tokens):
+            await _persistSession(tokens);
+            return GoogleSignedIn(tokens.session);
+          case GoogleAuthNeedsProfile(:final draft):
+            return GoogleNeedsProfile(draft);
+        }
+      });
+
+  @override
+  Future<Either<Failure, AuthenticatedSession>> completeGoogleProfile(
+    GoogleProfileParams params,
+  ) => _online(() async {
+    final result = await _remote.googleComplete(params);
+    await _persistSession(result);
+    return result.session;
+  });
+
+  @override
   Future<Either<Failure, AuthenticatedSession>> registerDonor(
     DonorRegistrationParams params, {
     String? registrationToken,
@@ -160,6 +188,7 @@ class AuthRepositoryImpl implements AuthRepo {
       }
     }
     await _sessionLocal.clearSession();
+    await _google.signOut();
     return const Right(unit);
   }
 
@@ -172,6 +201,7 @@ class AuthRepositoryImpl implements AuthRepo {
     if (res.isRight()) {
       // الخادم حذف الجلسات ورموز الإشعارات؛ يبقى مسح الجلسة من الجهاز.
       await _sessionLocal.clearSession();
+      await _google.signOut();
     }
     return res;
   }

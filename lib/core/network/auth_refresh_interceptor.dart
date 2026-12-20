@@ -63,7 +63,8 @@ class AuthRefreshInterceptor extends Interceptor {
   static bool _isAuthRefreshExemptPath(String path) {
     return path.contains(ApiEndpoints.authRefresh) ||
         path.contains(ApiEndpoints.authLogin) ||
-        path.contains(ApiEndpoints.authRegister);
+        path.contains(ApiEndpoints.authRegister) ||
+        path.contains(ApiEndpoints.authGoogle);
   }
 
   @override
