@@ -3,7 +3,7 @@
 🤖 = أُنجز في الكود. 👤 = خطوة تحتاج حسابك أو جهازك.
 
 ## الحزمة
-- 🤖 الإصدار `2.0.0+8` (أكبر من المنشور 1.0.7+7). 👤 تأكد من آخر versionCode في Play Console؛ إن كان ≥ 8 ارفع الرقم بعد `+` في `pubspec.yaml`.
+- 🤖 الإصدار `2.0.0+16` (أكبر من المنشور 1.0.7+7). 👤 تأكد من آخر versionCode في Play Console؛ إن كان ≥ 8 ارفع الرقم بعد `+` في `pubspec.yaml`.
 - 🤖 `applicationId` = `com.ezzcode.nabdh_alyaman` (تحديث للتطبيق القديم)، توقيع بمفتاح الرفع القديم (بصمة SHA-1 تبدأ `ee:5b:91:bb`). 👤 احتفظ بنسخة مشفّرة من `android/app/upload-keystore.jks` و`android/key.properties` في مكانين.
 - 🤖 R8 وتقليص الموارد وproguard مفعّلة، `allowBackup=false`، ولا صلاحيات تخزين، والموقع للمقدمة فقط.
 - 🤖 الحزمة: `build/app/outputs/bundle/release/app-release.aab` (62MB). الأمر لإعادة البناء:
