@@ -566,33 +566,67 @@ class _SearchResultState extends State<SearchResult>
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: Theme.of(context).primaryColor,
-                    radius: 24,
-                    child: Text(
-                      getCompatibleBloodAmount(
-                        center: center,
-                        bloodType: bloodType,
+              if (center.isFacility)
+                Icon(
+                  center.hasBloodBank == 'YES'
+                      ? Icons.bloodtype
+                      : Icons.local_hospital_outlined,
+                  color: Theme.of(context).primaryColor,
+                  size: 32,
+                )
+              else
+                Column(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      radius: 24,
+                      child: Text(
+                        getCompatibleBloodAmount(
+                          center: center,
+                          bloodType: bloodType,
+                        ),
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'وحدات',
-                    style: TextStyle(fontSize: 12, color: ColorManager.grey),
-                  ),
-                ],
-              ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'وحدات',
+                      style: TextStyle(fontSize: 12, color: ColorManager.grey),
+                    ),
+                  ],
+                ),
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
-            'يُرجى التواصل مع المركز للتأكد من الكمية الفعلية',
-            style: TextStyle(fontSize: 13, color: ColorManager.grey),
+          Text(
+            center.isFacility
+                ? 'اتصل بالمركز للتأكد من توفر الدم أو وجود بنك دم'
+                : 'يُرجى التواصل مع المركز للتأكد من الكمية الفعلية',
+            style: const TextStyle(fontSize: 13, color: ColorManager.grey),
           ),
+          if (center.isFacility && center.phones.length > 1)
+            for (final p in center.phones.skip(1))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        p,
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => launchUrl(Uri(scheme: 'tel', path: p)),
+                      child: const Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Icon(Icons.phone, color: Colors.green, size: 22),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           if (hasPhone) ...[
             const SizedBox(height: 12),
             Row(

@@ -27,6 +27,15 @@ class BloodCenter {
   int? districtId;
   int? locationId;
   bool isExpanded;
+
+  /// A directory entry (no account, no stock): the user is asked to call.
+  bool isFacility;
+
+  /// Every known number of a directory entry (the first is `phone`).
+  List<String> phones;
+
+  /// `YES`, `NO` or `UNKNOWN` for directory entries.
+  String hasBloodBank;
   BloodCenter({
     required this.name,
     required this.email,
@@ -53,6 +62,9 @@ class BloodCenter {
     this.districtId,
     this.locationId,
     this.isExpanded = false,
+    this.isFacility = false,
+    this.phones = const [],
+    this.hasBloodBank = 'UNKNOWN',
   });
 
   Map<String, dynamic> toMap() {

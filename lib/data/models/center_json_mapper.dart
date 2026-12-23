@@ -42,7 +42,21 @@ BloodCenter bloodCenterFromApiJson(Map<String, dynamic> json) {
   final user = json['user'];
   final userMap = user is Map ? Map<String, dynamic>.from(user) : null;
 
+  final facility = json['facility'];
+  final facilityMap = facility is Map
+      ? Map<String, dynamic>.from(facility)
+      : null;
+  final isFacility = json['isFacility'] == true;
+  final phones = <String>[
+    if (facilityMap?['phones'] is List)
+      for (final p in facilityMap!['phones'] as List)
+        if (p.toString().trim().isNotEmpty) p.toString().trim(),
+  ];
+
   return BloodCenter(
+    isFacility: isFacility,
+    phones: phones,
+    hasBloodBank: facilityMap?['hasBloodBank']?.toString() ?? 'UNKNOWN',
     name: json['name']?.toString() ?? '',
     email: json['email']?.toString() ?? '',
     password: '',
