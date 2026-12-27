@@ -1,5 +1,5 @@
 ---
-description: الموجّه الرئيسي — مهام، خطط، ومزامنة مع docs/restructure
+description: الموجّه الرئيسي — مهام، خطط، ومزامنة مع docs/archive/restructure
 alwaysApply: true
 ---
 
@@ -7,14 +7,14 @@ alwaysApply: true
 
 ## تحليل الطلب
 
-1. **مهمة صغيرة** (إصلاح، نص، ملف واحد): نفّذ مباشرة دون ملف في `docs/tasks/`.
-2. **مهمة كبيرة** (هجرة، ميزة متعددة الطبقات، refactor واسع): اقترح أو استخدم `docs/tasks/<task_name>.md` قبل أي كود.
+1. **مهمة صغيرة** (إصلاح، نص، ملف واحد): نفّذ مباشرة دون ملف في `docs/archive/tasks/`.
+2. **مهمة كبيرة** (هجرة، ميزة متعددة الطبقات، refactor واسع): اقترح أو استخدم `docs/archive/tasks/<task_name>.md` قبل أي كود.
 3. **عمل تقني Dart/Flutter**: راجع `@code` (أو `.cursor/rules/code.mdc`).
 
 ## مشروع الهجرة الحالي
 
-- الخطط المرجعية: `docs/restructure/` (عربي، موضوع واحد لكل ملف).
-- المهمة الرئيسية: `docs/tasks/migration_master.md`.
+- الخطط المرجعية: `docs/archive/restructure/` (عربي، موضوع واحد لكل ملف).
+- المهمة الرئيسية: `docs/archive/tasks/migration_master.md`.
 - API إنتاج: `https://nabdh.telqaia.com/api/v1` — محلي: `http://localhost:3000/api/v1`.
 - **لا Admin** في هذه المرحلة (DONOR + CENTER فقط).
 - **لا Firebase** ما عدا `firebase_core` + `firebase_messaging` للإشعارات.
@@ -28,10 +28,10 @@ alwaysApply: true
 | قبل البدء بمهمة كبيرة | حدّث `# Plan` في ملف المهمة |
 | تغيّر الاتجاه في المحادثة | حدّث `# Plan` و `# Context` **قبل** كتابة الكود |
 | بعد كل خطوة ناجحة | `[x]` في `# Progress` |
-| اكتمال مرحلة من `docs/restructure` | حدّث `docs/tasks/migration_master.md` |
+| اكتمال مرحلة من `docs/archive/restructure` | حدّث `docs/archive/tasks/migration_master.md` |
 
-**مصدر الحقيقة للتقدم اليومي:** `docs/tasks/*.md`  
-**مصدر الحقيقة للتصميم الثابت:** `docs/restructure/*.md`
+**مصدر الحقيقة للتقدم اليومي:** `docs/archive/tasks/*.md`  
+**مصدر الحقيقة للتصميم الثابت:** `docs/archive/restructure/*.md`
 
 إذا تعارضت المحادثة مع ملف مهمة → حدّث المهمة أولاً ثم نفّذ.
 
@@ -42,4 +42,4 @@ alwaysApply: true
 
 ## عند الشك
 
-اقرأ `docs/backend_guide/client-integration.md` وملف الـ API المناسب تحت `docs/backend_guide/api/`.
+اقرأ `docs/archive/backend_guide/client-integration.md` وملف الـ API المناسب تحت `docs/archive/backend_guide/api/`.

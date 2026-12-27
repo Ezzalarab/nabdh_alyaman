@@ -4,7 +4,7 @@ Application of blood donation, developed using Flutter.
 
 Data is fetched from the REST API (`https://nabdh.telqaia.com/api/v1`). Internet is required for most features; location lists are cached locally (Drift).
 
-Migration plans: [`docs/restructure/README.md`](docs/restructure/README.md)
+Migration plans: [`docs/archive/restructure/README.md`](docs/archive/restructure/README.md)
 
 **For developers:** [`docs/developer-guide.md`](docs/developer-guide.md) — local vs production API, debug logging, run commands.
 

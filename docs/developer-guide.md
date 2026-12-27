@@ -1,6 +1,6 @@
 # دليل تطوير نبض اليمن (Flutter)
 
-دليل عملي للمطورين: تشغيل المشروع، التحكم بالبيئة (محلي/إنتاج)، التشخيص، والبنية. للعقد التفصيلي للـ API راجع [`backend_guide/`](backend_guide/README.md).
+دليل عملي للمطورين: تشغيل المشروع، التحكم بالبيئة (محلي/إنتاج)، التشخيص، والبنية. للعقد التفصيلي للـ API راجع [`archive/backend_guide/`](archive/backend_guide/README.md).
 
 ---
 
@@ -19,9 +19,9 @@
 
 | السؤال | اذهب إلى |
 |--------|----------|
-| ماذا ننفّذ في الكود؟ (هجرة مكتملة) | [`restructure/`](restructure/README.md) + [`docs/tasks/migration_master.md`](../tasks/migration_master.md) |
-| ماذا يرسل الطلب؟ (عقد API) | [`backend_guide/`](backend_guide/README.md) |
-| حالة تنفيذ السيرفر تقريباً | [`backend_docs/`](backend_docs/overview.md) |
+| ماذا ننفّذ في الكود؟ (هجرة مكتملة) | [`archive/restructure/`](archive/restructure/README.md) + [`docs/archive/tasks/migration_master.md`](archive/tasks/migration_master.md) |
+| ماذا يرسل الطلب؟ (عقد API) | [`archive/backend_guide/`](archive/backend_guide/README.md) |
+| حالة تنفيذ السيرفر تقريباً | [`archive/backend_docs/`](archive/backend_docs/overview.md) |
 | **تشغيل، بيئة، تشخيص** | **هذا الملف** |
 | إعداد FCM على iOS | [`ios-firebase-setup.md`](ios-firebase-setup.md) |
 
@@ -48,8 +48,8 @@
 
 ### فجوات توثيقية (ليست أخطاء في الكود)
 
-1. بعض ملفات [`restructure/`](restructure/) (مثل `00-نظرة-عامة`, `01-طبقة-الشبكة`) تصف **حالة ما قبل الهجرة** (Cubit/Hive/Firestore) — اقرأها كتاريخ تنفيذ، وليس الوضع الحالي.
-2. [`client-integration.md`](backend_guide/client-integration.md) §4 يصف `POST /auth/migration/complete` كمسار عام؛ **عميل Flutter** يستخدم OTP «نسيت كلمة المرور» فقط (انظر §8 أدناه).
+1. بعض ملفات [`archive/restructure/`](archive/restructure/) (مثل `00-نظرة-عامة`, `01-طبقة-الشبكة`) تصف **حالة ما قبل الهجرة** (Cubit/Hive/Firestore) — اقرأها كتاريخ تنفيذ، وليس الوضع الحالي.
+2. [`client-integration.md`](archive/backend_guide/client-integration.md) §4 يصف `POST /auth/migration/complete` كمسار عام؛ **عميل Flutter** يستخدم OTP «نسيت كلمة المرور» فقط (انظر §8 أدناه).
 3. لا **flavors** بعد — التبديل بين محلي/إنتاج عبر `--dart-define` فقط (مؤجّل اختيارياً في `restructure/README.md`).
 
 ### ديون تقنية معروفة (اختياري للتحسين لاحقاً)
@@ -61,7 +61,7 @@
 
 ### ما تبقى تشغيلياً
 
-- QA يدوي ونشر المتجر: [`docs/tasks/phase6_closure.md`](../tasks/phase6_closure.md)، [`restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md`](restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md)
+- QA يدوي ونشر المتجر: [`docs/archive/tasks/phase6_closure.md`](archive/tasks/phase6_closure.md)، [`restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md`](archive/restructure/المرحلة-6-الإغلاق/13-الاختبار-والنشر.md)
 
 ---
 
@@ -312,12 +312,12 @@ AppConfig.apiBaseUrl
 
 | الموضوع | المسار |
 |---------|--------|
-| تتبع الهجرة | [`docs/tasks/migration_master.md`](../tasks/migration_master.md) |
-| خطط المراحل | [`docs/restructure/README.md`](restructure/README.md) |
-| عقد API | [`docs/backend_guide/api/README.md`](backend_guide/api/README.md) |
-| دمج العميل | [`docs/backend_guide/client-integration.md`](backend_guide/client-integration.md) |
-| عميل رفيع | [`restructure/المرحلة-0-الأساس/عميل-رفيع-ومصدر-الحقيقة.md`](restructure/المرحلة-0-الأساس/عميل-رفيع-ومصدر-الحقيقة.md) |
-| نقاط BACKEND في الكود | [`restructure/نقاط-الربط-مع-الباكإند-في-الكود.md`](restructure/نقاط-الربط-مع-الباكإند-في-الكود.md) |
+| تتبع الهجرة | [`docs/archive/tasks/migration_master.md`](archive/tasks/migration_master.md) |
+| خطط المراحل | [`docs/archive/restructure/README.md`](archive/restructure/README.md) |
+| عقد API | [`docs/archive/backend_guide/api/README.md`](archive/backend_guide/api/README.md) |
+| دمج العميل | [`docs/archive/backend_guide/client-integration.md`](archive/backend_guide/client-integration.md) |
+| عميل رفيع | [`restructure/المرحلة-0-الأساس/عميل-رفيع-ومصدر-الحقيقة.md`](archive/restructure/المرحلة-0-الأساس/عميل-رفيع-ومصدر-الحقيقة.md) |
+| نقاط BACKEND في الكود | [`restructure/نقاط-الربط-مع-الباكإند-في-الكود.md`](archive/restructure/نقاط-الربط-مع-الباكإند-في-الكود.md) |
 | قواعد Cursor للوكلاء | [`.cursor/rules/main.mdc`](../.cursor/rules/main.mdc) |
 
 ### قرارات ثابتة (ملخص)

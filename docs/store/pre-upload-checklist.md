@@ -15,11 +15,10 @@ flutter build appbundle --release --obfuscate --split-debug-info=build/symbols -
 - 🤖 جُرّب الإصدار الموقّع على محاكي أندرويد 14: يقلع، البحث يعمل، لا استثناءات.
 
 ## Play Console
-1. 👤 Play App Signing: فعّله (يحمي مفتاح التوقيع الحقيقي). خذ بصمة SHA-1 لمفتاح Play من «App integrity» وأضفها في تقييد مفاتيح Firebase وGoogle.
-2. 👤 أنشئ إصداراً في مسار **Internal testing** أولاً، وأضف بريدك ومختبريك (انظر `docs/testing/real-user-testing.md`).
-3. 👤 صفحة المتجر: انسخ النصوص من `listing.md`، وارفع الأيقونة والصورة المميزة واللقطات من `graphics/` و`screenshots/`.
-4. 👤 App content: Privacy policy URL، Data safety، Health apps، Content rating، Target audience، Ads=لا، App access (حساب تجريبي)، Account deletion URL. الأجوبة في `data-safety.md`.
-5. 👤 بعد نجاح الاختبار الداخلي: **Closed testing** (حسابات شخصية جديدة تحتاج 12 مختبراً لمدة 14 يوماً قبل الإنتاج، وفق سياسة Google الحالية؛ راجع الشرط في حسابك)، ثم Production بنسبة تدريجية 10% ثم 50% ثم 100%.
+1. 👤 أنشئ إصداراً في مسار **Internal testing** أولاً، وأضف بريدك ومختبريك (انظر `docs/testing/real-user-testing.md`).
+2. 👤 صفحة المتجر: انسخ النصوص من `listing.md`، وارفع الأيقونة والصورة المميزة واللقطات من `graphics/` و`screenshots/`.
+3. 👤 App content: Privacy policy URL، Data safety، Health apps، Content rating، Target audience، Ads=لا، App access (حساب تجريبي)، Account deletion URL. الأجوبة في `data-safety.md`.
+4. 👤 بعد نجاح الاختبار الداخلي: Production بنسبة تدريجية 10% ثم 50% ثم 100%. (الاختبار المغلق وتفعيل Play App Signing لا ينطبقان على هذا الحساب بقرار المالك.)
 
 ## الخادم قبل الرفع (يجب أن يسبق التطبيق)
 - 🤖 حُذف `temp-test-bypass` وأضيف فحص إعدادات الإنتاج وسكربت النسخ الاحتياطي (فرع `feat/release-hardening`).
